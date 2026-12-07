@@ -60,10 +60,13 @@ if (BANDED_PARS === THREE.ShaderChunk.lights_physical_pars_fragment) console.war
  * colour, and the shared haze instead of three's fog. Metals keep their reflections. Safe to call
  * twice; keeps any onBeforeCompile the material already had (deck patterns).
  */
-export function stylize(m: THREE.Material) {
+export function stylize(m: THREE.Material, opts: { clipSea?: boolean } = {}) {
   const sm = m as THREE.MeshStandardMaterial;
   if (!sm.isMeshStandardMaterial || sm.userData.stylized) return;
   sm.userData.stylized = true;
+  // scenery standing in the sea: drop everything under the surface per pixel, so the waterline is
+  // exact at any distance instead of a depth test against the sea plane (which flickers far away)
+  const clip = opts.clipSea ? 'if (vLookW.y < uFogBase) discard;\n' : '';
   const prev = sm.onBeforeCompile.bind(sm);
   const prevKey = sm.customProgramCacheKey.bind(sm);
   sm.onBeforeCompile = (s, r) => {
@@ -74,6 +77,7 @@ export function stylize(m: THREE.Material) {
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvLookW = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz + cameraPosition;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vLookW;\n${LOOK_GLSL}`)
+      .replace('#include <clipping_planes_fragment>', `${clip}#include <clipping_planes_fragment>`)
       .replace('#include <lights_physical_pars_fragment>', BANDED_PARS)
       .replace(
         '#include <emissivemap_fragment>',
@@ -83,7 +87,7 @@ export function stylize(m: THREE.Material) {
       )
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = lookFog(gl_FragColor.rgb, vLookW);');
   };
-  sm.customProgramCacheKey = () => prevKey() + '|look';
+  sm.customProgramCacheKey = () => prevKey() + (opts.clipSea ? '|look|sea' : '|look');
   sm.needsUpdate = true;
 }
 
@@ -92,7 +96,7 @@ export function stylizeTree(root: THREE.Object3D) {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    mats.forEach(stylize);
+    mats.forEach((m) => stylize(m));
   });
 }
 

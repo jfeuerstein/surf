@@ -201,7 +201,7 @@ export class GameView {
       c.emissive = new THREE.Color(t.foam);
       c.emissiveIntensity = t.lipGlow * 0.6;
     }
-    stylize(c);
+    stylize(c, { clipSea: true });
     return c;
   }
 

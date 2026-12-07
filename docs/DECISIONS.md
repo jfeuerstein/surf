@@ -146,3 +146,11 @@ automatic weights, a cream surf helmet and goggles, and an accent yoke and side 
 so the suit colours read as print shapes. The export now refuses a clip that has fewer keys than frames
 or barely moves. Held poses (carves, tuck, air) are seamless loops because the game loops and blends
 them; `land` and `inspect_hold` play once.
+
+## The sea writes no depth; scenery clips itself at the waterline
+Scenery foam skirts sit a few tenths of a metre above the sea, and at a few hundred metres the depth
+buffer cannot tell them from the water, so island bases shimmered. The sea now draws right after the
+sky without writing depth (everything above water simply covers it), kit materials discard any pixel
+below sea level (`stylize(m, { clipSea: true })`), and the main camera's near plane went from 0.05 m to
+0.2 m, which makes far depth precision four times finer. Nothing in the game is meant to be seen
+below the surface, so nothing needs the sea's depth.

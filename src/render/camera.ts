@@ -13,7 +13,9 @@ export class CameraRig {
   shake = 0;
 
   constructor(aspect: number) {
-    this.cam = new THREE.PerspectiveCamera(70, aspect, 0.05, 6000);
+    // near 0.2 m (was 0.05): depth precision far out scales with near / d², so distant scenery stops
+    // shimmering; the first-person eye stays clear of steep walls and the hands have their own camera
+    this.cam = new THREE.PerspectiveCamera(70, aspect, 0.2, 6000);
   }
 
   snap() {

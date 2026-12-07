@@ -79,6 +79,9 @@ export class Ocean {
           #include <colorspace_fragment>
         }`,
     });
+    // drawn right after the sky and writing no depth: everything above the water simply covers it,
+    // and scenery clips itself at the surface (stylize clipSea), so nothing z-fights the sea
+    this.mat.depthWrite = false;
     this.mesh = new THREE.Mesh(g, this.mat);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -5;
