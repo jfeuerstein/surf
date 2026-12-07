@@ -18,8 +18,8 @@ export default defineConfig({
         description: 'One-thumb surf racer with collectible cases.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0b1020',
-        theme_color: '#0b1020',
+        background_color: '#0e141b',
+        theme_color: '#0e141b',
         start_url: '.',
         scope: '.',
         icons: [
@@ -29,7 +29,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,glb,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,glb,webmanifest,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },

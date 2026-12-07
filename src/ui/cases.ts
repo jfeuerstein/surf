@@ -1,6 +1,6 @@
 // Cases tab: the case on the showcase stage, open (key in, latches, lid, roulette, reveal), buy,
 // make keys from Wax, and the odds (shown, with the pity rules).
-import { CASES, ITEM, ItemDef, RARITIES, casePool, wearName } from '../meta/items';
+import { CASES, ITEM, ItemDef, RARITIES, TYPE_NAMES, casePool } from '../meta/items';
 import { PITY_HARD, PITY_START, PullResult, effectiveTopRate, rouletteStrip, tsunamiChance } from '../meta/gacha';
 import { CASE_COIN_PRICE, buyCase, openCase, waxKey } from '../meta/progress';
 import { KEY_WAX_COST } from '../meta/gacha';
@@ -9,7 +9,8 @@ import { Rng } from '../sim/rng';
 import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { h, haptic, modal, toast } from './dom';
-import { defCard, icon, itemArt, rarityBadge } from './widgets';
+import { defCard, fullName, icon, itemArt, mysteryCard, rarityBadge, wearBar } from './widgets';
+import { caseThumb } from '../render/thumbs';
 
 let selected = CASES[0].id;
 
@@ -20,7 +21,7 @@ export function casesScreen(app: App, body: HTMLElement) {
   const def = CASES.find((c) => c.id === selected)!;
   const color = parseInt(def.color.slice(1), 16);
   app.view.showcase.lift = 0.5;
-  app.view.showcase.setTint(0x1b2a5a, color);
+  app.view.showcase.setTint(color, 0.4);
   app.view.showcase.want('case:' + selected, () => app.view.showcase.showCase(color));
 
   const have = s.cases[selected] ?? 0;
@@ -28,7 +29,7 @@ export function casesScreen(app: App, body: HTMLElement) {
   const pad = h('div', { class: 'showcase-pad', style: { height: '34vh' } });
   body.append(pad);
 
-  const openBtn = h('button', { class: 'btn pink big wide', disabled: !canOpen, onclick: () => void doOpen(app, selected) }, have > 0 ? (s.keys > 0 ? 'Open' : 'Need a key') : 'No cases');
+  const openBtn = h('button', { class: 'btn primary big wide', disabled: !canOpen, onclick: () => void doOpen(app, selected) }, have > 0 ? (s.keys > 0 ? 'Open' : 'Need a key') : 'No cases');
   body.append(
     h(
       'div',
@@ -70,22 +71,21 @@ export function casesScreen(app: App, body: HTMLElement) {
   body.append(
     h(
       'div',
-      { class: 'card' },
-      h('h3', null, 'Your cases'),
+      null,
+      h('div', { class: 'world-h' }, h('b', null, 'Your cases')),
       CASES.map((c) =>
         h(
           'button',
           {
-            class: 'case-card',
-            style: { width: '100%', textAlign: 'left', marginBottom: '8px', borderColor: c.id === selected ? c.color : '' },
+            class: `case-card${c.id === selected ? ' on' : ''}`,
             onclick: () => {
               selected = c.id;
               sfx.tap();
               app.refresh();
             },
           },
-          h('div', { class: 'case-ic', style: { background: `linear-gradient(180deg, ${c.color}, ${c.color}aa)` } }, (s.cases[c.id] ?? 0) > 0 ? h('span', { class: 'n' }, String(s.cases[c.id])) : null),
-          h('div', { class: 'grow' }, h('div', { style: { fontWeight: '800' } }, c.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, `Drops on ${['Shallows', 'Undertow', 'Stormfront'][c.world]} maps`)),
+          caseIcon(c.color, s.cases[c.id] ?? 0),
+          h('div', { class: 'grow' }, h('b', null, c.name), h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '2px' } }, `Drops on ${['Shallows', 'Undertow', 'Stormfront'][c.world]} maps`)),
         ),
       ),
     ),
@@ -105,6 +105,17 @@ export function casesScreen(app: App, body: HTMLElement) {
   );
 }
 
+/** The case's studio shot with the count tab. */
+function caseIcon(color: string, n: number): HTMLElement {
+  const img = h('img', { alt: '', draggable: 'false', style: { opacity: '0', transition: 'opacity 0.25s' } }) as HTMLImageElement;
+  void caseThumb(parseInt(color.slice(1), 16)).then((u) => {
+    if (!u) return;
+    img.onload = () => (img.style.opacity = '1');
+    img.src = u;
+  });
+  return h('div', { class: 'case-ic' }, img, n > 0 ? h('span', { class: 'n' }, String(n)) : null);
+}
+
 function odds(app: App) {
   const p = app.save.pity;
   const left = Math.max(0, PITY_HARD - p.sinceTsunami);
@@ -115,7 +126,7 @@ function odds(app: App) {
       h('div', { class: 'grab' }),
       h('div', { class: 'h1' }, 'Odds'),
       h('div', { class: 'dim' }, 'Every case has the same odds. Everything is cosmetic: nothing changes how you ride.'),
-      h('div', { class: 'odds card', style: { margin: '6px 0' } }, RARITIES.map((r, i) => [h('i', { class: `rshape ${r.shape} r${i}` }), h('span', { class: `r${i}`, style: { color: 'var(--rc)', fontWeight: '800' } }, r.name), h('span', { class: 'num', style: { fontWeight: '800' } }, `${r.weight.toFixed(2)}%`)])),
+      h('div', { class: 'odds card', style: { margin: '6px 0' } }, RARITIES.map((r, i) => [h('i', { class: `rshape ${r.shape} r${i}` }), h('span', { class: `rname r${i}` }, r.name), h('span', { class: 'num' }, `${r.weight.toFixed(2)}%`)])),
       h('div', null, `Tsunami-or-better gets more likely from pull ${PITY_START} without one (+5% a pull) and is certain by pull ${PITY_HARD}. Counting that, about ${(effectiveTopRate() * 100).toFixed(1)}% of all pulls are Tsunami or Golden.`),
       h('div', { class: 'kv card' }, h('span', null, 'Pulls since a Tsunami or Golden'), h('span', null, String(p.sinceTsunami)), h('span', null, 'Chance on your next pull'), h('span', null, `${(tsunamiChance(p) * 100).toFixed(2)}%`), h('span', null, 'Guaranteed within'), h('span', null, `${left} pull${left === 1 ? '' : 's'}`)),
       h('div', { class: 'dim', style: { fontSize: '13px' } }, 'Your third pull ever is Barrel or better. Wear (Mint to Weathered) and pattern seed (0–999) are rolled per item. Keys come from playing: medals, levels, quests, streaks and the Daily Wave. There is nothing to buy with money.'),
@@ -144,37 +155,68 @@ async function doOpen(app: App, caseId: string) {
 export function roulette(app: App, caseId: string, result: PullResult, item: OwnedItem, notes: string[] = []) {
   const s = app.save;
   const rng = new Rng((Date.now() ^ item.uid * 2654435761) >>> 0 || 7);
-  const strip: ItemDef[] = rouletteStrip(rng, caseId, result.def);
-  const stop = strip.indexOf(result.def, 30) >= 0 ? strip.lastIndexOf(result.def) : 38;
-  const W = 118;
-  const track = h('div', { class: 'strip' }, strip.map((d) => h('div', { class: `item r${d.rarity}` }, itemArt(d), h('div', { class: 'nm' }, d.name), h('div', { class: 'sub' }, RARITIES[d.rarity].name))));
-  const wrap = h('div', { class: 'strip-wrap' }, track, h('div', { class: 'strip-mark' }));
+  const STOP = 38;
+  const strip: ItemDef[] = rouletteStrip(rng, caseId, result.def, 44, STOP);
+  const rare = result.def.rarity >= 2;
+  // a vertical reel of real tiles; Golden shows as a mystery tile, like the case's own contents
+  const PITCH = 130; // tile height 120 + gap 10
+  const tiles = strip.map((d) => (d.rarity === 4 ? mysteryCard() : defCard(d)));
+  const track = h('div', { class: 'reel-strip' }, tiles);
+  const tease = h('div', { class: 'tease' });
+  const reel = h('div', { class: 'reel' }, tease, track, h('div', { class: 'reel-mark' }));
   let skip = false;
-  const skipBtn = h('button', { class: 'btn ghost', onclick: () => (skip = true) }, 'Skip');
-  const ov = h('div', { class: 'opening' }, h('div', { class: 'center', style: { fontWeight: '900', letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '14px' } }, app.caseName(caseId)), wrap, h('div', { class: 'center', style: { marginTop: '18px' } }, skipBtn));
+  const ov = h(
+    'div',
+    { class: 'opening', onclick: () => (skip = true) },
+    h('div', { class: 'cap' }, app.caseName(caseId)),
+    reel,
+    h('div', { class: 'cap', style: { marginTop: '16px', fontSize: '13px' } }, 'Tap to skip'),
+  );
   app.root.append(ov);
-  const ww = wrap.clientWidth || window.innerWidth;
-  const jitter = (rng.next() - 0.5) * (W - 30);
-  const target = stop * W + 55 - ww / 2 + jitter;
-  const dur = 5200;
+  const wh = reel.clientHeight || 380;
+  // land somewhere inside the winning tile, never exactly on its centre
+  const jitter = (rng.next() - 0.5) * 70;
+  const target = STOP * PITCH + 60 - wh / 2 + jitter;
+  const over = 10; // overshoot, px
+  const dur = rare ? 5600 : 3400;
+  const settle = 260;
+  const rc = RARITIES[result.def.rarity].color;
   const t0 = performance.now();
   let lastIdx = -1;
   const step = () => {
-    const t = Math.min(1, (performance.now() - t0) / dur);
-    const e = skip ? 1 : 1 - Math.pow(1 - t, 4);
-    const x = target * e;
-    track.style.transform = `translate3d(${-x}px,0,0)`;
-    const idx = Math.floor((x + ww / 2) / W);
-    if (idx !== lastIdx) {
+    const el = performance.now() - t0;
+    const t = Math.min(1, el / dur);
+    // quintic ease-out to just past the mark, then a short settle back onto it
+    let y = (target + over) * (1 - Math.pow(1 - t, 5));
+    if (el > dur) {
+      const k = Math.min(1, (el - dur) / settle);
+      y = target + over * (1 - (1 - Math.pow(1 - k, 3)));
+    }
+    if (skip) y = target;
+    track.style.transform = `translate3d(0,${(-y).toFixed(1)}px,0)`;
+    const idx = Math.floor((y + wh / 2) / PITCH);
+    if (idx !== lastIdx && !skip) {
       lastIdx = idx;
       sfx.tick(1 + (1 - t) * 0.3);
       if (s.settings.haptics && t > 0.7) haptic();
     }
-    if (t < 1 && !skip) requestAnimationFrame(step);
-    else setTimeout(() => {
-      ov.remove();
-      reveal(app, item, result, notes, caseId);
-    }, skip ? 0 : 450);
+    // the light behind the window: white while it spins, the rarity colour only in the last
+    // 300 ms and only for Barrel and up (docs/ART.md "Reveal beats")
+    const left = dur - el;
+    tease.style.opacity = String(Math.min(1, el / 400) * 0.9);
+    if (rare && left < 300) {
+      tease.style.setProperty('--tc', `${rc}cc`);
+    }
+    if (el < dur + settle && !skip) requestAnimationFrame(step);
+    else {
+      reel.classList.add('landed');
+      tiles[STOP].classList.add('win');
+      if (result.def.rarity === 4) tiles[STOP].replaceWith(defCard(result.def));
+      setTimeout(() => {
+        ov.remove();
+        reveal(app, item, result, notes, caseId);
+      }, skip ? 0 : rare ? 700 : 380);
+    }
   };
   requestAnimationFrame(step);
 }
@@ -187,7 +229,7 @@ export function reveal(app: App, item: OwnedItem, result: PullResult, notes: str
   const canAgain = caseId && (s.cases[caseId] ?? 0) > 0 && s.keys > 0;
   let close = () => {};
   const equip = h('button', {
-    class: 'btn primary wide',
+    class: 'btn primary wide big',
     onclick: () => {
       s.equipped[d.type] = item.uid;
       item.fresh = false;
@@ -202,12 +244,13 @@ export function reveal(app: App, item: OwnedItem, result: PullResult, notes: str
     'div',
     { class: `reveal r${d.rarity}` },
     d.rarity >= 3 ? h('div', { class: 'rays' }) : null,
-    h('div', { class: 'glow' }, h('div', { class: `item r${d.rarity}` }, itemArt(d, item), h('div', { class: 'nm' }, d.name))),
-    h('div', { class: 'rn' }, RARITIES[d.rarity].name, result.pity ? ' · pity' : ''),
-    h('div', { class: 'nm' }, d.name),
-    d.wears ? h('div', { class: 'dim num' }, `${wearName(item.wear)} · wear ${item.wear.toFixed(4)} · pattern #${item.seed}`) : null,
-    notes.map((n) => h('div', { style: { fontWeight: '700', fontSize: '14px', marginTop: '4px' } }, n)),
-    h('div', { class: 'col', style: { marginTop: '16px' } }, equip, h('div', { class: 'row' }, canAgain ? h('button', { class: 'btn pink grow', onclick: () => { close(); app.refresh(); setTimeout(() => void doOpen(app, caseId!), 50); } }, 'Open another') : null, h('button', { class: 'btn grow', onclick: () => { close(); app.refresh(); } }, 'Done'))),
+    h('div', { class: 'glow' }, h('div', { class: `item r${d.rarity}` }, h('i', { class: `rshape rs ${RARITIES[d.rarity].shape}` }), itemArt(d, item), h('div', { class: 'nm' }, d.name))),
+    h('div', { class: 'rn' }, h('i', { class: `rshape ${RARITIES[d.rarity].shape}` }), RARITIES[d.rarity].name, result.pity ? ' · pity' : ''),
+    h('div', { class: 'nm' }, fullName(d)),
+    h('div', { class: 'fin' }, TYPE_NAMES[d.type].replace(/s$/, '').replace(/ & helmets$/, '')),
+    d.wears ? wearBar(item.wear, item.seed) : null,
+    notes.map((n) => h('div', { style: { fontWeight: '700', fontSize: '14px', marginTop: '6px' } }, n)),
+    h('div', { class: 'col', style: { marginTop: '18px', gap: '12px' } }, equip, h('div', { class: 'row' }, canAgain ? h('button', { class: 'btn alt grow', onclick: () => { close(); app.refresh(); setTimeout(() => void doOpen(app, caseId!), 50); } }, 'Open another') : null, h('button', { class: 'btn grow', onclick: () => { close(); app.refresh(); } }, 'Done'))),
   );
   close = modal(content, { cls: 'center', onClose: () => app.refresh() });
 }

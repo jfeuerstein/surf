@@ -1,5 +1,7 @@
 """Export the surfer for three.js and prove the written file.
     bash "$SKILL/scripts/bl.sh" build/anim.blend export.py
+Pipeline: body.py (rig + mesh -> build/model.blend), anim.py (clips -> build/anim.blend), export.py,
+then sheet.py (proof renders from the written GLB).
 Each clip goes on its own NLA track named after it, so the GLB holds one animation per clip under
 exactly that name. Writes public/models/surfer.glb, then reads the file back and asserts clips, bones,
 materials, mesh count, triangle budget, file size and the socket_R axis."""
@@ -30,7 +32,10 @@ for name in CLIPS:
         st.action_slot = act.slots[0]
     tr.mute = True
 ad.action = None
-arm.data.pose_position = "REST"
+# POSE, not REST: the exporter samples the armature as it is displayed, and in REST every clip came out
+# as two keys of the rest pose (v1 shipped like that). The socket axis below reads bone data, so it
+# does not need the rest display.
+arm.data.pose_position = "POSE"
 bpy.context.scene.frame_set(1)
 thumb_rest = (arm.data.bones["socket_R"].tail_local - arm.data.bones["socket_R"].head_local).normalized()
 palm_rest = arm.data.bones["socket_R"].head_local.copy()
@@ -91,6 +96,31 @@ pos_err = (W.translation - to_gltf(palm_rest)).length * 100
 print("socket_R in the file: +Y = (%.3f, %.3f, %.3f), thumb (%.3f, %.3f, %.3f): %.2f deg apart; palm %.2f cm off"
       % (*y_axis, *want, err_deg, pos_err))
 assert err_deg < 0.5 and pos_err < 0.1
+
+# every clip must really move: keys on every frame and a visible change somewhere in the rig
+def accessor(i):
+    a = g["accessors"][i]
+    v = g["bufferViews"][a["bufferView"]]
+    n = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[a["type"]]
+    return np.frombuffer(BIN, np.float32, a["count"] * n, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, n)
+
+
+with open(OUT, "rb") as f:
+    raw = f.read()
+jl = struct.unpack("<I", raw[12:16])[0]
+BIN = raw[20 + jl + 8:]
+for an in g["animations"]:
+    keys, motion = 0, 0.0
+    for ch in an["channels"]:
+        smp = an["samplers"][ch["sampler"]]
+        t, v = accessor(smp["input"]), accessor(smp["output"])
+        keys = max(keys, len(t))
+        if ch["target"]["path"] == "rotation":     # turn away from the bone's rest rotation
+            r0 = np.array(nodes[ch["target"]["node"]].get("rotation", (0, 0, 0, 1)), np.float32)
+            motion = max(motion, float(np.degrees(2 * np.arccos(np.clip(np.abs(v @ r0), 0, 1))).max()))
+    want = round(CLIPS[an["name"]] * 30) + 1
+    print("clip %-13s %3d keys, largest bone turn from rest %.1f deg" % (an["name"], keys, motion))
+    assert keys >= want and motion > 3.0, an["name"]
 print("clips in file:", [(c["name"], c["seconds"]) for c in info["clips"]])
 print("bones in file (%d):" % len(info["bones"]), info["bones"])
 print("meshes:", [(m["name"], m["tris"]) for m in info["meshes"]])

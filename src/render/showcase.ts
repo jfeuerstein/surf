@@ -37,49 +37,75 @@ export class Showcase {
 
   constructor() {
     this.scene.add(this.turn);
-    const key = new THREE.DirectionalLight(0xffffff, 3);
+    const key = new THREE.DirectionalLight(0xfff1dc, 3);
     key.position.set(2, 3, 2.5);
-    const rim = new THREE.DirectionalLight(0x9fe8ff, 2.2);
+    const rim = new THREE.DirectionalLight(0xbfe0ff, 2.2);
     rim.position.set(-2.5, 1.5, -2);
-    const fill = new THREE.HemisphereLight(0xdfe9ff, 0x20253a, 1.1);
+    const fill = new THREE.HemisphereLight(0xefe7d6, 0x1a222c, 1.1);
     this.scene.add(key, rim, fill);
-    // background: vertical gradient sphere
+    // backdrop: a slate studio with one big flat disc behind the subject, its lower half cut by
+    // print stripes (the surf-poster sun). The disc takes the context colour: a case's world, an
+    // item's rarity. Hard edges, no glow (docs/ART.md "Interface").
     this.bg = new THREE.Mesh(
-      new THREE.SphereGeometry(20, 32, 16),
+      new THREE.SphereGeometry(20, 48, 24),
       new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
-        uniforms: { uA: { value: new THREE.Color(0x1b2a5a) }, uB: { value: new THREE.Color(0x070a16) }, uC: { value: new THREE.Color(0x2fd3c6) } },
+        uniforms: {
+          uA: { value: new THREE.Color(0x26323f) },
+          uB: { value: new THREE.Color(0x0e141b) },
+          uC: { value: new THREE.Color(0xefe7d6) },
+          uK: { value: 0.22 },
+          uDir: { value: new THREE.Vector3(0, 0, -1) },
+          uR: { value: 0.2 },
+        },
         vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 uA, uB, uC; varying vec3 vP;
-          void main(){ float t = clamp(vP.y*0.5+0.5,0.0,1.0); vec3 c = mix(uB, uA, smoothstep(0.25,0.8,t));
-          c += uC * 0.12 * exp(-pow((vP.y-0.05)*5.0,2.0));
-          gl_FragColor = vec4(c,1.0);
-          #include <colorspace_fragment>
+        fragmentShader: `uniform vec3 uA, uB, uC, uDir; uniform float uK, uR; varying vec3 vP;
+          float h21(vec2 p){ p = fract(p*vec2(233.34,851.73)); p += dot(p,p+23.45); return fract(p.x*p.y); }
+          void main(){
+            float t = clamp(vP.y*0.5+0.5,0.0,1.0);
+            vec3 c = mix(uB, uA, smoothstep(0.3,0.72,t));
+            vec3 d = normalize(uDir + vec3(0.0, 0.03, 0.0));
+            float ang = acos(clamp(dot(vP, d), -1.0, 1.0));
+            float R = uR;
+            float aa = fwidth(ang) * 1.2;
+            float disc = 1.0 - smoothstep(R - aa, R + aa, ang);
+            // stripes: distance below the disc centre, measured on the sphere
+            float dy = (vP.y - d.y) / R;
+            float s = clamp(-dy, 0.0, 1.0);
+            float k = fract(s * 5.0 + 0.5);
+            float gap = 1.0 - smoothstep(0.0, 0.05, abs(k - 0.5) - (0.5 - s * 0.42));
+            disc *= mix(1.0, gap, step(0.08, s));
+            c = mix(c, mix(c, uC, uK * 1.0), disc);
+            c += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
+            gl_FragColor = vec4(c,1.0);
+            #include <colorspace_fragment>
           }`,
       }),
     );
     this.scene.add(this.bg);
-    // floor glow disc
+    // floor: a flat ink shadow under the subject, hard-edged like a print
     this.floor = new THREE.Mesh(
-      new THREE.CircleGeometry(1.4, 48),
+      new THREE.CircleGeometry(0.9, 48),
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uC: { value: new THREE.Color(0x2fd3c6) } },
+        uniforms: { uC: { value: new THREE.Color(0x0e141b) } },
         vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 uC; varying vec2 vU; void main(){ float d = length(vU-0.5)*2.0; float a = smoothstep(1.0,0.0,d)*0.35 + smoothstep(0.02,0.0,abs(d-0.82))*0.5; gl_FragColor = vec4(uC*a + vec3(0.0)*(1.0-a), a); }`,
+        fragmentShader: `uniform vec3 uC; varying vec2 vU; void main(){ float d = length(vU-0.5)*2.0; float a = (1.0 - smoothstep(0.94, 1.0, d)) * 0.55; gl_FragColor = vec4(uC, a);
+          #include <colorspace_fragment>
+          }`,
       }),
     );
     this.floor.rotation.x = -Math.PI / 2;
     this.scene.add(this.floor);
   }
 
-  setTint(top: number, accent: number) {
+  /** Colour of the backdrop disc and how strongly it shows (0..1). Sand at 0.22 is the default. */
+  setTint(accent: number, strength = 0.5) {
     const m = this.bg.material as THREE.ShaderMaterial;
-    m.uniforms.uA.value.setHex(top);
     m.uniforms.uC.value.setHex(accent);
-    (this.floor.material as THREE.ShaderMaterial).uniforms.uC.value.setHex(accent);
+    m.uniforms.uK.value = strength;
   }
 
   private clear() {
@@ -96,6 +122,7 @@ export class Showcase {
   hide() {
     this.clear();
     this.key = '';
+    this.setTint(0xefe7d6, 0.22);
   }
 
   /** Show something unless it is already on stage. */
@@ -305,6 +332,10 @@ export class Showcase {
     // shift the subject up on screen so the sheet below doesn't cover it
     c.position.y -= this.lift * this.dist * Math.tan((c.fov * Math.PI) / 360) * 1.0;
     this.bg.position.copy(c.position);
+    const bu = (this.bg.material as THREE.ShaderMaterial).uniforms;
+    bu.uDir.value.copy(this.center).sub(c.position).normalize();
+    // the disc fills about a third of the screen height whatever the lens
+    bu.uR.value = ((c.fov * Math.PI) / 180) * 0.16;
   }
 
   resize(aspect: number) {

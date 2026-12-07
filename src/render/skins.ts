@@ -1,6 +1,7 @@
 // Procedural cosmetics: deck patterns (seeded, with wear) injected into the board's Deck material,
 // suit recolours and holdable finishes.
 import * as THREE from 'three';
+import { ICON_DATA, IconName } from '../ui/icons';
 
 export interface PatternSpec {
   kind: number; // 0 solid, 1 stripes, 2 chevron, 3 dots, 4 camo, 5 fade, 6 marble, 7 waves, 8 checker, 9 sunburst
@@ -47,14 +48,15 @@ vec3 rp_pattern(vec2 uv, float kind, vec3 c1, vec3 c2, vec3 c3, float seed, floa
   return col;
 }`;
 
-export const STICKER_GLYPHS = ['🌊', '☀️', '⚡', '👁️', '☁️', '🔱'];
+// sticker glyph index (save data) -> game-icons glyph (same table as the UI's STICKER_ICONS)
+const STICKER_GLYPH_NAMES: IconName[] = ['g_wave', 'g_sun', 'g_bolt', 'g_eye', 'g_cloud', 'g_trident'];
 export interface StickerSpec {
   glyph: number;
   color: number;
 }
 
 const stickerTex = new Map<string, THREE.CanvasTexture>();
-/** A die-cut round sticker: coloured disc, white border, the glyph on top. Cached per look. */
+/** A die-cut vinyl sticker: white border, coloured disc, a game-icons glyph. Cached per look. */
 export function stickerTexture(st: StickerSpec): THREE.CanvasTexture {
   const k = `${st.glyph}:${st.color}`;
   let t = stickerTex.get(k);
@@ -64,21 +66,23 @@ export function stickerTexture(st: StickerSpec): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   g.beginPath();
   g.arc(128, 128, 122, 0, Math.PI * 2);
-  g.fillStyle = '#fbfbf7';
+  g.fillStyle = '#fbf8f0';
   g.fill();
   g.beginPath();
-  g.arc(128, 128, 106, 0, Math.PI * 2);
+  g.arc(128, 128, 104, 0, Math.PI * 2);
   g.fillStyle = '#' + st.color.toString(16).padStart(6, '0');
   g.fill();
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  g.beginPath();
-  g.arc(128, 128, 82, 0, Math.PI * 2);
-  g.fill();
-  g.font = '120px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = '#fff';
-  g.fillText(STICKER_GLYPHS[st.glyph] ?? '★', 128, 136);
+  const [w, body] = ICON_DATA[STICKER_GLYPH_NAMES[st.glyph] ?? 'g_wave'];
+  const paths = [...body.matchAll(/ d="([^"]+)"/g)].map((m) => new Path2D(m[1]));
+  const sc = 150 / w;
+  for (const [dx, col] of [[5, 'rgba(14,20,27,0.28)'], [0, '#fbf8f0']] as const) {
+    g.save();
+    g.translate(53 + dx, 53 + dx);
+    g.scale(sc, sc);
+    g.fillStyle = col;
+    for (const p of paths) g.fill(p);
+    g.restore();
+  }
   t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -144,6 +148,104 @@ export interface FinishSpec {
   metal: number;
   rough: number;
   glow?: number;
+  /** Blade pattern: 0 brushed, 1 tide (damascus waves), 2 ember (heat tint), 3 pearl (thin film),
+   *  4 abyss (glowing veins), 5 gilt (hammered). */
+  kind?: number;
+  seed?: number; // pattern seed 0..999: moves the pattern on the blade
+  wear?: number; // 0..1: scratches and dull patches
+}
+
+const FIN_PARS = /* glsl */ `
+uniform float uFinKind, uFinSeed, uFinWear;
+varying vec3 vFinPos;
+float fin_hash(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
+float fin_noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fin_hash(i), fin_hash(i + vec2(1, 0)), u.x), mix(fin_hash(i + vec2(0, 1)), fin_hash(i + vec2(1, 1)), u.x), u.y);
+}`;
+
+const FIN_COLOR = /* glsl */ `
+float finGlow = 0.0;
+float finRough = 0.0;
+{
+  // q is in centimetres of the blade (models are in metres); the seed slides the pattern window
+  vec2 q = vFinPos.xy * 100.0 + vec2(fract(uFinSeed * 0.0731), fract(uFinSeed * 0.0317)) * 40.0;
+  vec3 base = diffuseColor.rgb;
+  if (uFinKind < 0.5) {
+    // brushed steel: fine streaks along the blade
+    diffuseColor.rgb *= 0.88 + 0.18 * fin_noise(vec2(q.x * 9.0, q.y * 0.25));
+  } else if (uFinKind < 1.5) {
+    // tide: damascus lines folded through the steel, about one per centimetre
+    float w = sin((q.y * 0.8 + sin(q.x * 1.3 + q.y * 0.35) * 1.1 + fin_noise(q * 0.7) * 1.4) * 6.2831);
+    float l = smoothstep(0.1, 0.6, w);
+    diffuseColor.rgb = mix(base, base * vec3(0.32, 0.42, 0.46), l);
+    finRough = 0.12 * l;
+  } else if (uFinKind < 2.5) {
+    // ember: temper colours, straw to plum to blue, in bands along the blade
+    float h = abs(fract(q.y * 0.11 + q.x * 0.06 + fin_noise(q * 0.4) * 0.35) - 0.5) * 2.0;
+    vec3 heat = h < 0.5 ? mix(vec3(0.98, 0.74, 0.3), vec3(0.78, 0.24, 0.36), h * 2.0) : mix(vec3(0.78, 0.24, 0.36), vec3(0.18, 0.3, 0.9), h * 2.0 - 1.0);
+    diffuseColor.rgb = mix(base, heat, 0.85);
+  } else if (uFinKind < 3.5) {
+    // pearl: thin-film colours that move with the viewing angle
+    float f = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+    vec3 film = 0.55 + 0.45 * cos(6.2831 * (f * 1.3 + q.y * 0.06 + fin_noise(q * 0.35) * 0.6 + vec3(0.0, 0.33, 0.67)));
+    diffuseColor.rgb = mix(base, film, 0.6);
+  } else if (uFinKind < 4.5) {
+    // abyss: near-black steel with veins that glow in the finish colour
+    float v = abs(fin_noise(q * 0.55) - 0.5) + abs(fin_noise(q * 1.5 + 7.0) - 0.5) * 0.45;
+    float vein = 1.0 - smoothstep(0.02, 0.09, v);
+    diffuseColor.rgb = mix(base * 0.12, base, vein);
+    finGlow = vein;
+  } else {
+    // gilt: hammered facets (nearest of a jittered grid), each catching the light on its own
+    vec2 g = q * 1.8, gi = floor(g), gf = fract(g);
+    float best = 9.0; vec2 id = gi;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(float(x), float(y));
+      vec2 pt = o + vec2(fin_hash(gi + o), fin_hash(gi + o + 17.0)) * 0.8 + 0.1;
+      float d = dot(pt - gf, pt - gf);
+      if (d < best) { best = d; id = gi + o; }
+    }
+    diffuseColor.rgb *= 0.72 + 0.45 * fin_hash(id);
+    finRough = 0.14 * (fin_hash(id + 3.0) - 0.5);
+  }
+  // wear: thin scratches and dull patches grow with the float
+  float sc = smoothstep(0.97, 1.0, abs(sin(q.x * 1.7 + q.y * 0.45 + fin_noise(q * 0.5) * 6.0)));
+  sc *= step(1.0 - uFinWear, fin_noise(q * 0.3 + 11.0));
+  float dull = smoothstep(1.0 - uFinWear * 0.9, 1.0, fin_noise(q * 0.35 + 3.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.72, 0.7), clamp(sc * 0.8 + dull * 0.55, 0.0, 1.0));
+  finGlow *= 1.0 - dull;
+  finRough += dull * 0.35 + uFinWear * 0.15;
+}`;
+
+/** Patch a blade material once with the procedural finish; later calls only update the values. */
+function patchBlade(m: THREE.MeshStandardMaterial, f: FinishSpec) {
+  const u = m.userData.fin as { uFinKind: { value: number }; uFinSeed: { value: number }; uFinWear: { value: number } } | undefined;
+  if (u) {
+    u.uFinKind.value = f.kind ?? 0;
+    u.uFinSeed.value = f.seed ?? 0;
+    u.uFinWear.value = f.wear ?? 0;
+    return;
+  }
+  const uni = { uFinKind: { value: f.kind ?? 0 }, uFinSeed: { value: f.seed ?? 0 }, uFinWear: { value: f.wear ?? 0 } };
+  m.userData.fin = uni;
+  const prev = m.onBeforeCompile.bind(m);
+  const prevKey = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (s, r) => {
+    prev(s, r);
+    Object.assign(s.uniforms, uni);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFinPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinPos = position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FIN_PARS}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${FIN_COLOR}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + finRough, 0.04, 1.0);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * finGlow * 2.2;');
+  };
+  m.customProgramCacheKey = () => prevKey() + '|fin';
+  m.needsUpdate = true;
 }
 
 export function applyFinish(byName: Map<string, THREE.MeshStandardMaterial[]>, f: FinishSpec) {
@@ -160,5 +262,6 @@ export function applyFinish(byName: Map<string, THREE.MeshStandardMaterial[]>, f
     m.color.setHex(f.blade);
     m.metalness = Math.min(1, f.metal + 0.2);
     m.roughness = Math.max(0.08, f.rough - 0.15);
+    patchBlade(m, f);
   }
 }

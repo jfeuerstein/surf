@@ -83,7 +83,66 @@ Steering already works anywhere in the lower part of the screen, so a left thumb
 controls. The left-hand setting swaps the run's top button groups so camera and inspect sit on the
 left.
 
-## Item icons are CSS and SVG
-Locker cards draw each item from its data (pattern gradients, trail swatches, holdable silhouettes)
-instead of rendering thumbnails from the 3D models. The 3D view is one tap away in the showcase.
-Rendered thumbnails (Blender at build time, or an offscreen three.js pass) would look better.
+## Item icons: 3D studio shots for objects, SVG for effects
+Replaces "item icons are CSS and SVG". Boards, holdables, suits and cases are rendered once each by a
+small offscreen three.js renderer (`src/render/thumbs.ts`) with one studio rig, one pose per type
+and the game's tone mapping, cached as blob URLs and queued one per frame. The renderer's context
+is released after a few idle seconds because iOS allows only a few live WebGL contexts. Effect items
+are drawn as themselves in SVG (trail ribbon off a stock board, die-cut sticker, nameplate, mini
+profile header, the real speedometer widget). The CSS gradient stand-ins were the most "placeholder"
+thing in the game.
+
+## One art direction, written down
+`docs/ART.md` came out of four research passes (art direction, collectibles, rendering technique,
+game UI). Everything visual is checked against it: five inks and one accent per world, fog equal to
+the horizon, the ocean always below, full saturation only for rider, trail, lips and gates.
+
+## Neutral tone mapping and one shared atmosphere chunk
+ACES shifted the picked palette (oranges to yellow, cyans to white). Khronos PBR Neutral keeps
+colours as picked and only compresses highlights. Custom shaders include `tonemapping_fragment`
+before fog, as three does. Fog, sun and rim live in one set of uniforms (`src/render/look.ts`) used by
+ramps, sea, spray and, through `stylize()`, every GLB material, so nothing reads as pasted in.
+
+## stylize() patches MeshStandardMaterial instead of replacing it
+Banded half-Lambert light plus a rim is patched into the standard shader at one line
+(`dotNL` in `lights_physical_pars_fragment`), so metals keep environment reflections and the deck
+pattern's own `onBeforeCompile` still runs. If a three upgrade renames that line, `stylize` warns at
+load and the game falls back to plain PBR light.
+
+## Scenery rises from the sea
+Floating islands and crystals read as generic fantasy. Scenery is now sea stacks, arches,
+headlands, a lighthouse and buoys standing on a sea plane placed 2600 units below the lowest ramp.
+Pieces near the route are scaled down so they stay 40 m under the course and never block a line.
+
+## The CS rarity ladder stays
+The research suggested a green/blue/purple ladder. The game keeps Foam grey, Reef blue, Barrel
+purple, Tsunami pink-red and Golden gold because it maps to the CS ladder players already read, and
+because the world palettes never use those colours (rarity is the only place they appear).
+
+## Interface: ink, sand, one signal colour
+The glass panels, teal/pink neon and system font were the clearest "AI default" tells. The interface
+is now opaque ink chrome and sand cards, one signal orange for the main action and for "you", Barlow
+Condensed italics for headings and numbers, 7° skewed plates (a pseudo-element, so italic text is not
+slanted twice), hard offset shadows and no blur. Icons are Phosphor fill plus game-icons glyphs,
+generated into one TypeScript module so only used glyphs ship. game-icons is CC BY 3.0 and credited in
+Me.
+
+## The reel is vertical and short
+The horizontal 44-tile strip took 5 s whatever the result. The reel is now a vertical column of real
+tiles (3.4 visible on a phone), quintic ease-out with a 10 px overshoot, 5.6 s for Barrel and up and
+3.4 s otherwise, and a tap anywhere skips. The light behind the window stays white and only takes the
+rarity colour in the last 300 ms, and only for Barrel and up, so a common pull never fakes a tease.
+The result is still decided and saved before the reel starts.
+
+## Lightning is visual only
+Stormfront flashes the cloud deck every 6 to 15 s using `Math.random` in the renderer. It never
+touches the sim, and it is off with Reduce motion.
+
+## The rider is one skinned wetsuit body
+The first rider was rigid armour segments in a full-face helmet: it read as a robot, and its export set
+the rig to the rest pose first, so every clip held two identical keys and the rider never moved. The
+rider is now one continuous wetsuit body (hood, booties, fist gloves) on the same 19 bones with
+automatic weights, a cream surf helmet and goggles, and an accent yoke and side panel cut into the mesh
+so the suit colours read as print shapes. The export now refuses a clip that has fewer keys than frames
+or barely moves. Held poses (carves, tuck, air) are seamless loops because the game loops and blends
+them; `land` and `inspect_hold` play once.

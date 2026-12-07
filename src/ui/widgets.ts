@@ -1,37 +1,47 @@
-// Shared UI pieces: item art (CSS/SVG, instant, no GPU), rarity badges, currency icons, the
-// loadout the renderer needs from the save.
-import { ITEM, ItemDef, RARITIES, wearName } from '../meta/items';
+// Shared UI pieces: item art (3D studio shots for objects, SVG for effects), rarity badges, icons,
+// names, the wear bar, and the loadout the renderer needs from the save.
+import { ITEM, ItemDef, RARITIES, WEAR_BANDS, wearName } from '../meta/items';
 import { OwnedItem, SaveData } from '../meta/state';
 import { Loadout } from '../render/rider';
-import { SUIT_DEFAULT, STICKER_GLYPHS } from '../render/skins';
+import { SUIT_DEFAULT } from '../render/skins';
+import { boardThumb, holdableThumb, suitThumb } from '../render/thumbs';
 import { h } from './dom';
+import { ICON_DATA, IconName } from './icons';
 
 export const hex = (n: number) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
 
-export const ICONS = {
-  coin: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffc933"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#c98a00" stroke-width="1.6"/><path d="M10 9h4M10 15h4M12 7v10" stroke="#8a5c00" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  key: `<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2" fill="none" stroke="#2fd3c6" stroke-width="2.4"/><path d="M12 12h9M18 12v3M21 12v2" stroke="#2fd3c6" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-  wax: `<svg viewBox="0 0 24 24"><path d="M5 9c0-2 2-4 7-4s7 2 7 4v6c0 2-2 4-7 4s-7-2-7-4z" fill="#ff9bd6"/><ellipse cx="12" cy="9" rx="7" ry="3.2" fill="#ffc6e8"/></svg>`,
-  case: `<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3" fill="#ff4fd8"/><rect x="3" y="7" width="18" height="5" rx="2" fill="#ff8be6"/><rect x="10.5" y="10" width="3" height="4" rx="1" fill="#fff"/><path d="M9 7V5h6v2" stroke="#ff8be6" stroke-width="2" fill="none"/></svg>`,
-  ride: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c4-1 6-4 8-8s5-5 10-5"/><path d="M3 21c5 0 9-2 12-6"/><path d="M14 4l3 3"/></svg>`,
-  cases: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M3 12h18M10 12v3h4v-3M9 7V4h6v3"/></svg>`,
-  locker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3c-1 6-1 12 1 18M16 3c1 6 1 12-1 18"/><path d="M8 3c2.6-1 5.4-1 8 0M9 21c2 .8 4 .8 6 0"/></svg>`,
-  season: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>`,
-  me: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
-  pause: `<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>`,
-  restart: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>`,
-  cam: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>`,
-  eye: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
-  hand: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v7M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L7 14"/></svg>`,
-  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
-  gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`,
-  flame: `<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff9b4a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 .6-2 1.2-2.6.2 1 .8 1.4 1.3 1.4 0-1.6-.3-2.6.5-3.8z" fill="#ffd36b"/></svg>`,
-  lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
-  ghost: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V10a7 7 0 0 1 14 0v11l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/></svg>`,
-};
+/** Inline SVG markup for an icon (Phosphor fill or game-icons; see scripts/ui-icons.mjs). */
+export function svgIcon(name: IconName, extra = ''): string {
+  const [w, body] = ICON_DATA[name];
+  return `<svg viewBox="0 0 ${w} ${w}" fill="currentColor" aria-hidden="true"${extra}>${body}</svg>`;
+}
 
-export function icon(name: keyof typeof ICONS, cls = 'ic'): HTMLElement {
-  return h('span', { class: cls, html: ICONS[name] });
+/** Name-indexed markup, for places that build buttons from strings. */
+export const ICONS = new Proxy({} as Record<IconName, string>, { get: (_t, k: string) => svgIcon(k as IconName) });
+
+export function icon(name: IconName, cls = 'ic'): HTMLElement {
+  return h('span', { class: `${cls} i-${name}`, html: svgIcon(name) });
+}
+
+/** Sticker glyph index (save data) to its game-icons glyph. */
+export const STICKER_ICONS: IconName[] = ['g_wave', 'g_sun', 'g_bolt', 'g_eye', 'g_cloud', 'g_trident'];
+
+const SHAPE_NAMES: Record<string, string> = { classic: 'Longboard', pin: 'Pin', fish: 'Fish' };
+/** CS-style full name: `Pin | Kelp Forest (Mint)`, `★ Flip Comb | Tidepool (Clean)`. */
+export function fullName(d: ItemDef, it?: OwnedItem): string {
+  let n = d.name;
+  if (d.board) n = `${SHAPE_NAMES[d.board.shape] ?? d.board.shape} | ${d.name}`;
+  if (d.holdable && d.rarity === 4) n = `★ ${d.name}`;
+  if (d.wears && it) n += ` (${wearName(it.wear)})`;
+  return n;
+}
+
+/** Five wear bands with a marker at the exact float, and the pattern seed. */
+export function wearBar(wear: number, seed: number): HTMLElement {
+  const idx = WEAR_BANDS.findIndex((b) => wear < b.max);
+  const bands = h('div', { class: 'bands' }, WEAR_BANDS.map((_, i) => h('i', { class: i === idx ? 'on' : '' })));
+  bands.append(h('span', { class: 'mk', style: { left: `${Math.min(100, wear * 100)}%` } }));
+  return h('div', { class: 'wear' }, bands, h('div', { class: 'lbl' }, h('span', null, `${WEAR_BANDS[idx].name} · ${wear.toFixed(4)}`), h('span', null, `Pattern #${seed}`)));
 }
 
 export function rarityBadge(r: number, label = true): HTMLElement {
@@ -40,77 +50,152 @@ export function rarityBadge(r: number, label = true): HTMLElement {
 }
 
 
-const HOLD_SVG: Record<string, (a: string, b: string) => string> = {
-  flip_comb: (a, b) => `<svg viewBox="0 0 64 64" class="a-hold"><g transform="rotate(-35 32 32)"><rect x="27" y="30" width="10" height="28" rx="4" fill="${a}"/><circle cx="32" cy="34" r="2" fill="#0006"/><path d="M28 30 L28 8 Q32 2 36 8 L36 30z" fill="${b}"/><path d="M29 12h6M29 16h6M29 20h6M29 24h6" stroke="#0004" stroke-width="1.4"/></g></svg>`,
-  hook_key: (a, b) => `<svg viewBox="0 0 64 64" class="a-hold"><g transform="rotate(-30 32 32)"><circle cx="32" cy="46" r="10" fill="none" stroke="${a}" stroke-width="6"/><path d="M32 36 V12 Q32 6 38 8 L40 12 L35 14 V36z" fill="${b}"/></g></svg>`,
-  fin_folder: (a, b) => `<svg viewBox="0 0 64 64" class="a-hold"><g transform="rotate(-35 32 32)"><rect x="26" y="32" width="12" height="26" rx="5" fill="${a}"/><path d="M27 32 C 24 18 30 8 40 4 C 36 14 37 24 37 32z" fill="${b}"/></g></svg>`,
-};
+/** A 3D product shot that fades in when the thumbnail renderer has it. */
+function shot(wrap: HTMLElement, p: Promise<string | null>, cls: string) {
+  const img = h('img', { class: `a-3d ${cls}`, alt: '', draggable: 'false' }) as HTMLImageElement;
+  wrap.classList.add('loading');
+  wrap.appendChild(img);
+  void p.then((url) => {
+    if (!url) return;
+    img.onload = () => wrap.classList.remove('loading');
+    img.src = url;
+  });
+}
 
 export function itemArt(d: ItemDef, it?: OwnedItem): HTMLElement {
   const wrap = h('div', { class: 'art' });
   if (d.board) {
-    const p = d.board.pattern;
-    const c1 = hex(p.c1), c2 = hex(p.c2), c3 = hex(p.c3);
-    let bg = c1;
-    switch (p.kind) {
-      case 1: bg = `repeating-linear-gradient(0deg, ${c1} 0 8px, ${c2} 8px 14px, ${c3} 14px 16px)`; break;
-      case 2: bg = `repeating-linear-gradient(135deg, ${c1} 0 7px, ${c2} 7px 12px), ${c1}`; break;
-      case 3: bg = `radial-gradient(circle, ${c2} 2.5px, transparent 3px) 0 0/9px 9px, ${c1}`; break;
-      case 4: bg = `radial-gradient(circle at 30% 30%, ${c2} 0 6px, transparent 7px) 0 0/16px 18px, radial-gradient(circle at 70% 60%, ${c3} 0 5px, transparent 6px) 0 0/14px 15px, ${c1}`; break;
-      case 5: bg = `linear-gradient(180deg, ${c1}, ${c2} 60%, ${c3})`; break;
-      case 6: bg = `radial-gradient(ellipse at 30% 20%, ${c2}, transparent 50%), radial-gradient(ellipse at 70% 70%, ${c3}, transparent 45%), ${c1}`; break;
-      case 7: bg = `radial-gradient(circle at 50% 0, transparent 6px, ${c2} 7px, ${c2} 9px, transparent 10px) 0 0/14px 10px, ${c1}`; break;
-      case 8: bg = `conic-gradient(${c1} 25%, ${c2} 0 50%, ${c1} 0 75%, ${c2} 0) 0 0/12px 12px`; break;
-      case 9: bg = `repeating-conic-gradient(from 0deg at 50% 70%, ${c1} 0 10deg, ${c2} 10deg 20deg), ${c3}`; break;
-    }
-    wrap.appendChild(h('div', { class: `a-board ${d.board.shape}`, style: { background: bg } }));
-  } else if (d.trail) {
-    const c1 = hex(d.trail.c1), c2 = hex(d.trail.c2);
-    const bg = d.trail.style === 2 ? 'linear-gradient(90deg, transparent, #ff5a5a, #ffd35a, #5aff8a, #5ac8ff, #b05aff)' : d.trail.style === 1 ? `repeating-linear-gradient(90deg, transparent 0 4px, ${c1} 4px 12px), linear-gradient(90deg, transparent, ${c2}55)` : `linear-gradient(90deg, transparent, ${c2}, ${c1})`;
-    wrap.appendChild(h('div', { class: 'a-trail', style: { background: bg, '--tc': c1 } as Record<string, string> }));
-  } else if (d.suit) {
-    const s = d.suit;
-    const el = h('div', { class: 'a-suit', style: { background: `linear-gradient(180deg, ${hex(s.helmet)} 0 62%, ${hex(s.suit)} 62%)` } });
-    el.style.setProperty('--visor', hex(s.visor));
-    el.style.setProperty('--accent', hex(s.accent));
-    wrap.appendChild(el);
-  } else if (d.title) {
-    wrap.appendChild(h('div', { class: 'a-title' }, `“${d.title}”`));
-  } else if (d.banner) {
-    const b = d.banner;
-    const pat = ['', `repeating-linear-gradient(90deg, #fff1 0 6px, transparent 6px 12px),`, `radial-gradient(circle at 80% 30%, #fff4, transparent 40%),`, `repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, #fff2 0 1px, transparent 1px 8px),`, `radial-gradient(circle at 50% 110%, #ffd35a 0 20%, transparent 21%),`, `radial-gradient(ellipse at 30% 80%, #fff3, transparent 50%),`, `linear-gradient(115deg, transparent 45%, #fff8 46% 50%, transparent 51%),`][b.style] ?? '';
-    wrap.appendChild(h('div', { class: 'a-banner', style: { background: `${pat} linear-gradient(135deg, ${b.a}, ${b.b})` } }));
-  } else if (d.speedo) {
-    const el = h('div', { class: 'a-speedo', style: { color: d.speedo.color, textShadow: d.speedo.style === 'neon' || d.speedo.style === 'nixie' ? `0 0 10px ${d.speedo.color}` : 'none', fontFamily: d.speedo.style === 'lcd' ? 'ui-monospace, monospace' : '' } }, '1840');
-    wrap.appendChild(el);
-  } else if (d.sticker) {
-    wrap.appendChild(h('div', { class: 'a-sticker', style: { filter: `drop-shadow(0 0 6px ${hex(d.sticker.color)})` } }, STICKER_GLYPHS[d.sticker.glyph] ?? '★'));
-  } else if (d.holdable) {
-    const f = d.holdable.finish;
-    const svg = (HOLD_SVG[d.holdable.model] ?? HOLD_SVG.flip_comb)(hex(f.handle), hex(f.blade));
-    wrap.innerHTML = svg;
+    shot(wrap, boardThumb(d.board.shape, { ...d.board.pattern, seed: it?.seed ?? 0, wear: it?.wear ?? 0.04 }), 'board');
+    return wrap;
   }
+  if (d.holdable) {
+    shot(wrap, holdableThumb(d.holdable.model, it ? seedShift(d.holdable.finish, it.seed, it.wear) : d.holdable.finish), 'hold');
+    return wrap;
+  }
+  if (d.suit) {
+    shot(wrap, suitThumb(d.suit), 'suit');
+    return wrap;
+  }
+  if (d.trail) wrap.appendChild(svgEl(trailSvg(d.trail.c1, d.trail.c2, d.trail.style)));
+  else if (d.title) wrap.appendChild(h('div', { class: 'a-title' }, h('span', { class: 'who' }, 'Rider'), h('span', { class: 'plate' }, d.title)));
+  else if (d.banner) wrap.appendChild(bannerMini(d.banner));
+  else if (d.speedo) wrap.appendChild(speedoMini(d.speedo));
+  else if (d.sticker) wrap.appendChild(svgEl(stickerSvg(d.sticker.glyph, d.sticker.color)));
   void it;
   return wrap;
 }
 
-export function itemCard(it: OwnedItem, opts: { equipped?: boolean; selected?: boolean; onClick?: () => void; compact?: boolean } = {}): HTMLElement {
+export function itemCard(it: OwnedItem, opts: { equipped?: boolean; selected?: boolean; onClick?: () => void; compact?: boolean; count?: number } = {}): HTMLElement {
   const d = ITEM.get(it.def)!;
   const starter = d.series === '';
-  const el = h(
+  const sub = starter ? 'Starter' : d.wears ? `${wearName(it.wear)} · #${it.seed}` : RARITIES[d.rarity].name;
+  return h(
     'button',
     { class: `item r${d.rarity} ${opts.equipped ? 'eq' : ''} ${opts.selected ? 'sel' : ''}`, onclick: opts.onClick },
+    h('i', { class: `rshape rs ${RARITIES[d.rarity].shape}` }),
     itemArt(d, it),
     h('div', { class: 'nm' }, d.name),
-    h('div', { class: 'sub' }, starter ? 'Starter' : d.wears ? `${wearName(it.wear)} · #${it.seed}` : RARITIES[d.rarity].name),
-    it.fresh ? h('span', { class: 'badge tag new' }, 'NEW') : null,
-    opts.equipped ? h('span', { class: 'eqm' }, '✓') : null,
+    h('div', { class: 'sub' }, sub),
+    it.fresh ? h('span', { class: 'badge tag new' }, 'New') : null,
+    opts.equipped ? h('span', { class: 'eqm', html: svgIcon('check') }) : opts.count && opts.count > 1 ? h('span', { class: 'cnt' }, `×${opts.count}`) : null,
   );
-  return el;
 }
 
 export function defCard(d: ItemDef): HTMLElement {
-  return h('div', { class: `item r${d.rarity}` }, itemArt(d), h('div', { class: 'nm' }, d.name), h('div', { class: 'sub' }, RARITIES[d.rarity].name));
+  return h('div', { class: `item r${d.rarity}` }, h('i', { class: `rshape rs ${RARITIES[d.rarity].shape}` }), itemArt(d), h('div', { class: 'nm' }, d.name), h('div', { class: 'sub' }, RARITIES[d.rarity].name));
+}
+
+/** The Golden mystery tile the reel shows instead of a real holdable. */
+export function mysteryCard(): HTMLElement {
+  return h('div', { class: 'item r4 mystery' }, h('i', { class: 'rshape rs star' }), h('div', { class: 'art' }, '★ ?'), h('div', { class: 'nm' }, 'Rare special'), h('div', { class: 'sub' }, 'Golden'));
+}
+
+function svgEl(markup: string): Element {
+  const t = document.createElement('template');
+  t.innerHTML = markup.trim();
+  return t.content.firstElementChild!;
+}
+
+/** A trail drawn as itself: its ribbon curving off a stock board, in the trail's colours and style. */
+export function trailSvg(c1n: number, c2n: number, style: number): string {
+  const c1 = hex(c1n), c2 = hex(c2n);
+  // centreline: a cubic from the board's tail (upper right) sweeping down and left
+  const P = [[74, 30], [52, 40], [44, 70], [8, 90]];
+  const at = (t: number) => {
+    const u = 1 - t;
+    const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    return [0, 1].map((j) => k[0] * P[0][j] + k[1] * P[1][j] + k[2] * P[2][j] + k[3] * P[3][j]);
+  };
+  const N = 28;
+  const L: number[][] = [], R: number[][] = [], pts: number[][] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = at(t), q = at(Math.min(1, t + 0.01)), o = at(Math.max(0, t - 0.01));
+    let dx = q[0] - o[0], dy = q[1] - o[1];
+    const l = Math.hypot(dx, dy) || 1;
+    dx /= l;
+    dy /= l;
+    const w = 7.5 * (1 - t) + 0.6;
+    L.push([p[0] - dy * w, p[1] + dx * w]);
+    R.push([p[0] + dy * w, p[1] - dx * w]);
+    pts.push(p);
+  }
+  const poly = (from: number, to: number) => {
+    const a = L.slice(from, to + 1), b = R.slice(from, to + 1).reverse();
+    return 'M' + [...a, ...b].map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+  };
+  const id = 'tg' + ((c1n * 31 + c2n * 7 + style) >>> 0).toString(36);
+  const stops = style === 2 ? [['0', '#ff5a5a'], ['0.25', '#ffd35a'], ['0.5', '#5ae08a'], ['0.75', '#5ac8ff'], ['1', '#b05aff']] : [['0', c1], ['1', c2]];
+  const grad = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="74" y1="30" x2="8" y2="90">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  let ribbon = '';
+  if (style === 1) for (let i = 0; i < N; i += 4) ribbon += `<path d="${poly(i, i + 2)}" fill="url(#${id})"/>`;
+  else if (style === 3)
+    for (let i = 2; i <= N; i += 3) {
+      const p = pts[i];
+      const r = 3.2 * (1 - i / N) + 0.8;
+      ribbon += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${id})"/>`;
+    }
+  else ribbon = `<path d="${poly(0, N)}" fill="url(#${id})"/><path d="${poly(0, 9)}" fill="#fff" opacity="0.35"/>`;
+  const shadow = ribbon.replace(/url\(#\w+\)/g, '#000').replace(/fill="#fff" opacity="0.35"/g, 'fill="none"');
+  // the stock board: a cream longboard with an ink outline and stringer, nose to the upper right
+  const board = `<g transform="translate(80 24) rotate(-38)"><path d="M-17 0C-17-4.6-9-5.6 0-5.6S17-3.6 19 0C17 3.6 9 5.6 0 5.6S-17 4.6-17 0Z" fill="#efe7d6" stroke="#0e141b" stroke-width="1.6"/><path d="M-16 0H18" stroke="#0e141b" stroke-width="1" opacity="0.5"/></g>`;
+  return `<svg class="a-svg" viewBox="0 0 100 100"><defs>${grad}</defs><g transform="translate(1.5 2.5)" opacity="0.3">${shadow}</g>${ribbon}${board}</svg>`;
+}
+
+/** A die-cut vinyl sticker: white border, coloured disc, a game-icons glyph, a hard shadow. */
+export function stickerSvg(glyph: number, color: number): string {
+  const name = STICKER_ICONS[glyph] ?? 'g_wave';
+  const [w, body] = ICON_DATA[name];
+  const k = 50 / w;
+  return `<svg class="a-svg" viewBox="0 0 100 100"><circle cx="52" cy="54" r="40" fill="#000" opacity="0.3"/><circle cx="50" cy="50" r="40" fill="#fbf8f0"/><circle cx="50" cy="50" r="34" fill="${hex(color)}"/><g transform="translate(26.5 26.5) scale(${k})" fill="#0e141b" opacity="0.28">${body}</g><g transform="translate(25 25) scale(${k})" fill="#fbf8f0">${body}</g></svg>`;
+}
+
+const BANNER_PATS = ['', `repeating-linear-gradient(90deg, #fff1 0 6px, transparent 6px 12px),`, `radial-gradient(circle at 80% 30%, #fff4, transparent 40%),`, `repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, #fff2 0 1px, transparent 1px 8px),`, `radial-gradient(circle at 50% 110%, #ffd35a 0 20%, transparent 21%),`, `radial-gradient(ellipse at 30% 80%, #fff3, transparent 50%),`, `linear-gradient(115deg, transparent 45%, #fff8 46% 50%, transparent 51%),`];
+export function bannerBg(b: { a: string; b: string; style: number }): string {
+  return `${BANNER_PATS[b.style] ?? ''} linear-gradient(135deg, ${b.a}, ${b.b})`;
+}
+/** A banner as a miniature profile header: the banner behind an avatar and two name lines. */
+function bannerMini(b: { a: string; b: string; style: number }): HTMLElement {
+  return h('div', { class: 'a-banner', style: { background: bannerBg(b) } }, h('i', { class: 'av' }), h('span', { class: 'l1' }), h('span', { class: 'l2' }));
+}
+
+/** A speedometer as the real HUD widget, frozen at a number. */
+function speedoMini(sp: { style: string; color: string }): HTMLElement {
+  const el = h('div', { class: `speed mini ${sp.style}` });
+  el.style.setProperty('--sc', sp.color);
+  if (sp.style === 'needle' || sp.style === 'radar') el.insertAdjacentHTML('beforeend', dialSvg(sp.color, 1840 / 3500));
+  el.append(h('b', null, '1840'), h('small', null, 'u/s'));
+  return el;
+}
+
+/** Half-dial for needle and radar speedometers; k is 0..1 of full scale. */
+export function dialSvg(color: string, k = 0): string {
+  const ticks = Array.from({ length: 11 }, (_, i) => {
+    const a = Math.PI * (1 - i / 10);
+    const r1 = 50, r2 = i % 5 === 0 ? 41 : 45;
+    return `<line x1="${(65 + Math.cos(a) * r1).toFixed(1)}" y1="${(64 - Math.sin(a) * r1).toFixed(1)}" x2="${(65 + Math.cos(a) * r2).toFixed(1)}" y2="${(64 - Math.sin(a) * r2).toFixed(1)}"/>`;
+  }).join('');
+  return `<svg class="dial" viewBox="0 0 130 70"><path d="M8 64A57 57 0 0 1 122 64Z" fill="rgba(14,20,27,0.72)"/><g stroke="#fff" stroke-width="2.4" opacity="0.8">${ticks}</g><path d="M15 64A50 50 0 0 1 115 64" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="157" stroke-dashoffset="${(157 * (1 - k)).toFixed(1)}" class="arc"/><line x1="65" y1="64" x2="65" y2="20" stroke="${color}" stroke-width="3.5" stroke-linecap="round" class="ndl" style="transform-origin:65px 64px;transform:rotate(${(-90 + k * 180).toFixed(1)}deg)"/><circle cx="65" cy="64" r="5" fill="#0e141b" stroke="${color}" stroke-width="2"/></svg>`;
 }
 
 export function bar(frac: number, cls = ''): HTMLElement {
@@ -137,13 +222,13 @@ export function loadoutOf(s: SaveData): Loadout {
     pattern: b?.d.board ? { ...b.d.board.pattern, seed: b.it.seed, wear: b.it.wear } : { kind: 0, c1: 0xe9dcc3, c2: 0xe9dcc3, c3: 0xe9dcc3, scale: 1, seed: 0, wear: 0 },
     suit: su?.d.suit ?? SUIT_DEFAULT,
     trail: tr?.d.trail ?? { c1: 0xffffff, c2: 0x9fe8ff, style: 0, width: 0.3 },
-    holdable: ho?.d.holdable ? { model: ho.d.holdable.model, finish: seedShift(ho.d.holdable.finish, ho.it.seed) } : null,
+    holdable: ho?.d.holdable ? { model: ho.d.holdable.model, finish: seedShift(ho.d.holdable.finish, ho.it.seed, ho.it.wear) } : null,
     sticker: st?.d.sticker ?? null,
   };
 }
 
 /** Pattern seed nudges a holdable finish's hue a little, so two of the same are rarely identical. */
-export function seedShift<T extends { handle: number; blade: number }>(f: T, seed: number): T {
+export function seedShift<T extends { handle: number; blade: number }>(f: T, seed: number, wear?: number): T {
   const shift = (c: number, k: number) => {
     const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
     const t = ((seed * 9301 + 49297 * k) % 233280) / 233280 - 0.5;
@@ -151,7 +236,7 @@ export function seedShift<T extends { handle: number; blade: number }>(f: T, see
     const cl = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
     return (cl(r * m) << 16) | (cl(g * (2 - m)) << 8) | cl(b * m);
   };
-  return { ...f, handle: shift(f.handle, 1), blade: shift(f.blade, 2) };
+  return { ...f, handle: shift(f.handle, 1), blade: shift(f.blade, 2), seed, ...(wear !== undefined ? { wear } : {}) };
 }
 
 export function speedoOf(s: SaveData): { style: string; color: string } {
@@ -164,5 +249,5 @@ export function titleOf(s: SaveData): string {
 }
 export function bannerOf(s: SaveData): { a: string; b: string; style: number } {
   const it = s.items.find((i) => i.uid === s.equipped.banner);
-  return (it && ITEM.get(it.def)?.banner) || { a: '#16324a', b: '#0b1a2a', style: 0 };
+  return (it && ITEM.get(it.def)?.banner) || { a: '#1f3b52', b: '#0e141b', style: 0 };
 }

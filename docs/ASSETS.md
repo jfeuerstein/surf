@@ -38,18 +38,24 @@ skill directory (see CLAUDE.md). Blender exits non-zero when a script raises onl
 ## Assets
 
 ### Surfer: `public/models/surfer.glb` (art/characters/surfer)
-Stylised rider in a segmented speed suit and full-face helmet with a visor (no face, no skin).
-Rigid armour-like segments bound to bones (no soft weights needed). 1.75 m tall standing.
+Stylised athletic surfer in a full wetsuit: one smooth continuous body (hood, booties and fist gloves
+included) with automatic weights on the rig, a rounded surf helmet with a short peak and wraparound
+goggles as rigid shells on `head` (no face, no skin). 1.75 m tall standing. One skinned mesh `surfer`
+with six materials. Built by `body.py` (rig and stance from `build.py`, body solids in `body.py`,
+helmet in `helmet.py`), then `anim.py`, `export.py`, `sheet.py` (proof renders from the GLB).
 - Origin: midpoint between the feet on the board deck plane (feet at z = 0).
 - Rest pose: riding stance, sideways on a board whose nose points +Y (Blender): rider faces +X,
   left foot toward +Y (regular stance), feet ~0.5 m apart, knees bent, arms out for balance.
 - Bones: `root, hips, spine, chest, neck, head, upperarm_L/R, forearm_L/R, hand_L/R, thigh_L/R,
   shin_L/R, foot_L/R`. `hand_R` has a child bone `socket_R` at the palm centre, pointing along
   the closed fist's thumb direction: holdables attach there.
-- Materials: `Suit` (main), `Accent` (panels/stripes), `Helmet`, `Visor` (glossy dark), `Glove`, `Boot`.
-- Clips: `ride` (2 s loop, subtle bob), `carve_toe` and `carve_heel` (1 s holds: lean into the face on
-  each edge), `tuck` (low speed crouch, hold), `air` (airborne, arms wider, hold), `land` (0.4 s
-  squash), `inspect_hold` (right forearm brings the hand up in front of the chest, ~0.6 s in, hold).
+- Materials: `Suit` (main, hood), `Accent` (chest/shoulder yoke and a side panel from the ribs down
+  the outer leg), `Helmet` (shell, peak, goggle frame), `Visor` (glossy dark lens), `Glove`, `Boot`.
+- Clips: `ride` (2 s loop: weight shift, knee bob, breath, arms counter-balancing), `carve_toe` and
+  `carve_heel` (1 s), `tuck` and `air` (0.667 s): held poses as seamless loops (first frame = last),
+  because the game loops them and blends by weight; `land` (0.4 s squash and rebound, played once),
+  `inspect_hold` (right hand up in front of the chest by ~0.6 s, head looks at it, then holds; it
+  restarts from the stance if looped: `rider.ts` plays it once per inspect and fades its weight out after).
 - Budget: 14k tris, 6 meshes at most.
 
 ### Boards: `public/models/boards.glb` (art/boards)
@@ -87,13 +93,30 @@ A sturdy loot case (~45 x 30 x 18 cm) with latches and a hinged lid, and a match
 - Key: origin at the blade tip; one mesh; materials `Key`, `Accent`. Clip `turn` (0.5 s 90 degree turn).
 - Budget: case 8k, key 2k tris.
 
-### Course kit: `public/models/kit.glb` (art/kit/course)
-One file, one object (mesh) per piece, named exactly:
-- `start_pad`: launch platform, 6 x 6 m top, 0.6 m thick, rails on three sides. Origin top centre.
-- `gate_ring`: checkpoint ring, 7 m outer diameter, standing in the XZ plane. Origin ring centre.
-- `finish_arch`: finish arch over a 10 m wide landing. Origin base centre.
-- `portal_ring`: stage-end portal, 9 m diameter, thicker, with fins. Origin ring centre.
-- `prop_rock`: floating rock island chunk ~12 m wide (instanced in the background).
-- `prop_beacon`: tall beacon/buoy tower ~20 m.
-- `prop_spire`: crystal spire cluster ~25 m.
-Materials: `Frame`, `Trim`, `Glow` (emissive in game), `Rock`, `Crystal`. Budget: 4k tris per piece.
+### Course and scenery kit: `public/models/kit.glb` (art/kit/course, art/kit/scenery)
+One file, one node per piece named exactly as below (multi-material pieces are a node with one child
+mesh per material). True scale in metres, faceted low poly, no textures, no node transforms. Normals
+are int8 under `KHR_mesh_quantization` (required; three decodes it) to stay under 500 kB. The game
+recolours every material by name from the world palette (`kitMaterial` in `src/render/view.ts`), so
+the colours in the file are only previews.
+
+Course pieces (art/kit/course/parts/*.py), placed where the generator puts them:
+- `start_pad`: wooden launch deck on piles, 6 x 6 m, rails, flag. Origin at the deck top centre.
+- `gate_ring`: lifebuoy checkpoint ring, 7.6 m overall with its rope, standing in the XZ plane,
+  8 Paint/Trim bands. Origin at the ring centre. The game scales it ×2.95 to the sim's gate.
+- `finish_arch`: two lifeguard towers with a checkered banner between them, 10.1 m clear between
+  the posts. Origin at the base centre. The game scales it ×1.6 over the landing.
+
+Scenery (art/kit/scenery: `parts/<piece>.py`, `shapes.py`, `assemble.py`, `export.py`), raised from
+the sea at the generator's scatter points; each world lists the pieces it uses in `themes.ts`.
+Origin at the waterline centre (z = 0); every piece has a foam skirt and sinks a few metres below.
+- `sea_stack_a` (40 m), `sea_stack_b` (twin, 55 m and 35 m), `sea_stack_c` (squat, 25 m, sea cave)
+- `rock_arch` (61 x 15 m rock, 35 m high), `lighthouse` (12 m rock, 28 m tower, 49 m to the lamp)
+- `coral_spire` (Undertow, 50 m, Glow polyps), `basalt_stack` (Stormfront, columns to 45 m)
+- `headland`: horizon silhouette, 430 x 120 m, 83 m high (the game scatters 7 far around the course)
+- `buoy`: 5.3 m channel buoy with a lamp, floated around the finish
+Materials: `Rock`, `RockDark` (strata bands), `Cap` (pale top), `Foam` (skirt), `Paint`, `Trim`,
+`Wood`, `Metal`, `Banner`, `Glow` (emissive in game). Budget: 25k tris for the whole kit (15.2k now),
+2.5k for the biggest course piece. Rebuild: `bl.sh assemble.py`, then `bl.sh build/model.blend
+export.py` in art/kit/scenery (the export reads the GLB back and asserts names, materials, origins,
+triangles and size).

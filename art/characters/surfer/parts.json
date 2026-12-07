@@ -1,5 +1,6 @@
 {
   "name": "surfer",
+  "v2": "The shipped rider (v2) keeps joints_cm, bones and stance below (build.py builds the rig for both versions) but replaces the armour 'parts' and 'materials' colours with one smooth wetsuit body: its solids, in cm in this same neutral pose, are in body.py solids(); the helmet, peak and goggles in helmet.py; material zones in body.py (zone(), cuts()). The 'parts' list is the v1 armour, still built by build.py into build/armour.blend.",
   "units": "cm",
   "axes": "Blender axes. x = front/back (the rider faces +x), y = left/right (the rider's left is +y, toward the board nose), z = up. Sizes are world-axis bounding boxes [x, y, z]; position_cm is the centre of the bottom of that box.",
   "build_pose": "Every size and position below is measured in the NEUTRAL build pose: standing straight, legs straight under the hips, arms hanging with fists, origin between the feet on the ground. build.py checks the parts there, then poses the stance (see 'stance') and makes it the rest pose of the armature.",

@@ -118,7 +118,7 @@ if (want('cases')) {
   await tab('Cases');
   await wait(1500);
   await shot('07-cases');
-  await page.locator('.btn.pink', { hasText: 'Open' }).click();
+  await page.locator('.btn.primary', { hasText: 'Open' }).click();
   await wait(1400);
   await shot('08-case-unlock');
   await page.waitForSelector('.opening', { timeout: 10000 });

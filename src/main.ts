@@ -1,5 +1,13 @@
 // Boot: load the save, ask for persistent storage, register the service worker (update on prompt),
 // build the app and show the Ride tab.
+import '@fontsource/barlow-condensed/latin-600-italic.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-700-italic.css';
+import '@fontsource/barlow-condensed/latin-800-italic.css';
+import '@fontsource/barlow-condensed/latin-900-italic.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow/latin-700.css';
 import './ui/style.css';
 import { loadSave, flush } from './save/store';
 import { App } from './ui/app';

@@ -7,7 +7,7 @@ import { exportCode, importCode, writeSave } from '../save/store';
 import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { h, modal, toast } from './dom';
-import { bannerOf, loadoutOf, titleOf } from './widgets';
+import { bannerBg, bannerOf, loadoutOf, titleOf } from './widgets';
 
 const LABELS: Record<string, string> = {
   rateMax: 'Turn rate (deg/s)', curve: 'Turn curve', deadzone: 'Grip zone (px)', fullOffset: 'Full turn offset (px)', hardFrac: 'Launch at (fraction)',
@@ -63,7 +63,6 @@ export function meScreen(app: App, body: HTMLElement) {
   const t = s.settings;
   const sc = app.view.showcase;
   sc.lift = 0.55;
-  sc.setTint(0x16324a, 0x2fd3c6);
   const lo = loadoutOf(s);
   sc.want('rider' + JSON.stringify(lo), () => sc.showRider(lo));
   const changed = () => app.settingsChanged();
@@ -81,9 +80,14 @@ export function meScreen(app: App, body: HTMLElement) {
   body.append(
     h(
       'div',
-      { class: 'card', style: { background: `linear-gradient(135deg, ${bn.a}, ${bn.b})` } },
+      { class: 'profile', style: { background: bannerBg(bn) } },
       nameIn,
-      h('div', { class: 'row sp', style: { marginTop: '10px' } }, h('div', null, h('div', { style: { fontWeight: '900', fontSize: '20px' } }, rank.name), h('div', { style: { fontSize: '12px', opacity: '0.8' } }, titleOf(s) ? `“${titleOf(s)}”` : 'Equip a title in the locker')), h('div', { style: { textAlign: 'right' } }, h('div', { style: { fontWeight: '900', fontSize: '20px' } }, `Lv ${s.level}`), h('div', { style: { fontSize: '12px', opacity: '0.8' } }, rank.next !== null ? `${rank.points}/${rank.next} to ${RANKS[rank.idx + 1]}` : `${rank.points} rank points`))),
+      h(
+        'div',
+        { class: 'row sp', style: { marginTop: '10px', alignItems: 'flex-end' } },
+        h('div', null, h('div', { class: 'disp', style: { fontSize: '24px' } }, rank.name), titleOf(s) ? h('span', { class: 'tag' }, titleOf(s)) : h('div', { style: { fontSize: '12px', opacity: '0.8' } }, 'Equip a title in the locker')),
+        h('div', { style: { textAlign: 'right' } }, h('div', { class: 'disp', style: { fontSize: '24px' } }, `Lv ${s.level}`), h('div', { style: { fontSize: '12px', opacity: '0.85' } }, rank.next !== null ? `${rank.points}/${rank.next} to ${RANKS[rank.idx + 1]}` : `${rank.points} rank points`)),
+      ),
     ),
   );
   const st = s.stats;
@@ -147,6 +151,21 @@ export function meScreen(app: App, body: HTMLElement) {
         h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '6px' } }, 'Export a save code first if you have progress here, then import it in the installed app.'),
       ),
     );
+  body.append(
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', null, 'Credits'),
+      h(
+        'div',
+        { class: 'credit' },
+        'Type: Barlow and Barlow Condensed by Jeremy Tribby (SIL Open Font License). ',
+        'Interface icons: Phosphor Icons (MIT). ',
+        'Sticker, feat and world glyphs from game-icons.net by Lorc, Delapouite and contributors, used under CC BY 3.0. ',
+        'Models built in Blender. Rendering by three.js.',
+      ),
+    ),
+  );
   body.append(h('div', { class: 'center dim', style: { fontSize: '12px', margin: '8px 0 20px' } }, `Rampline · no ads, nothing to buy · everything you unlock is cosmetic`));
 }
 
@@ -204,7 +223,7 @@ async function showExport(app: App) {
 
 function showImport() {
   const ta = h('textarea', { class: 'code', placeholder: 'RL1.…' }) as HTMLTextAreaElement;
-  const err = h('div', { style: { color: 'var(--red)', fontSize: '13px' } });
+  const err = h('div', { style: { color: 'var(--behind)', fontSize: '13px' } });
   modal(
     h(
       'div',
@@ -215,7 +234,7 @@ function showImport() {
       ta,
       err,
       h('button', {
-        class: 'btn pink wide',
+        class: 'btn primary wide',
         onclick: async () => {
           try {
             const s = await importCode(ta.value);
