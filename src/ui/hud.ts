@@ -194,7 +194,7 @@ export class Hud {
       if (this.fpsAcc.length >= 30) {
         const avg = this.fpsAcc.reduce((a, b) => a + b, 0) / this.fpsAcc.length;
         const worst = Math.max(...this.fpsAcc);
-        this.fps.textContent = `${(1 / avg).toFixed(0)} fps · worst ${(worst * 1000).toFixed(0)} ms`;
+        this.fps.textContent = `${(1 / avg).toFixed(0)} fps · worst ${(worst * 1000).toFixed(0)} ms · ${s.debug()}`;
         this.fpsAcc.length = 0;
       }
       this.fps.classList.remove('hidden');

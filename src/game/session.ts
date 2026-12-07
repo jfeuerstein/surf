@@ -54,6 +54,7 @@ export class PlaySession {
   private gpose: RiderPose = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), surfing: false, air: 0, turn: 0, speed: 0 };
   private turnS = 0;
   private time = 0;
+  private ticks = 0; // sim ticks stepped in total, for the diagnostics line
   paused = false;
   onEvent: ((e: RunEvent, s: PlaySession) => void) | null = null;
   onFinish: ((r: RunResult) => void) | null = null;
@@ -97,18 +98,35 @@ export class PlaySession {
   }
 
   frame(dtReal: number) {
-    const dt = Math.min(0.1, dtReal);
+    // a negative or NaN frame time would leave the accumulator below one tick for good (no ticks, so
+    // no drop in, while the HUD and thumb guide keep drawing): never let one in
+    const dt = dtReal > 0 ? Math.min(0.1, dtReal) : 0;
+    if (!(this.acc >= 0)) this.acc = 0;
     this.time += dt;
-    if (!this.paused) {
-      this.acc += dt;
-      let steps = 0;
-      while (this.acc >= DT && steps < 12) {
-        this.acc -= DT;
-        steps++;
-        this.tick();
+    try {
+      if (!this.paused) {
+        this.acc += dt;
+        let steps = 0;
+        while (this.acc >= DT && steps < 12) {
+          this.acc -= DT;
+          steps++;
+          this.ticks++;
+          this.tick();
+        }
+        if (steps === 12) this.acc = 0;
       }
-      if (steps === 12) this.acc = 0;
+    } finally {
+      this.draw(dt);
     }
+  }
+
+  /** Diagnostics for the frame-rate line (Me -> Show frame rate). */
+  debug(): string {
+    const r = this.run;
+    return `${r.started ? 'live' : 'waiting'} · thumb ${this.input.thumbDown ? 'down' : 'up'} · tick ${this.ticks}${this.paused ? ' · paused' : ''}${this.driver ? ' · bot' : ''}`;
+  }
+
+  private draw(dt: number) {
     const a = this.paused ? 1 : this.acc / DT;
     const r = this.run;
     const prevYaw = r.prev.yaw, curYaw = r.ps.yaw;

@@ -177,3 +177,15 @@ opening or a sheet is up. A full-screen veil (the case opening) is removed in a 
 that goes down in the zone while input is off (the loading screen) is remembered and becomes the hold
 the moment the run is live, instead of having to be lifted and pressed again (touch only: a mouse
 released over a menu never reports its pointerup to the canvas).
+
+## One clock for frame time, and no part of a frame can stop the rest
+The loop took frame times from the rAF timestamp but reset its clock with `performance.now()` on
+resume. Where those two disagree, one frame time came out hugely negative, the fixed-step
+accumulator sank far below one tick, and the sim stopped stepping: the thumb guide still drew (the HUD
+runs every frame) but the run never dropped in, until a restart. Frame times now come from
+`performance.now()` only and are clamped to 0..0.25 s; the session also refuses a negative or NaN
+accumulator. Each part of the frame (sim, HUD, audio, render) runs in its own guard, and an error is
+shown on screen once (a phone has no console), as is a lost WebGL context. Me → Show frame rate also
+shows the run state: `waiting/live · thumb down/up · tick N`, plus `paused` or `bot` when either is on.
+The attract run re-checks that it still owns the session after its awaits; it used to be able to hand a
+run started meanwhile to the autopilot.

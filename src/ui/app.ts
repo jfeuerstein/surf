@@ -17,7 +17,7 @@ import { loadGhost, saveGhost, saveSoon, flush, requestPersist } from '../save/s
 import { loadMap, prefetch } from '../gen/client';
 import { sfx, unlockAudio, suspendAudio, ride as rideAudio, setVolume, stopLoops } from '../audio/sfx';
 import { Loadout } from '../render/rider';
-import { clear, h, haptic, modal } from './dom';
+import { clear, h, haptic, modal, toast } from './dom';
 import { Hud } from './hud';
 import { ICONS, icon, loadoutOf, speedoOf, titleOf } from './widgets';
 import { rideScreen } from './home';
@@ -109,7 +109,32 @@ export class App {
       }
     });
     window.addEventListener('pagehide', () => void flush());
+    window.addEventListener('error', (e) => this.reportError('page', e.error ?? e.message));
+    window.addEventListener('unhandledrejection', (e) => this.reportError('async', e.reason));
+    canvas.addEventListener('webglcontextlost', () => this.reportError('graphics', 'WebGL context lost'));
     requestAnimationFrame(this.loop);
+  }
+
+  // ------------------------------------------------------------------ errors
+
+  private reported = new Set<string>();
+  /** Log, and show once on screen (a phone has no console): which part failed and the first frames. */
+  reportError(where: string, e: unknown) {
+    console.error(where, e);
+    const msg = e instanceof Error ? `${e.message} @ ${(e.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 160)}` : String(e);
+    const key = `${where}|${msg}`;
+    if (this.reported.has(key) || this.reported.size > 8) return;
+    this.reported.add(key);
+    toast(`Error (${where}): ${msg}`, 12000);
+  }
+
+  /** One part of the frame failing must not stop the others (a throw used to skip the 3D render). */
+  private guard(where: string, f: () => void) {
+    try {
+      f();
+    } catch (e) {
+      this.reportError(where, e);
+    }
   }
 
   // ------------------------------------------------------------------ settings
@@ -142,28 +167,33 @@ export class App {
 
   // ------------------------------------------------------------------ loop
 
-  private loop = (now: number) => {
+  private loop = () => {
     requestAnimationFrame(this.loop);
-    const real = Math.min(0.25, (now - this.last) / 1000);
+    // one clock for every frame time: `last` is also set from performance.now() on resume, and the
+    // rAF timestamp is not guaranteed to share its origin, which could make a frame time negative
+    const now = performance.now();
+    const d = (now - this.last) / 1000;
+    const real = d > 0 ? Math.min(0.25, d) : 0;
     this.last = now;
-    const t0 = performance.now();
     if (this.view.mode === 'game' && this.loaded && (this.state === 'play' || this.state === 'results' || (this.state === 'menu' && this.attract))) {
-      this.session.frame(real);
+      this.guard('sim', () => this.session.frame(real));
       if (this.hud && this.state === 'play') {
-        const m = this.hud.update(this.session, this.input, this.save.settings, Math.min(0.1, real), real);
-        if (m) {
-          sfx.near();
-          if (this.save.settings.haptics) haptic();
-        }
+        this.guard('hud', () => {
+          const m = this.hud!.update(this.session, this.input, this.save.settings, Math.min(0.1, real), real);
+          if (m) {
+            sfx.near();
+            if (this.save.settings.haptics) haptic();
+          }
+        });
       }
       const r = this.session.run;
-      rideAudio(this.session.speed, r.ps.surfing, this.state === 'play' && r.started && !r.finished && !this.session.paused);
+      this.guard('audio', () => rideAudio(this.session.speed, r.ps.surfing, this.state === 'play' && r.started && !r.finished && !this.session.paused));
     } else {
-      rideAudio(0, false, false);
-      this.view.showcase.update(real, now / 1000);
+      this.guard('audio', () => rideAudio(0, false, false));
+      this.guard('stage', () => this.view.showcase.update(real, now / 1000));
     }
-    this.view.render();
-    this.view.frameTime(performance.now() - t0 + 0);
+    this.guard('render', () => this.view.render());
+    this.view.frameTime(performance.now() - now);
   };
 
   // ------------------------------------------------------------------ maps
@@ -206,6 +236,9 @@ export class App {
     if (!this.attract || this.state !== 'menu') return;
     await this.ensureRider();
     await this.view.setGhost(null);
+    // a run started during these awaits owns the session now: starting the bot here used to hand the
+    // player's run to the autopilot (and drop their ghost)
+    if (!this.attract || this.state !== 'menu') return;
     this.bot = new Bot();
     this.session.driver = (run, out) => this.bot.input(run, out);
     this.session.start(L.map, L.world, L.route, this.phys(), L.physHash, 0, null);
