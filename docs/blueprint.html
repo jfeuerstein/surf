@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Surf Gacha Blueprint</title>
-<meta name="claude:search" content="An interactive design menu for a one-thumb, portrait mobile surf racing game with case-opening collectibles, planned as an iPhone home-screen web app. Pick routes for controls, physics, camera, modes, gacha, economy, retention, art, sound and tech; a live phone preview, scope meter and fit checks update as you choose, and a build brief can be copied. Includes a research digest with sources, a milestone roadmap and a case-odds simulator. Like a game design document crossed with a loadout screen.">
+<meta name="claude:search" content="An interactive design menu for a one-thumb, portrait mobile surf racing game with case-opening collectibles, planned as an iPhone home-screen web app. Pick routes for controls, physics, first- and third-person camera, modes, gacha, holdables with inspect animations, economy, retention, art, sound and tech; a live phone preview, scope meter and fit checks update as you choose, and a build brief can be copied. Includes a research digest with sources, a milestone roadmap and a case-odds simulator. Like a game design document crossed with a loadout screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
@@ -254,7 +254,8 @@ const F=[
  {id:'hybrid',n:'Source + assist layer',d:'The same model with an assist layer on top: ramp magnet, auto-align at transfers, speed floor. Assist runs 0 to 100% in settings and is stored with every time.',w:'Keeps the "I found a faster line" discovery while forgiving thumb imprecision.',e:3,m:'M0',r:true},
  {id:'rails',n:'Arcade rails',d:'Ride splines between ramps; speed is a resource earned by clean lines and boost pads.',w:'Easiest to make fun on glass; loses surf\'s physics discovery.',e:2,m:'M0'}]},
 {id:'camera',t:'Camera',q:'Where does the camera sit?',k:'one',o:[
- {id:'chase',n:'High chase',d:'Behind and above, pitched down the ramp. The tall screen shows the next ramp and the gap; field of view widens with speed.',w:'Portrait\'s spare height goes to look-ahead. HUD sits in the top third, clear of the thumb, a lesson from Descenders mobile.',e:2,m:'M1',r:true},
+ {id:'both',n:'Third + first person',d:'High chase by default; a camera button above the thumb zone swaps to first person, where your holdable sits in hand like a CS viewmodel. Times count the same in both and the choice is remembered.',w:'Third person reads gaps best in portrait; first person is the authentic surf view and shows off holdables.',e:3,m:'M1',r:true},
+ {id:'chase',n:'High chase',d:'Behind and above, pitched down the ramp. The tall screen shows the next ramp and the gap; field of view widens with speed.',w:'Portrait\'s spare height goes to look-ahead. HUD sits in the top third, clear of the thumb, a lesson from Descenders mobile.',e:2,m:'M1'},
  {id:'fp',n:'First person',d:'Authentic to the PC original.',w:'Portrait shows about half the side view of landscape, and motion sickness risk rises.',e:1,m:'M1'},
  {id:'low',n:'Low cinematic',d:'Low and wide behind the board. Huge sense of speed, harder to read gaps.',e:2,m:'M1'},
  {id:'iso',n:'Three-quarter',d:'High and angled like a toy. Very readable, little sense of speed.',e:2,m:'M1'}]},
@@ -283,6 +284,7 @@ const F=[
  {id:'power',n:'Surfer collector',d:'Characters with stats and an ability (boost, double jump, slow-mo) that level up from duplicates.',w:'The classic gacha pull, and the most resented pattern: power locked behind duplicates.',e:4,m:'M4'},
  {id:'perks',n:'Perk deck',d:'Pulls add perk cards to a deck that roguelite runs draw from.',e:3,m:'M4'}]},
 {id:'loot',t:'Loot pool',q:'Which item types exist?',k:'many',o:[
+ {id:'holdables',n:'Holdables',d:'Fidget objects your surfer carries: butterfly comb, flip lighter, yo-yo, kendama, keychain spinner, drumsticks. In hand in first person, in the surfer\'s hand in third.',w:'They fill the Golden tier, as knives do in CS cases: the rarest drops are the ones you play with.',e:4,m:'M4',r:'v1'},
  {id:'boards',n:'Boards',d:'The hero item: shape, base colour, art layer and wear scratches, seen every run.',e:2,m:'M4',r:'v1'},
  {id:'trails',n:'Trails',d:'Ribbon, particles or sparks behind you, brighter at speed.',e:1,m:'M4',r:'v1'},
  {id:'titles',n:'Titles & banners',d:'Profile flair shown on your ghost and share cards.',e:1,m:'M4',r:'v1'},
@@ -297,7 +299,7 @@ const F=[
  {id:'roulette',n:'Roulette reveal',d:'Items scroll past and slow onto your drop. Filler comes from the true odds and the reel is skippable, so there are no staged near misses.',w:'Anticipation before a reveal is measurable arousal; keep it honest.',e:2,m:'M4',r:'v1'},
  {id:'pack',n:'Pack tear',d:'Swipe to tear a pack; items fan out, rarest last.',w:'Pokémon TCG Pocket\'s tactile opening.',e:2,m:'M4'},
  {id:'rundrop',n:'Run drops',d:'Every finish rolls a small drop that can step up a rarity during its reveal.',w:'Brawl Stars removed loot boxes and revenue fell 14%; free Starr Drops brought D30 back.',e:1,m:'M4',r:'v1'},
- {id:'tiers',n:'CS-ratio rarities',d:'Foam 79.92%, Reef 15.98%, Barrel 3.20%, Tsunami 0.64%, Golden 0.26%, printed on every case.',w:'The exact ladder CS published in 2017: each tier about a fifth of the one below.',e:1,m:'M4',r:'v1'},
+ {id:'tiers',n:'CS-ratio rarities',d:'Foam 79.92%, Reef 15.98%, Barrel 3.20%, Tsunami 0.64%, Golden 0.26% (holdables live here), printed on every case.',w:'The exact ladder CS published in 2017: each tier about a fifth of the one below.',e:1,m:'M4',r:'v1'},
  {id:'wear',n:'Wear',d:'A float from 0 to 1 in five bands (Mint, Clean, Ridden, Salted, Weathered) with matching scratches.',e:2,m:'M4',r:'v1'},
  {id:'pattern',n:'Pattern seeds',d:'A 0 to 999 seed shifts each item\'s art; a handful of named seeds are the rare finds.',w:'CS\'s rare patterns became collectibles in their own right.',e:2,m:'M4',r:'v1'},
  {id:'pity',n:'Visible pity',d:'Tsunami or better climbs from pull 41 and is certain by 60; the counter is always shown and carries between cases. Golden stays a pure 0.26% roll.',w:'A shown, carried-over pity counter is the best-liked gacha rule (Zenless Zone Zero).',e:1,m:'M4',r:'v1'},
@@ -308,6 +310,14 @@ const F=[
  {id:'banners',n:'Featured cases',d:'A weekly case with a rate-up item.',e:1,m:'M5',r:'later'},
  {id:'souvenir',n:'Souvenirs',d:'Beating a map\'s gold time drops an item stamped with that map.',e:1,m:'M5'},
  {id:'wonder',n:'Wonder pick',d:'Once a day, pick one face-down item from a ghost\'s last case.',w:'From Pokémon TCG Pocket.',e:1,m:'M5'}]},
+{id:'inspect',t:'Holdables & inspects',q:'The fidget layer: play with your rarest drop mid-run.',k:'many',note:'Inspects are pure show: they never change speed, steering or the timer.',o:[
+ {id:'inspectrun',n:'Inspect mid-run',d:'Lift and double-tap anywhere during a run to play the inspect; the surfer keeps carving and the run never pauses.',w:'CS lets you inspect any time; here it costs nothing and changes nothing about the run.',e:2,m:'M4',r:'v1'},
+ {id:'clipset',n:'Full clip set',d:'Every holdable gets a draw, an idle, two inspects and a put-away, keyframed in Blender and exported as glTF clips.',e:3,m:'M4',r:'v1'},
+ {id:'rareinsp',n:'Rare inspect',d:'About 1 in 20 inspects plays a special variant: an aerial toss, a behind-the-back catch.',w:'Some CS knives roll a rare inspect animation.',e:2,m:'M4',r:'v1'},
+ {id:'handfidget',n:'Hands-on fidget',d:'In the locker, flick the holdable with your thumb: it flips, spins and settles with real momentum.',w:'The item stays a toy outside a run, which is what makes it worth chasing.',e:2,m:'M4',r:'v1'},
+ {id:'inspsound',n:'Inspect sounds & tick',d:'Clicks, whirs and catches per holdable, with a haptic tick on the double-tap.',w:'A tap is a real gesture, so iOS allows its haptic tick here.',e:1,m:'M6',r:'v1'},
+ {id:'ghostinsp',n:'Ghosts inspect too',d:'Ghost replays include your inspects, so rivals see your holdable.',w:'Ghosts are input logs, so this is almost free.',e:1,m:'M3',r:'later'},
+ {id:'airstyle',n:'Air-time flourish',d:'An inspect during long air time adds to a style score on the results screen, never to the time.',e:1,m:'M5',r:'later'}]},
 {id:'economy',t:'Currency',q:'What pays for cases?',k:'one',note:'No timers or energy: cases are earned by riding.',o:[
  {id:'two',n:'Coins + Pearls',d:'Coins from every run buy standard cases; Pearls from feats, streaks and the pass buy featured cases and crafting.',e:1,m:'M4',r:true},
  {id:'one',n:'Coins only',d:'One currency for everything; the simplest to read and to balance.',e:1,m:'M4'},
@@ -339,7 +349,7 @@ const F=[
  {id:'off',n:'Offline first',d:'No server: saves on the phone, ghosts and maps shared as links, backup as an export code.',e:0,m:'M7',r:true},
  {id:'light',n:'Light backend',d:'Global boards and ghost storage on a free tier (Cloudflare Workers + D1); the server re-simulates each replay before a time posts.',w:'Supabase\'s free tier pauses after 7 quiet days; Workers + D1 doesn\'t.',e:3,m:'M9'},
  {id:'social',n:'Accounts & friends',d:'Sign-in, friend lists, weekly leagues and push.',w:'Friend boards retain better than global ones, per Meta\'s game docs.',e:5,m:'M9'}]},
-{id:'art',t:'Art direction',q:'What does it look like?',k:'one',note:'All art is generated in code: no downloads, nothing borrowed from other games.',o:[
+{id:'art',t:'Art direction',q:'What does it look like?',k:'one',note:'Every model is built in Blender and exported as glTF; nothing is borrowed from other games. The map generator sweeps Blender-made ramp profiles at runtime.',o:[
  {id:'neon',n:'Neon night',d:'Black skies, glowing ramp edges, a striped sun on the horizon.',w:'Closest to classic surf maps\' abstract neon geometry.',e:2,m:'M6'},
  {id:'dev',n:'Prototype grid',d:'Orange grid ramps on grey, like a level-editor greybox.',w:'The cheapest look: the greybox can ship as the real thing.',e:1,m:'M6'},
  {id:'pastel',n:'Pastel dusk',d:'Peach-to-lilac skies, mint ramps, soft fog.',e:2,m:'M6'},
@@ -378,21 +388,21 @@ const OPT={};
 F.forEach(f=>f.o.forEach(o=>{o.f=f.id;o.k=f.k;OPT[o.id]=o}));
 
 const MS=[
- ['M0','Spike','Prove the riskiest bet: the Source-style controller on one three.js ramp, running as a Home Screen app on your iPhone.','Holds 60 fps for 10 minutes on your phone; a thumb drag steers with no scroll, zoom or edge-swipe leaks; speed builds on a ramp the way it should.'],
+ ['M0','Spike','Prove the riskiest bet: the Source-style controller on one three.js ramp, running as a Home Screen app on your iPhone, plus one Blender-made GLB with an animation clip.','Holds 60 fps for 10 minutes on your phone; the Blender clip plays in the app; a thumb drag steers with no scroll, zoom or edge-swipe leaks; speed builds on a ramp the way it should.'],
  ['M1','Feel slice','One greybox map, the chosen controls plus the alternate, camera, timer, instant restart and the on-phone tuning sheet.','Both schemes tried on the phone; you finish 20 runs and want a 21st.'],
  ['M2','Maps','Spline ramp generator, stages, bonuses and hidden lines; good seeds saved as named maps in tiers.','A bot finishes 200 of 200 generated seeds; 12 named maps across three tiers.'],
  ['M3','Run loop','Results screen, medals, splits, ghosts, coins and XP.','Ghosts replay frame-exact from input logs; finish to retry in under 3 s.'],
  ['M4','Cases & locker','Rarities, wear, patterns, reveal, inventory, inspect and equip.','Odds and pity checked over a million simulated pulls; every item renders on the board and in inspect.'],
  ['M5','Come-back layer','Daily systems, season pass, feats, collection book and the modes that hang off them.','A scripted month on a fake clock pays out as designed.'],
- ['M6','Look & sound','Art direction, generative audio and juice.','Screenshot set signed off; still 60 fps on device with audio running.'],
+ ['M6','Look & sound','Blender models for every world, holdables with their inspect clips, generative audio and juice.','Screenshot set signed off; still 60 fps on device with audio running.'],
  ['M7','App shell','Manifest, icons, offline cache, update prompt, save export, install guide and settings.','Plays in airplane mode; updates without losing saves; restores from an export code.'],
  ['M8','Balance & first session','Economy simulation, a scripted first ten minutes, accessibility, and an older-phone pass.','First case inside 3 minutes; first Barrel guaranteed inside 15.'],
  ['M9','Online','Backend, global boards and shared ghost storage, only if picked.','The server re-simulates each replay before a time posts.'],
  ['S','Seasons','Every six weeks: a world, a case set, a pass and a rule twist. Later picks land here.','Each season ships without touching the core loop.']
 ];
 const LADDER=[
- ['Seconds','Each run, 40 to 90 s',['restart','splits','fov','boom']],
- ['Minutes','Each session',['near','rundrop','roulette','pack','inspect','tradeup','rival','gated']],
+ ['Seconds','Each run, 40 to 90 s',['restart','splits','fov','boom','inspectrun']],
+ ['Minutes','Each session',['near','handfidget','rundrop','roulette','pack','inspect','tradeup','rival','gated']],
  ['Days','Each day',['streak','quests','daily','share','rested','shop','calendar','wonder','badge','push']],
  ['Weeks','Each week',['banners','events','cup','comeback','styles']],
  ['Months','Each season',['pass','rank','book','mastery','tech','prestige']]
@@ -403,7 +413,10 @@ const TECH=[
  ['Simulation','Fixed 100 to 120 Hz step, deterministic and seeded, separate from rendering. Only + − × ÷ and sqrt in the sim, with lookup tables for trig, so replays match on every device.'],
  ['Rendering','WebGL2; under 100 draw calls by merging ramps per stage; pixel ratio capped at 1.5 to 2 with a dynamic resolution scaler; memory well under 1 GB.'],
  ['Movement','Hand-written Source-style controller against analytic ramp planes from the generator; capsule sweeps for anything else. No rigid-body engine: Rapier alone is about 1.2 MB gzipped.'],
- ['Art & audio','Generated in code: shaders, procedural boards, wear and patterns, Web Audio synths. Audio unlocks on the first touchend or click and resumes after interruptions.'],
+ ['Models','Blender 5.2 driven by Python scripts in the build environment: each model has a parts list in centimetres, a check sheet and a triangle budget. Exported as GLB with meshopt compression and KTX2 textures. The surfer starts from a 3D generator, then is cleaned, rigged and animated in Blender.'],
+ ['Animation','Draw, idle, inspect and surfer clips keyframed in Blender, exported as glTF animations and played by three.js AnimationMixer. Holdables ride a hand bone in first person and the surfer\'s hand in third.'],
+ ['Asset budget','Holdable about 15k triangles, board 5k, surfer 25k; first download under 15 MB, then cached for offline play.'],
+ ['Audio','Generated in Web Audio. It unlocks on the first touchend or click and resumes after interruptions.'],
  ['Saves','IndexedDB (never cookies), navigator.storage.persist(), and an export code.'],
  ['iPhone shell','Standalone display, apple-touch-icon, translucent status bar, safe-area padding with the canvas sized from innerHeight, a rotate screen in landscape (iOS has no orientation lock), Wake Lock during runs.'],
  ['Touch','Pointer events with capture; touch-action none; no overscroll; gesture events blocked; pause on visibilitychange, pagehide and blur.'],
@@ -462,9 +475,9 @@ let S={};
 const recPicks=()=>{const one={},many={};F.forEach(f=>f.o.forEach(o=>{if(f.k==='one'&&o.r)one[f.id]=o.id;if(f.k==='many'&&o.r)many[o.id]=o.r}));return{one,many}};
 const PRESETS=[
  {id:'rec',n:'Recommended',d:'Real feel with a forgiving layer, CS-style cosmetic cases, a strong daily loop, offline first.',p:recPicks},
- {id:'purist',n:'Purist',d:'Raw Source movement, handcrafted staged maps, styles and leaderboards.',p:()=>({one:{name:'air',controls:'side',physics:'source',camera:'chase',structure:'hand',gacha:'cos',economy:'keys',online:'light',art:'dev',audio:'sfx',engine:'three'},many:{tune:'v1',curve:'v1',edge:'v1',mirror:'v1',tt:'v1',stages:'v1',secret:'v1',ghost:'v1',styles:'v1',practice:'v1',cup:'later',editor:'later',boards:'v1',trails:'v1',titles:'v1',roulette:'v1',tiers:'v1',wear:'v1',pattern:'v1',odo:'v1',tradeup:'v1',souvenir:'v1',inspect:'v1',pity:'v1',stars:'v1',gated:'v1',rank:'v1',feats:'v1',tech:'later',rival:'v1',restart:'v1',splits:'v1',near:'v1',wind:'v1',fov:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
- {id:'arcade',n:'Arcade hook',d:'Hold-and-release controls, roguelite runs with perk pulls, heavy daily rewards.',p:()=>({one:{name:'slip',controls:'lean',physics:'rails',camera:'low',structure:'rogue',gacha:'perks',economy:'one',online:'off',art:'neon',audio:'beat',engine:'three'},many:{tune:'v1',edge:'v1',swell:'v1',wave:'v1',daily:'v1',boards:'v1',trails:'v1',finish:'v1',pack:'v1',rundrop:'v1',tiers:'v1',pity:'v1',banners:'v1',wax:'v1',level:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',pass:'v1',calendar:'v1',shop:'v1',events:'later',comeback:'v1',restart:'v1',fov:'v1',boom:'v1',slowmo:'v1',shake:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
- {id:'chill',n:'Chill collector',d:'Assisted surfing through soft worlds; the collection book is the long game.',p:()=>({one:{name:'flow',controls:'yaw',physics:'hybrid',camera:'chase',structure:'curated',gacha:'cos',economy:'two',online:'off',art:'pastel',audio:'lofi',engine:'three'},many:{alt:'v1',tune:'v1',edge:'v1',tt:'v1',zen:'v1',swell:'v1',daily:'v1',ghost:'v1',boards:'v1',trails:'v1',suits:'v1',paints:'later',tapes:'later',roulette:'v1',rundrop:'v1',tiers:'v1',wear:'v1',pattern:'v1',pity:'v1',wax:'v1',inspect:'v1',wonder:'v1',stars:'v1',book:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',share:'v1',rested:'v1',shop:'v1',calendar:'later',restart:'v1',fov:'v1',wind:'v1',export:'v1',install:'v1',quality:'v1',motion:'v1',shapes:'v1',breaks:'v1'}})}
+ {id:'purist',n:'Purist',d:'Raw Source movement, handcrafted staged maps, styles and leaderboards.',p:()=>({one:{name:'air',controls:'side',physics:'source',camera:'both',structure:'hand',gacha:'cos',economy:'keys',online:'light',art:'dev',audio:'sfx',engine:'three'},many:{holdables:'v1',inspectrun:'v1',clipset:'v1',rareinsp:'v1',handfidget:'v1',tune:'v1',curve:'v1',edge:'v1',mirror:'v1',tt:'v1',stages:'v1',secret:'v1',ghost:'v1',styles:'v1',practice:'v1',cup:'later',editor:'later',boards:'v1',trails:'v1',titles:'v1',roulette:'v1',tiers:'v1',wear:'v1',pattern:'v1',odo:'v1',tradeup:'v1',souvenir:'v1',inspect:'v1',pity:'v1',stars:'v1',gated:'v1',rank:'v1',feats:'v1',tech:'later',rival:'v1',restart:'v1',splits:'v1',near:'v1',wind:'v1',fov:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
+ {id:'arcade',n:'Arcade hook',d:'Hold-and-release controls, roguelite runs with perk pulls, heavy daily rewards.',p:()=>({one:{name:'slip',controls:'lean',physics:'rails',camera:'low',structure:'rogue',gacha:'perks',economy:'one',online:'off',art:'neon',audio:'beat',engine:'three'},many:{holdables:'v1',inspectrun:'v1',clipset:'v1',tune:'v1',edge:'v1',swell:'v1',wave:'v1',daily:'v1',boards:'v1',trails:'v1',finish:'v1',pack:'v1',rundrop:'v1',tiers:'v1',pity:'v1',banners:'v1',wax:'v1',level:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',pass:'v1',calendar:'v1',shop:'v1',events:'later',comeback:'v1',restart:'v1',fov:'v1',boom:'v1',slowmo:'v1',shake:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
+ {id:'chill',n:'Chill collector',d:'Assisted surfing through soft worlds; the collection book is the long game.',p:()=>({one:{name:'flow',controls:'yaw',physics:'hybrid',camera:'both',structure:'curated',gacha:'cos',economy:'two',online:'off',art:'pastel',audio:'lofi',engine:'three'},many:{holdables:'v1',inspectrun:'v1',clipset:'v1',handfidget:'v1',inspsound:'v1',alt:'v1',tune:'v1',edge:'v1',tt:'v1',zen:'v1',swell:'v1',daily:'v1',ghost:'v1',boards:'v1',trails:'v1',suits:'v1',paints:'later',tapes:'later',roulette:'v1',rundrop:'v1',tiers:'v1',wear:'v1',pattern:'v1',pity:'v1',wax:'v1',inspect:'v1',wonder:'v1',stars:'v1',book:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',share:'v1',rested:'v1',shop:'v1',calendar:'later',restart:'v1',fov:'v1',wind:'v1',export:'v1',install:'v1',quality:'v1',motion:'v1',shapes:'v1',breaks:'v1'}})}
 ];
 const isOn=id=>{const o=OPT[id];return !!o&&(o.k==='one'?S.one[o.f]===id:S.many[id]==='v1')};
 const anyOn=id=>{const o=OPT[id];return !!o&&(o.k==='one'?S.one[o.f]===id:!!S.many[id])};
@@ -486,6 +499,11 @@ const RULES=[
  [()=>lootV1()>4,'w','Each item type needs its own generator and inspect view; four or fewer keeps v1 moving.'],
  [()=>isOn('rogue')&&anyOn('tt'),'w','Perks change run times, so medal times need perk-free versions of each stage.'],
  [()=>!S.one.controls||!S.one.physics||!S.one.camera||!S.one.structure||!S.one.gacha,'w','Some core facets have no pick yet: controls, physics, camera, map structure and pulls all need one.'],
+ [()=>anyOn('inspectrun')&&!anyOn('holdables'),'w','Inspects need holdables in the loot pool.'],
+ [()=>anyOn('inspectrun')&&isOn('swipe'),'w','Swipe sync already uses air taps and swipes; a double-tap inspect will clash. Give inspect a button instead.'],
+ [()=>anyOn('holdables')&&!anyOn('inspectrun')&&!anyOn('handfidget'),'i','Holdables without inspects are just props: add mid-run inspects or hands-on fidget.'],
+ [()=>anyOn('holdables')&&(isOn('chase')||isOn('low')||isOn('iso')),'i','Without first person the holdable is small on screen; Third + first person shows it off.'],
+ [()=>isOn('both')&&anyOn('holdables'),'g','First person shows your holdable like a CS viewmodel; third person puts it in the surfer\'s hand.'],
  [()=>isOn('tradeup')&&!isOn('wear'),'i','Trade-ups work without wear, but averaging wear across the ten is half the fun.'],
  [()=>isOn('curated')&&anyOn('daily'),'g','One generator builds the maps, the Daily Wave and the endless modes.'],
  [()=>isOn('cos')&&(isOn('light')||isOn('social')),'g','Cosmetic-only pulls keep the leaderboards fair.'],
@@ -526,7 +544,7 @@ function renderMenu(){
 
 function curArt(){const a=S.one.art||'mix';return a==='mix'?WORLDS[(S.world||0)%WORLDS.length]:a}
 function drawPhone(){
- const ak=curArt(),a=ART[ak],c=CAM[S.one.camera]||CAM.chase,ctl=S.one.controls||'yaw';
+ const both=S.one.camera==='both',ck=both?(S.view===1?'fp':'chase'):(S.one.camera||'chase'),ak=curArt(),a=ART[ak],c=CAM[ck]||CAM.chase,ctl=S.one.controls||'yaw';
  const L=10,Rr=290,B=640,hy=c.hy;
  const rl=[L,hy+c.ry],bl=[c.bx,B],rr=[Rr,hy+c.ry],br=[300-c.bx,B],vl=[145,hy],vr=[155,hy];
  const P=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
@@ -555,8 +573,10 @@ function drawPhone(){
   g+=`<ellipse cx="${(p[0]+7*s).toFixed(1)}" cy="${(p[1]+8*s).toFixed(1)}" rx="${(25*s).toFixed(1)}" ry="${(6*s).toFixed(1)}" fill="#000" opacity=".22"/>`;
   g+=`<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})"><ellipse cx="0" cy="2" rx="27" ry="6.5" fill="${a.tr}" transform="rotate(-8)"/><ellipse cx="-2" cy="0" rx="21" ry="2.4" fill="#fff" opacity=".5" transform="rotate(-8)"/><path d="M-9 0 L-3 -21 M9 -2 L3 -21" stroke="${suit}" stroke-width="5.5" stroke-linecap="round"/><rect x="-7.5" y="-45" width="15" height="26" rx="7" fill="${suit}"/><path d="M-24 -31 L-6 -38 M6 -39 L23 -46" stroke="${suit}" stroke-width="4.5" stroke-linecap="round"/><circle cx="0" cy="-53" r="7.5" fill="${suit}"/><path d="M-6 -55 a7 7 0 0 1 12 0" fill="none" stroke="${a.tr}" stroke-width="3"/></g>`;
  }else{g+=`<path d="M112 660 Q150 528 188 660 Z" fill="${a.tr}"/><path d="M146 660 Q150 560 154 660 Z" fill="#fff" opacity=".55"/>`}
- if(S.one.camera!=='iso'){[[10,140],[10,250],[290,150],[290,260],[70,10],[232,10]].forEach(t=>{g+=ln(lerp([150,hy],t,.74),lerp([150,hy],t,.97),hud,1.6,.3)})}
+ if(anyOn('holdables')&&ck==='fp'){g+=`<path d="M290 436 C256 440 228 460 224 490 C220 516 238 538 266 542 L290 544 Z" fill="#d9a07a"/><g transform="translate(244 488) rotate(-40) scale(1.3)"><rect x="-66" y="-6" width="62" height="12" rx="2" fill="#d5dbe0"/>${Array.from({length:13},(_,i)=>`<rect x="${-63+i*4.6}" y="-12" width="2" height="7" fill="#b9c1c7"/>`).join('')}<rect x="-6" y="-8" width="74" height="16" rx="7" fill="#f5b400"/><rect x="-6" y="-8" width="74" height="5" rx="2.5" fill="#fff" opacity=".35"/><circle cx="0" cy="0" r="4" fill="#5b4300"/></g><ellipse cx="240" cy="506" rx="21" ry="11" fill="#c98e69" transform="rotate(-35 240 506)"/>`}
+ if(ck!=='iso'){[[10,140],[10,250],[290,150],[290,260],[70,10],[232,10]].forEach(t=>{g+=ln(lerp([150,hy],t,.74),lerp([150,hy],t,.97),hud,1.6,.3)})}
  g+=T(28,80,12,'Stage 2/5',600,'start')+T(150,80,14,'0:41.27',600)+T(150,124,34,'1,284',800)+T(150,140,11,'u/s',600);
+ if(both)g+=`<rect x="22" y="440" width="52" height="26" rx="13" fill="${hud}" fill-opacity=".18" stroke="${hud}" stroke-width="1.5"/>`+T(48,458,12,S.view===1?'3P':'1P',700);
  g+=`<rect x="226" y="66" width="50" height="20" rx="10" fill="#12a866"/><text x="251" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" font-family="Archivo,sans-serif">−0.21</text>`;
  const C={
   yaw:()=>`<rect x="48" y="588" width="204" height="6" rx="3" fill="${hud}" opacity=".35"/><circle cx="196" cy="591" r="19" fill="${hud}" fill-opacity=".18" stroke="${hud}" stroke-width="2"/><path d="M70 583 l-8 8 8 8 M230 583 l8 8 -8 8" fill="none" stroke="${hud}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${T(150,566,12,'Drag to steer')}`,
@@ -567,10 +587,10 @@ function drawPhone(){
   tilt:()=>`<g transform="translate(150 590) rotate(-16)"><rect x="-13" y="-24" width="26" height="48" rx="6" fill="${hud}" fill-opacity=".12" stroke="${hud}" stroke-width="2.5"/></g><path d="M112 566 q-14 26 0 50 M188 566 q14 26 0 50" fill="none" stroke="${hud}" stroke-width="2" opacity=".6"/>${T(150,552,12,'Tilt to steer, hold to grip')}`
  };
  g+=(C[ctl]||C.yaw)()+`<rect x="105" y="627" width="90" height="4" rx="2" fill="${hud}" opacity=".7"/></g><rect x="113" y="20" width="74" height="22" rx="11" fill="#000"/>`;
- const ph=$('phone');ph.innerHTML=g;ph.classList.toggle('tap',(S.one.art||'mix')==='mix');
- const camN={chase:'high chase',low:'low cinematic',fp:'first person',iso:'three-quarter'}[S.one.camera]||'high chase';
+ const ph=$('phone');ph.innerHTML=g;ph.classList.toggle('tap',both||(S.one.art||'mix')==='mix');
+ const camN=both?(S.view===1?'first-person (third available)':'third-person (first available)'):({chase:'high chase',low:'low cinematic',fp:'first person',iso:'three-quarter'}[S.one.camera]||'high chase');
  const artN={neon:'Neon night',dev:'Prototype grid',pastel:'Pastel dusk',concrete:'Concrete sky',cosmic:'Cosmic drift',ocean:'Water walls'}[ak];
- $('cap').textContent=`${(OPT[ctl]||OPT.yaw).n} on a ${camN} camera, ${artN} world.`+((S.one.art||'mix')==='mix'?' Tap the phone for another world.':'');
+ $('cap').textContent=`${(OPT[ctl]||OPT.yaw).n} on a ${camN} camera, ${artN} world.`+(both?' Tap the phone to swap views'+((S.one.art||'mix')==='mix'?' and worlds.':'.'):((S.one.art||'mix')==='mix'?' Tap the phone for another world.':''));
  $('icon').innerHTML=`<defs><linearGradient id="gic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.s1}"/><stop offset="1" stop-color="${a.tr}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gic)"/><polygon points="6,52 27,22 27,52" fill="${a.f1}"/><polygon points="58,52 37,22 37,52" fill="${a.f1}" opacity=".8"/><path d="M14 49 Q27 34 47 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
  $('appname').textContent=(OPT[S.one.name]||OPT.slip).n;
 }
@@ -605,7 +625,7 @@ function plan(){
 }
 function briefText(){
  const nm=(OPT[S.one.name]||OPT.slip).n,p=pts();
- let t=`# ${nm}: game direction\nA one-thumb, portrait surf racer with collectible cases, built as an iPhone Home Screen web app (PWA). No real money anywhere.\n\n## Core routes\n`;
+ let t=`# ${nm}: game direction\nA one-thumb, portrait surf racer with collectible cases, built as an iPhone Home Screen web app (PWA). No real money anywhere. Models are made in Blender.\n\n## Core routes\n`;
  F.filter(f=>f.k==='one'&&f.id!=='name').forEach(f=>{const o=OPT[S.one[f.id]];t+=`- ${f.t}: ${o?o.n+'. '+o.d:'(not picked)'}\n`});
  t+=`\n## v1 build order\n`;
  MS.forEach(([m,n,g,gate])=>{const ps=picksFor(m).filter(x=>x[1]==='v1');if(m==='S')return;t+=`\n### ${m} ${n}\n${g}\nGate: ${gate}\n`;ps.forEach(x=>{t+=`- ${x[0]}\n`})});
@@ -630,7 +650,7 @@ $('menu').addEventListener('click',e=>{
 });
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(b)applyPreset(b.dataset.preset)});
 $('reset').addEventListener('click',()=>applyPreset('rec'));
-$('phone').addEventListener('click',()=>{if((S.one.art||'mix')==='mix'){S.world=((S.world||0)+1)%WORLDS.length;drawPhone();save()}});
+$('phone').addEventListener('click',()=>{const mix=(S.one.art||'mix')==='mix';if(S.one.camera==='both'){if(S.view===1){S.view=0;if(mix)S.world=((S.world||0)+1)%WORLDS.length}else S.view=1}else if(mix)S.world=((S.world||0)+1)%WORLDS.length;else return;drawPhone();save()});
 const copy=()=>{const txt=briefText(),msg=$('copied');const done=m=>{msg.textContent=m;$('copy').textContent=m==='Copied'?'Copied':'Copy brief';setTimeout(()=>{$('copy').textContent='Copy brief'},1800)};
  try{navigator.clipboard.writeText(txt).then(()=>done('Copied')).catch(()=>{selectBrief();done('Selected: copy it from the box below.')})}catch(e){selectBrief();done('Selected: copy it from the box below.')}};
 const selectBrief=()=>{const r=document.createRange();r.selectNodeContents($('brief'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('brief').scrollIntoView({block:'nearest'})};
@@ -674,7 +694,8 @@ $('cpd').addEventListener('input',sim);
 function start(d){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const src=(d&&d.one)?d:saved;
- if(src&&src.one){S=Object.assign({one:{},many:{},preset:'',world:0,pc:0,hist:[]},src);changed()}else{S={one:{},many:{},preset:'rec',world:0,pc:0,hist:[]};applyPreset('rec')}
+ if(src&&src.one&&(src.v||1)<2){src.one.camera='both';Object.assign(src.many,{holdables:'v1',inspectrun:'v1',clipset:'v1',rareinsp:'v1',handfidget:'v1',inspsound:'v1'});src.preset=''}
+ if(src&&src.one){S=Object.assign({one:{},many:{},preset:'',world:0,view:0,pc:0,hist:[]},src,{v:2});changed()}else{S={v:2,one:{},many:{},preset:'rec',world:0,view:0,pc:0,hist:[]};applyPreset('rec')}
  $('pity').textContent=`Pity ${S.pc||0} of 60`;
  $('hist').innerHTML=(S.hist||[]).map(r=>`<i style="background:${RAR[r].c}" title="${RAR[r].n}"></i>`).join('');
  $('strip').innerHTML=Array.from({length:12},()=>baseRoll()).map(r=>`<span class="tile" style="--c:${RAR[r].c}">${RAR[r].s}</span>`).join('');

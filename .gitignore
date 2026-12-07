@@ -1,0 +1,7 @@
+node_modules/
+dist/
+art/**/build/
+art/**/out/
+*.blend1
+shots/
+.vite/
