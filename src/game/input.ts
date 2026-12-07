@@ -25,6 +25,8 @@ export class TouchInput {
   private carry = 0;
   private taps: number[] = [];
   private keys = new Set<string>();
+  /** A thumb that went down in the zone while input was off (loading screen, run not live yet). */
+  private early: { id: number; x: number; y: number } | null = null;
   enabled = true;
   onInspect: (() => void) | null = null;
   onTouchStart: (() => void) | null = null;
@@ -39,9 +41,13 @@ export class TouchInput {
     el.addEventListener('lostpointercapture', this.up);
     window.addEventListener('keydown', (e) => this.keys.add(e.code));
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.reset());
+    window.addEventListener('blur', () => {
+      this.reset();
+      this.early = null;
+    });
   }
 
+  /** Drop the hold (run restart, pause, finish). */
   reset() {
     this.pid = -1;
     this.guide = null;
@@ -54,11 +60,16 @@ export class TouchInput {
   }
 
   private down = (e: PointerEvent) => {
-    if (!this.enabled) return;
     const t = this.tuning();
     const w = this.el.clientWidth, h = this.el.clientHeight;
     if (e.clientY < h * t.touchTop) return; // upper area: HUD buttons, double-tap inspect
     if (e.clientX < t.edgeGuard || e.clientX > w - t.edgeGuard) return;
+    if (!this.enabled) {
+      // remember it: a thumb put down while the map loads should drop in as soon as the run is live
+      // (touch only: a mouse released over a menu element never reports its pointerup here)
+      if (e.pointerType !== 'mouse') this.early = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
     e.preventDefault();
     const now = performance.now();
     this.taps = this.taps.filter((x) => now - x < 320);
@@ -68,21 +79,29 @@ export class TouchInput {
       this.onInspect?.();
     }
     if (this.pid >= 0) return;
-    this.pid = e.pointerId;
-    try {
-      this.el.setPointerCapture(e.pointerId);
-    } catch {
-      /* synthetic events in tests */
-    }
-    this.anchorX = this.curX = this.lastX = e.clientX;
-    this.vel = 0;
-    this.holdSide = e.clientX < w / 2 ? -1 : 1;
-    this.holdSince = now;
-    this.guide = { ax: e.clientX, x: e.clientX, y: e.clientY };
+    this.grab(e.pointerId, e.clientX, e.clientY);
     this.onTouchStart?.();
   };
 
+  private grab(id: number, x: number, y: number) {
+    this.pid = id;
+    try {
+      this.el.setPointerCapture(id);
+    } catch {
+      /* synthetic events in tests, or a pointer that is already gone */
+    }
+    this.anchorX = this.curX = this.lastX = x;
+    this.vel = 0;
+    this.holdSide = x < this.el.clientWidth / 2 ? -1 : 1;
+    this.holdSince = performance.now();
+    this.guide = { ax: x, x, y };
+  }
+
   private move = (e: PointerEvent) => {
+    if (this.early && e.pointerId === this.early.id) {
+      this.early.x = e.clientX;
+      this.early.y = e.clientY;
+    }
     if (e.pointerId !== this.pid) return;
     e.preventDefault();
     this.curX = e.clientX;
@@ -108,7 +127,9 @@ export class TouchInput {
   };
 
   private up = (e: PointerEvent) => {
+    if (this.early && e.pointerId === this.early.id) this.early = null;
     if (e.pointerId !== this.pid) return;
+    this.early = null;
     this.pid = -1;
     this.guide = null;
   };
@@ -116,6 +137,7 @@ export class TouchInput {
   /** One sim tick of input. */
   sample(dt: number, out: TickInput): TickInput {
     const t = this.tuning();
+    if (this.pid < 0 && this.early && this.enabled) this.grab(this.early.id, this.early.x, this.early.y);
     let deg = 0;
     let side = 0;
     let hard = false;

@@ -168,3 +168,12 @@ then hands over to idle; an inspect crossfades in and hands back over its last 0
 idle to unlock to open with short crossfades (the lid used to open half way). On the rider,
 `inspect_hold` drives the upper body only, so the legs keep riding, and its share of the blend (not its
 weight) eases in and out; carve, tuck and air weights are eased so steering leans the body smoothly.
+
+## Nothing but controls over the thumb zone, and an early thumb counts
+The new-version bar used to be a full-width strip that took touches, sat 84 px above the bottom edge
+and stayed up during runs, right where a thumb rests, so a hold there never reached the canvas and the
+run would not drop in. Now only its card takes touches, and it hides while the HUD, results, a case
+opening or a sheet is up. A full-screen veil (the case opening) is removed in a `finally`. And a thumb
+that goes down in the zone while input is off (the loading screen) is remembered and becomes the hold
+the moment the run is live, instead of having to be lifted and pressed again (touch only: a mouse
+released over a menu never reports its pointerup to the canvas).

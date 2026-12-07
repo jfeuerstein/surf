@@ -143,11 +143,14 @@ async function doOpen(app: App, caseId: string) {
   // 3D: key, latches, lid
   const veil = h('div', { class: 'screen', style: { pointerEvents: 'auto' } });
   app.root.append(veil);
-  await app.view.showcase.openCase(() => {
-    sfx.unlock();
-    if (s.settings.haptics) haptic();
-  });
-  veil.remove();
+  try {
+    await app.view.showcase.openCase(() => {
+      sfx.unlock();
+      if (s.settings.haptics) haptic();
+    });
+  } finally {
+    veil.remove(); // a veil left behind would block every touch, the thumb zone included
+  }
   app.view.showcase.key = '';
   roulette(app, caseId, res.result, res.item, [...res.quests.map((q) => `Quest done: ${q}`), ...res.feats.map((f) => `Feat: ${f}`)]);
 }

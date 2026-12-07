@@ -273,6 +273,10 @@ b, strong { font-weight: 700; }
 .toast-item { position: relative; isolation: isolate; color: var(--ink); padding: 9px 16px; font: 700 italic 17px var(--fd); text-transform: uppercase; letter-spacing: 0.02em; animation: toastin 0.3s var(--ease); transition: opacity 0.35s, transform 0.35s; max-width: 86%; text-align: center; }
 .toast-item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sand); transform: skewX(var(--skew)); border-radius: 3px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45); }
 .toast-item.out { opacity: 0; transform: translateY(-10px); }
+/* new-version bar: above the tab bar in menus, never over a run, results, a case opening or a sheet */
+.toast.update { top: auto; bottom: calc(var(--sab) + 84px); }
+.toast.update .toast-item { display: flex; gap: 10px; align-items: center; pointer-events: auto; }
+#ui:has(> .hud, > .results, > .opening, > .modal-back) > .toast.update { display: none; }
 @keyframes toastin { from { transform: translateY(-14px); opacity: 0; } }
 
 /* settings rows */

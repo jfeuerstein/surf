@@ -62,8 +62,10 @@ async function registerSW() {
         const ui = document.getElementById('ui')!;
         const bar = h(
           'div',
-          { class: 'toast', style: { pointerEvents: 'auto', top: 'auto', bottom: 'calc(env(safe-area-inset-bottom) + 84px)' } },
-          h('div', { class: 'toast-item', style: { display: 'flex', gap: '10px', alignItems: 'center' } }, 'A new version is ready.', h('button', { class: 'btn small primary', onclick: () => void update(true) }, 'Update')),
+          // only the card takes touches, and it hides during runs and overlays (style.css): a full-width
+          // strip here sat in the thumb zone and swallowed the hold to drop in
+          { class: 'toast update' },
+          h('div', { class: 'toast-item' }, 'A new version is ready.', h('button', { class: 'btn small primary', onclick: () => void update(true) }, 'Update')),
         );
         ui.append(bar);
       },
