@@ -1,6 +1,7 @@
 // Procedural cosmetics: deck patterns (seeded, with wear) injected into the board's Deck material,
 // suit recolours and holdable finishes.
 import * as THREE from 'three';
+import { ICON_DATA, IconName } from '../ui/icons';
 
 export interface PatternSpec {
   kind: number; // 0 solid, 1 stripes, 2 chevron, 3 dots, 4 camo, 5 fade, 6 marble, 7 waves, 8 checker, 9 sunburst
@@ -47,14 +48,15 @@ vec3 rp_pattern(vec2 uv, float kind, vec3 c1, vec3 c2, vec3 c3, float seed, floa
   return col;
 }`;
 
-export const STICKER_GLYPHS = ['🌊', '☀️', '⚡', '👁️', '☁️', '🔱'];
+// sticker glyph index (save data) -> game-icons glyph (same table as the UI's STICKER_ICONS)
+const STICKER_GLYPH_NAMES: IconName[] = ['g_wave', 'g_sun', 'g_bolt', 'g_eye', 'g_cloud', 'g_trident'];
 export interface StickerSpec {
   glyph: number;
   color: number;
 }
 
 const stickerTex = new Map<string, THREE.CanvasTexture>();
-/** A die-cut round sticker: coloured disc, white border, the glyph on top. Cached per look. */
+/** A die-cut vinyl sticker: white border, coloured disc, a game-icons glyph. Cached per look. */
 export function stickerTexture(st: StickerSpec): THREE.CanvasTexture {
   const k = `${st.glyph}:${st.color}`;
   let t = stickerTex.get(k);
@@ -64,21 +66,23 @@ export function stickerTexture(st: StickerSpec): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   g.beginPath();
   g.arc(128, 128, 122, 0, Math.PI * 2);
-  g.fillStyle = '#fbfbf7';
+  g.fillStyle = '#fbf8f0';
   g.fill();
   g.beginPath();
-  g.arc(128, 128, 106, 0, Math.PI * 2);
+  g.arc(128, 128, 104, 0, Math.PI * 2);
   g.fillStyle = '#' + st.color.toString(16).padStart(6, '0');
   g.fill();
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  g.beginPath();
-  g.arc(128, 128, 82, 0, Math.PI * 2);
-  g.fill();
-  g.font = '120px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = '#fff';
-  g.fillText(STICKER_GLYPHS[st.glyph] ?? '★', 128, 136);
+  const [w, body] = ICON_DATA[STICKER_GLYPH_NAMES[st.glyph] ?? 'g_wave'];
+  const paths = [...body.matchAll(/ d="([^"]+)"/g)].map((m) => new Path2D(m[1]));
+  const sc = 150 / w;
+  for (const [dx, col] of [[5, 'rgba(14,20,27,0.28)'], [0, '#fbf8f0']] as const) {
+    g.save();
+    g.translate(53 + dx, 53 + dx);
+    g.scale(sc, sc);
+    g.fillStyle = col;
+    for (const p of paths) g.fill(p);
+    g.restore();
+  }
   t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

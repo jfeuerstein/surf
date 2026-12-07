@@ -53,9 +53,9 @@ export interface CaseDef {
 }
 
 export const CASES: CaseDef[] = [
-  { id: 'shore', name: 'Shoreline Case', world: 0, color: '#2fd3c6' },
-  { id: 'under', name: 'Undertow Case', world: 1, color: '#ff4fd8' },
-  { id: 'storm', name: 'Stormfront Case', world: 2, color: '#fff36b' },
+  { id: 'shore', name: 'Shoreline Case', world: 0, color: '#ff6b57' },
+  { id: 'under', name: 'Undertow Case', world: 1, color: '#3df5e0' },
+  { id: 'storm', name: 'Stormfront Case', world: 2, color: '#ffe11a' },
 ];
 
 const D: ItemDef[] = [];

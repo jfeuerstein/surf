@@ -5,7 +5,7 @@ import { PlaySession } from '../game/session';
 import { TouchInput } from '../game/input';
 import { Tuning } from '../game/tuning';
 import { fmtDelta, fmtTime, h } from './dom';
-import { ICONS } from './widgets';
+import { ICONS, dialSvg, svgIcon } from './widgets';
 
 export interface HudOpts {
   onPause: () => void;
@@ -23,6 +23,9 @@ const MILESTONES = [1000, 1500, 2000, 2500, 3000];
 export class Hud {
   el: HTMLElement;
   private timer: HTMLElement;
+  private timerMain: HTMLElement;
+  private timerCs: HTMLElement;
+  private lastTimer = '';
   private progI: HTMLElement;
   private gd: HTMLElement;
   private speedB: HTMLElement;
@@ -45,7 +48,9 @@ export class Hud {
   constructor(private o: HudOpts) {
     const btn = (icon: string, on: () => void, label: string) =>
       h('button', { class: 'hbtn', html: icon, 'aria-label': label, onpointerdown: (e: Event) => e.stopPropagation(), onclick: on });
-    this.timer = h('div', { class: 'timer num' }, '0:00.00');
+    this.timerMain = h('span', null, '0:00');
+    this.timerCs = h('span', { class: 'cs' }, '.00');
+    this.timer = h('div', { class: 'timer num' }, this.timerMain, this.timerCs);
     this.progI = h('i', { style: { width: '0%' } });
     const prog = h('div', { class: 'prog' }, this.progI);
     this.gd = h('div', { class: 'gd num hidden' });
@@ -54,11 +59,10 @@ export class Hud {
     const speed = h('div', { class: `speed ${st}` });
     speed.style.setProperty('--sc', o.speedo.color);
     if (st === 'needle' || st === 'radar') {
-      const svg = `<svg class="dial" viewBox="0 0 120 62"><path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="6" stroke-linecap="round"/><path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${o.speedo.color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157" class="arc"/><line x1="60" y1="60" x2="60" y2="16" stroke="${o.speedo.color}" stroke-width="3" stroke-linecap="round" class="ndl" style="transform-origin:60px 60px"/></svg>`;
-      speed.insertAdjacentHTML('beforeend', svg);
+      speed.insertAdjacentHTML('beforeend', dialSvg(o.speedo.color, 0));
       this.dialNeedle = speed.querySelector('.ndl');
     }
-    speed.append(this.speedB, h('small', null, 'U/S'));
+    speed.append(this.speedB, h('small', null, 'u/s'));
     this.splitEl = h('div', { class: 'split num' });
     this.callEl = h('div', { class: 'call' });
     this.hint = h(
@@ -133,7 +137,14 @@ export class Hud {
   /** Returns a milestone speed if one was just crossed this frame. */
   update(s: PlaySession, input: TouchInput, t: Tuning, dt: number, realDt: number): number | null {
     const r = s.run;
-    this.timer.textContent = fmtTime(r.time);
+    const ts = fmtTime(r.time);
+    if (ts !== this.lastTimer) {
+      // hundredths dimmer and smaller, so the eye reads the seconds
+      const dot = ts.lastIndexOf('.');
+      this.timerMain.textContent = ts.slice(0, dot);
+      this.timerCs.textContent = ts.slice(dot);
+      this.lastTimer = ts;
+    }
     if (r.started) this.hint.classList.add('hidden');
     this.progI.style.width = `${Math.min(100, (r.started ? r.progress() : 0) * 100).toFixed(1)}%`;
     const sp = Math.round(s.speed);
@@ -144,14 +155,18 @@ export class Hud {
         const k = Math.min(1, sp / 3500);
         this.dialNeedle.style.transform = `rotate(${-90 + k * 180}deg)`;
         const arc = this.dialNeedle.parentElement?.querySelector('.arc') as SVGElement | null;
-        if (arc) arc.setAttribute('stroke-dashoffset', String(157 * (1 - k)));
+        if (arc) arc.setAttribute('stroke-dashoffset', (157 * (1 - k)).toFixed(1));
       }
     }
     const gdv = s.ghostDelta();
     if (gdv === null || !r.started) this.gd.classList.add('hidden');
     else {
       this.gd.classList.remove('hidden');
-      this.gd.textContent = (gdv > 0 ? '👻 +' : '👻 −') + Math.abs(gdv).toFixed(2);
+      const txt = (gdv > 0 ? '+' : '\u2212') + Math.abs(gdv).toFixed(2);
+      if (this.gd.dataset.t !== txt) {
+        this.gd.innerHTML = svgIcon('ghost') + txt;
+        this.gd.dataset.t = txt;
+      }
       this.gd.className = `gd num ${gdv > 0 ? 'behind' : 'ahead'}`;
     }
     if (this.splitT > 0) {

@@ -36,14 +36,19 @@ export function questRow(app: App, q: Quest): HTMLElement {
               app.refresh();
             },
           }, 'Claim')
-        : h('span', { class: 'dim num', style: { fontSize: '13px', fontWeight: '700' } }, `${q.prog}/${q.goal}`),
+        : h('span', { class: 'dim num' }, `${q.prog}/${q.goal}`),
   );
 }
 
-function swatch(world: number): HTMLElement {
+/** A tiny poster of the world: its sky bands, sun, a wave-prism ramp with a foam lip, the sea. */
+export function swatch(world: number): HTMLElement {
   const t = THEMES[world % THEMES.length];
-  return h('div', { class: 'sw', style: { background: `linear-gradient(180deg, ${hex(t.skyTop)}, ${hex(t.skyHorizon)} 55%, ${hex(t.rampBottom)})` } });
+  const c = (n: number) => hex(n);
+  const svg = `<svg viewBox="0 0 56 56" preserveAspectRatio="xMidYMid slice"><rect width="56" height="56" fill="${c(t.skyHorizon)}"/><rect width="56" height="12" fill="${c(t.skyTop)}"/><rect y="12" width="56" height="9" fill="${c(t.skyMid)}"/><circle cx="40" cy="24" r="7" fill="${c(t.sunColor)}"/><rect y="40" width="56" height="16" fill="${c(t.seaDeep)}"/><path d="M0 40h56" stroke="${c(t.seaSky)}" stroke-width="1.2" opacity="0.6"/><path d="M-4 46L30 18L44 52Z" fill="${c(t.rampBottom)}"/><path d="M30 18L44 52L52 52Z" fill="${c(t.rampSide)}"/><path d="M-4 46L30 18L26 26L2 46Z" fill="${c(t.rampTop)}"/><path d="M-4 46L30 18L29 21L-1 45Z" fill="${c(t.ridge)}"/></svg>`;
+  return h('div', { class: 'sw', html: svg });
 }
+
+const WORLD_ICONS = ['g_palm', 'g_jelly', 'g_storm', 'g_sunrise'] as const;
 
 function mapCard(app: App, m: MapEntry): HTMLElement {
   const rec = app.save.maps[m.id];
@@ -63,7 +68,7 @@ function mapCard(app: App, m: MapEntry): HTMLElement {
       },
     },
     swatch(m.world),
-    h('div', { class: 'grow' }, h('div', { class: 'nm' }, m.name, m.bonus ? h('span', { class: 'tag gold', style: { marginLeft: '6px' } }, 'BONUS') : null), h('div', { class: 'meta' }, `Tier ${m.tier} · ${m.blurb}`)),
+    h('div', { class: 'grow' }, h('div', { class: 'nm' }, m.name, m.bonus ? h('span', { class: 'tag gold', style: { marginLeft: '8px', verticalAlign: '3px' } }, 'Bonus') : null), h('div', { class: 'meta' }, `Tier ${m.tier} · ${m.blurb}`)),
     h('div', { class: 'tm' }, locked ? h('span', { class: 'dim', style: { display: 'inline-flex', gap: '4px', alignItems: 'center' } }, icon('lock'), `Lv ${m.unlockLevel}`) : [starsEl(rec?.stars ?? 0), h('div', { class: rec?.best ? '' : 'dim' }, rec?.best ? fmtTime(rec.best) : 'New')]),
   );
 }
@@ -135,7 +140,7 @@ export function preRun(app: App, id: string) {
       const names = ['Bronze', 'Silver', 'Gold'];
       [md.bronze, md.silver, md.gold].forEach((t, i) => {
         const got = (rec?.stars ?? 0) > i;
-        medalRow.append(h('span', null, h('span', { class: 'stars' }, h('i', { class: `star ${got ? 'on m' + (i + 1) : ''}`, style: { background: got ? '' : ['#d58a4a55', '#d6e0ea55', '#ffc93355'][i] } })), ' ', names[i]), h('span', null, fmtTime(t)));
+        medalRow.append(h('span', null, h('span', { class: 'stars' }, h('i', { class: `star ${got ? 'on m' + (i + 1) : ''}`, style: { background: got ? '' : ['#c9804966', '#8d9aa666', '#f4b63f66'][i] } })), ' ', names[i]), h('span', null, fmtTime(t)));
       });
   });
 }
@@ -151,7 +156,7 @@ export function rideScreen(app: App, body: HTMLElement) {
     body.append(
       h(
         'div',
-        { class: 'hero' },
+        { class: 'hero card' },
         h('div', { class: 'k' }, 'Welcome to Rampline'),
         h('div', { class: 't' }, 'Drop in'),
         h('div', { class: 'dim', style: { marginBottom: '12px' } }, 'Hold your thumb down to grip the ramp, slide to turn, lift to fly. Your first finish opens a case.'),
@@ -163,15 +168,15 @@ export function rideScreen(app: App, body: HTMLElement) {
     body.append(
       h(
         'div',
-        { class: 'hero' },
-        h('div', { class: 'row sp' }, h('div', { class: 'k' }, 'Daily Wave'), h('span', { class: 'dim num', style: { fontSize: '12px' } }, `New wave in ${untilReset()}`)),
+        { class: 'hero card' },
+        h('div', { class: 'row sp' }, h('div', { class: 'k' }, 'Daily Wave'), h('span', { class: 'dim num', style: { fontSize: '12px', position: 'relative', zIndex: '1' } }, `New wave in ${untilReset()}`)),
         h('div', { class: 't' }, `Wave ${wave.slice(10)}`),
         h('div', { class: 'dim', style: { marginBottom: '12px' } }, s.daily.waveFinished ? `Ridden today · best ${fmtTime(s.daily.waveBest)}` : 'Everyone gets the same map today. First finish: +1 key.'),
         h(
           'div',
           { class: 'row' },
           h('button', { class: 'btn primary big grow', onclick: () => preRun(app, wave) }, s.daily.waveFinished ? 'Ride again' : 'Ride the wave'),
-          lastE ? h('button', { class: 'btn big', style: { flex: '0 0 auto' }, onclick: () => void app.play(lastE.id) }, 'Last: ' + lastE.name) : null,
+          lastE ? h('button', { class: 'btn big', style: { flex: '0 0 auto', fontSize: '19px' }, onclick: () => void app.play(lastE.id) }, icon('restart'), lastE.name) : null,
         ),
       ),
     );
@@ -183,7 +188,7 @@ export function rideScreen(app: App, body: HTMLElement) {
     body.append(
       h(
         'div',
-        { class: 'card', style: { marginTop: '12px' } },
+        { class: 'card' },
         h('h3', null, "Today's quests", h('span', { class: 'grow' }), s.streak.count > 0 ? h('span', { class: 'streak' }, icon('flame'), String(s.streak.count)) : null),
         h('div', { class: 'list' }, qs.map((q) => questRow(app, q))),
         s.daily.allClaimed ? null : h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '6px' } }, 'Claim all three for a bonus key.'),
@@ -195,7 +200,7 @@ export function rideScreen(app: App, body: HTMLElement) {
   for (let w = 0; w < 3; w++) {
     const list = MAPS.filter((m) => m.world === w);
     const golds = list.filter((m) => (s.maps[m.id]?.stars ?? 0) >= 3).length;
-    body.append(h('div', { class: 'world-h' }, h('b', null, WORLD_NAMES[w]), h('span', { class: 'dim' }, `${golds}/${list.length} gold`)));
+    body.append(h('div', { class: 'world-h' }, icon(WORLD_ICONS[w]), h('b', null, WORLD_NAMES[w]), h('span', { class: 'grow' }), h('span', { class: 'dim' }, `${golds}/${list.length} gold`)));
     for (const m of list) body.append(mapCard(app, m));
   }
 }

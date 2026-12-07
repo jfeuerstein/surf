@@ -1,6 +1,6 @@
 // Locker: everything you own on the showcase stage. Drag to turn it; holdables play their inspect
 // clips here (tap Inspect, or double-tap the stage). Equip, melt to Wax, trade up.
-import { ITEM, ItemType, RARITIES, Rarity, TYPE_NAMES, wearName } from '../meta/items';
+import { ITEM, ItemType, RARITIES, Rarity, TYPE_NAMES } from '../meta/items';
 import { tradeUpCount, WAX_VALUE } from '../meta/gacha';
 import { doTradeUp, melt } from '../meta/progress';
 import { OwnedItem } from '../meta/state';
@@ -8,7 +8,7 @@ import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { fmtTime, h, toast } from './dom';
 import { reveal } from './cases';
-import { icon, itemArt, itemCard, loadoutOf, rarityBadge, seedShift } from './widgets';
+import { fullName, icon, itemArt, itemCard, loadoutOf, rarityBadge, seedShift, wearBar } from './widgets';
 
 const FILTERS: (ItemType | 'all')[] = ['all', 'holdable', 'board', 'suit', 'trail', 'speedo', 'title', 'banner', 'sticker'];
 let filter: ItemType | 'all' = 'all';
@@ -19,9 +19,11 @@ export function lockerScreen(app: App, body: HTMLElement) {
   const s = app.save;
   const sc = app.view.showcase;
   sc.lift = 0.42;
-  sc.setTint(0x1d2450, 0x2fd3c6);
   const sel = selUid !== null ? s.items.find((i) => i.uid === selUid) ?? null : null;
   const d = sel ? ITEM.get(sel.def)! : null;
+  // the backdrop disc takes the selected item's rarity colour; sand when showing the rider
+  if (d) sc.setTint(parseInt(RARITIES[d.rarity].color.slice(1), 16), 0.5);
+  else sc.setTint(0xefe7d6, 0.22);
   const lo = loadoutOf(s);
 
   // stage
@@ -55,9 +57,9 @@ export function lockerScreen(app: App, body: HTMLElement) {
       h(
         'div',
         { class: 'card' },
-        h('div', { class: 'row sp' }, h('div', { class: 'grow' }, rarityBadge(d.rarity), h('div', { class: 'h1', style: { margin: '2px 0' } }, d.name), h('div', { class: 'dim' }, TYPE_NAMES[d.type].replace(/s$/, ''), starter ? ' · starter kit' : '')), h('button', { class: 'btn small ghost', onclick: () => { selUid = null; app.refresh(); }, html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
-        !d.board && !d.holdable && !d.suit ? h('div', { class: `item r${d.rarity}`, style: { width: '140px', margin: '10px auto', aspectRatio: '1' } }, itemArt(d, sel)) : null,
-        d.wears ? h('div', { class: 'kv', style: { marginTop: '10px' } }, h('span', null, 'Wear'), h('span', null, `${wearName(sel.wear)} · ${sel.wear.toFixed(4)}`), h('span', null, 'Pattern'), h('span', null, `#${sel.seed}`)) : null,
+        h('div', { class: 'row sp', style: { alignItems: 'flex-start' } }, h('div', { class: 'grow' }, rarityBadge(d.rarity), h('div', { class: 'h1', style: { margin: '4px 0 2px' } }, fullName(d, sel)), h('div', { class: 'dim' }, TYPE_NAMES[d.type].replace(/s$/, '').replace(/ & helmets$/, ''), starter ? ' · starter kit' : '')), h('button', { class: 'btn small ghost', 'aria-label': 'Close', onclick: () => { selUid = null; app.refresh(); } }, icon('close'))),
+        !d.board && !d.holdable && !d.suit && !d.sticker ? h('div', { class: `item r${d.rarity}`, style: { width: '150px', margin: '12px auto 4px', aspectRatio: '1' } }, itemArt(d, sel)) : null,
+        d.wears ? wearBar(sel.wear, sel.seed) : null,
         sel.odo ? h('div', { class: 'kv', style: { marginTop: '6px' } }, h('span', null, 'Runs on this board'), h('span', null, String(sel.odo.runs)), h('span', null, 'Distance'), h('span', null, `${(sel.odo.dist * 0.0000254).toFixed(1)} km`), h('span', null, 'Top speed'), h('span', null, `${Math.round(sel.odo.topSpeed)} u/s`), sel.odo.best ? [h('span', null, 'Fastest finish'), h('span', null, fmtTime(sel.odo.best))] : null) : null,
         d.type === 'trail' ? h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '6px' } }, 'Trails show behind your board while you ride.') : null,
         h(
@@ -84,7 +86,7 @@ export function lockerScreen(app: App, body: HTMLElement) {
                   if (b.dataset.armed !== '1') {
                     b.dataset.armed = '1';
                     b.textContent = `Melt? +${WAX_VALUE[d.rarity]}`;
-                    b.classList.add('pink');
+                    b.classList.add('gold');
                     return;
                   }
                   const v = melt(s, sel.uid);
@@ -111,8 +113,10 @@ export function lockerScreen(app: App, body: HTMLElement) {
   body.append(
     h(
       'div',
-      { class: 'row sp', style: { margin: '4px 2px 8px' } },
-      h('div', null, h('b', null, `${s.items.length} items`), h('span', { class: 'dim', style: { marginLeft: '8px' } }, icon('wax'), ` ${s.wax} Wax`)),
+      { class: 'world-h', style: { marginTop: '6px' } },
+      h('b', null, `${s.items.length} items`),
+      h('span', { class: 'dim', style: { display: 'inline-flex', gap: '4px', alignItems: 'center' } }, icon('wax'), `${s.wax} wax`),
+      h('span', { class: 'grow' }),
       h('button', { class: `btn small ${trade ? 'gold' : ''}`, onclick: () => { trade = trade ? null : []; sfx.tap(); app.refresh(); } }, trade ? 'Cancel trade-up' : 'Trade up'),
     ),
     h(
@@ -130,7 +134,7 @@ export function lockerScreen(app: App, body: HTMLElement) {
     body.append(
       h(
         'div',
-        { class: 'card', style: { borderColor: 'var(--gold)' } },
+        { class: 'card' },
         h('div', { class: 'row sp' }, h('div', null, h('b', null, r0 === null ? 'Pick items of one rarity' : `${trade.length}/${need} ${RARITIES[r0].name}`), h('div', { class: 'dim', style: { fontSize: '12px' } }, r0 === null ? '10 of a rarity (5 Tsunami) become one of the next rarity up.' : `→ one ${RARITIES[r0 + 1].name} item`)),
           h('button', {
             class: 'btn gold small',
@@ -156,6 +160,23 @@ export function lockerScreen(app: App, body: HTMLElement) {
       return Number(eqSet.has(b.uid)) - Number(eqSet.has(a.uid)) || db.rarity - da.rarity || b.got - a.got;
     });
   const tradeR = trade && trade.length ? ITEM.get(s.items.find((i) => i.uid === trade![0])!.def)!.rarity : null;
+  // duplicates without wear or pattern stack into one tile (×N) outside trade-up
+  const stackN = new Map<number, number>();
+  if (!trade) {
+    const firstOf = new Map<string, OwnedItem>();
+    for (const it of list.slice()) {
+      const dd = ITEM.get(it.def)!;
+      if (dd.wears || eqSet.has(it.uid)) continue;
+      const f = firstOf.get(it.def);
+      if (!f) {
+        firstOf.set(it.def, it);
+        stackN.set(it.uid, 1);
+      } else {
+        stackN.set(f.uid, (stackN.get(f.uid) ?? 1) + 1);
+        list.splice(list.indexOf(it), 1);
+      }
+    }
+  }
   body.append(
     h(
       'div',
@@ -165,6 +186,7 @@ export function lockerScreen(app: App, body: HTMLElement) {
         const tradeable = !eqSet.has(it.uid) && dd.series !== '' && dd.rarity < 4 && (tradeR === null || dd.rarity === tradeR);
         const card = itemCard(it, {
           equipped: eqSet.has(it.uid),
+          count: stackN.get(it.uid),
           selected: trade ? trade.includes(it.uid) : it.uid === selUid,
           onClick: () => {
             sfx.tap();

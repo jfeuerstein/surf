@@ -5,7 +5,14 @@ import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { h, toast } from './dom';
 import { questRow } from './home';
-import { bar, icon, rarityBadge } from './widgets';
+import { bar, icon, rarityBadge, svgIcon } from './widgets';
+import { IconName } from './icons';
+
+const FEAT_ICONS: Record<string, IconName> = {
+  first: 'g_surfer', gold1: 'g_laurel', spd2: 'g_crest', spd3: 'g_fin', raw: 'g_turtle', clean3: 'g_storm',
+  world0: 'g_palm', world1: 'g_jelly', world2: 'g_lighthouse', open10: 'g_chest', open50: 'g_octo',
+  tsunami: 'g_wave', golden: 'g_shell', streak7: 'g_sun', runs100: 'g_van',
+};
 
 export function seasonScreen(app: App, body: HTMLElement) {
   const s = app.save;
@@ -22,13 +29,13 @@ export function seasonScreen(app: App, body: HTMLElement) {
     const got = s.pass.claimed.includes(t);
     const ready = t <= tier && !got;
     const label = r.kind === 'coins' ? `${r.amount}` : r.kind === 'key' ? 'Key' : r.kind === 'case' ? 'Case' : ITEM.get(r.itemId!)?.name ?? 'Item';
-    const ic = r.kind === 'coins' ? icon('coin') : r.kind === 'key' ? icon('key') : r.kind === 'case' ? icon('case') : h('span', { style: { fontSize: '22px' } }, '★');
+    const ic = r.kind === 'coins' ? icon('coin') : r.kind === 'key' ? icon('key') : r.kind === 'case' ? icon('case') : icon('sparkle');
     track.append(
       h(
         'button',
         {
           class: `tier ${ready ? 'ready' : ''} ${got ? 'got' : ''} ${t > tier ? 'locked' : ''}`,
-          style: r.kind === 'item' ? { borderColor: RARITIES[ITEM.get(r.itemId!)?.rarity ?? 2].color } : {},
+          style: r.kind === 'item' ? { boxShadow: `inset 0 -4px 0 ${RARITIES[ITEM.get(r.itemId!)?.rarity ?? 2].color}` } : {},
           onclick: () => {
             if (!ready) return;
             const rr = claimPass(s, t, Date.now());
@@ -42,7 +49,7 @@ export function seasonScreen(app: App, body: HTMLElement) {
         },
         h('div', { class: 'n' }, `Tier ${t}`),
         h('div', { class: 'ic' }, ic),
-        h('div', { class: 'lb' }, got ? '✓' : label),
+        h('div', { class: 'lb' }, got ? icon('check') : label),
       ),
     );
   }
@@ -86,7 +93,7 @@ export function seasonScreen(app: App, body: HTMLElement) {
       h(
         'div',
         { class: 'row sp' },
-        h('span', null, '❄️ ', h('b', null, `${st.freezes}/2`), ' freezes'),
+        h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px' } }, icon('freeze'), h('b', null, `${st.freezes}/2`), ' freezes'),
         h('button', { class: 'btn small', disabled: st.freezes >= 2 || s.coins < FREEZE_COIN_PRICE, onclick: () => { if (buyFreeze(s)) { sfx.reward(); app.commit(); app.refresh(); } } }, icon('coin'), `${FREEZE_COIN_PRICE}`),
       ),
       h('div', { class: 'sep' }),
@@ -114,7 +121,7 @@ export function seasonScreen(app: App, body: HTMLElement) {
       'div',
       { class: 'card' },
       h('h3', null, 'Feats', h('span', { class: 'grow' }), h('span', { class: 'num' }, `${done}/${FEATS.length}`)),
-      h('div', { class: 'list' }, FEATS.map((f) => h('div', { class: `feat ${s.feats[f.id] ? 'done' : ''}` }, h('div', { class: 'ic' }, s.feats[f.id] ? '★' : '☆'), h('div', { class: 'grow' }, h('b', null, f.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, f.text)), h('span', { class: 'dim', style: { fontSize: '12px', fontWeight: '800' } }, `${f.keys}`, icon('key'))))),
+      h('div', { class: 'list' }, FEATS.map((f) => h('div', { class: `feat ${s.feats[f.id] ? 'done' : ''}` }, h('div', { class: 'ic', html: svgIcon(FEAT_ICONS[f.id] ?? 'g_star') }), h('div', { class: 'grow' }, h('b', null, f.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, f.text)), h('span', { class: 'dim disp', style: { fontSize: '16px', display: 'inline-flex', alignItems: 'center', gap: '3px' } }, `${f.keys}`, icon('key'))))),
     ),
   );
 
@@ -154,7 +161,7 @@ export function seasonScreen(app: App, body: HTMLElement) {
                   },
                 },
                 rarityBadge(r, false),
-                claimed ? '✓' : `${o}/${t}`,
+                claimed ? icon('check') : `${o}/${t}`,
               );
             }),
           ),

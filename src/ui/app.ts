@@ -212,6 +212,8 @@ export class App {
 
   // ------------------------------------------------------------------ menus
 
+  private visited = new Set<Tab>();
+
   showMenu(tab: Tab = this.tab) {
     if (tab !== this.tab || this.state !== 'menu') this.view.showcase.hide();
     this.state = 'menu';
@@ -236,13 +238,16 @@ export class App {
               }
             },
           },
-          h('span', { html: ICONS[t === 'ride' ? 'ride' : t === 'cases' ? 'cases' : t === 'locker' ? 'locker' : t === 'season' ? 'season' : 'me'] }),
+          h('span', { html: ICONS[t] }),
           { ride: 'Ride', cases: 'Cases', locker: 'Locker', season: 'Season', me: 'Me' }[t],
           this.badge(t) ? h('i', { class: 'dot' }) : null,
         ),
       ),
     );
-    this.screen = h('div', { class: 'screen' }, this.topbar(), body, nav);
+    // lists rise in once per tab per session, not on every refresh
+    const first = !this.visited.has(tab);
+    this.visited.add(tab);
+    this.screen = h('div', { class: `screen${first ? ' enter' : ''}` }, this.topbar(), body, nav);
     this.root.prepend(this.screen);
     if (tab === 'ride') {
       if (!this.attract) void this.startAttract();
@@ -282,14 +287,14 @@ export class App {
     const need = xpForLevel(s.level);
     const frac = s.xp / need;
     const C = 2 * Math.PI * 17;
-    const ring = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="rgba(14,21,44,0.9)" stroke="rgba(255,255,255,0.12)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="#2fd3c6" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>`;
+    const ring = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#1a232d" stroke="#263241" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="#ff5b2e" stroke-width="4" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>`;
     const rank = skillRank(s);
     const title = titleOf(s);
     return h(
       'div',
       { class: 'topbar' },
       h('button', { class: 'lvl', html: ring, onclick: () => this.showMenu('season') }, h('b', null, String(s.level))),
-      h('div', { class: 'who' }, h('div', { class: 'name' }, s.name), h('div', { class: 'rank' }, title ? `“${title}” · ${rank.name}` : rank.name)),
+      h('div', { class: 'who' }, h('div', { class: 'name' }, s.name), h('div', { class: 'rank' }, title ? [h('i', null, title), ` · ${rank.name}`] : rank.name)),
       h('span', { class: 'pill num' }, icon('coin'), String(s.coins)),
       h('button', { class: 'pill num', onclick: () => this.showMenu('cases') }, icon('key'), String(s.keys)),
     );
