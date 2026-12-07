@@ -1,10 +1,11 @@
 // Ramp meshes built from the exact same swept cross-sections the physics uses, merged into one
-// geometry per map (one draw call), with a stylised shader: height gradient, speed stripes along
-// the ramp, a bright ridge line and fog.
+// geometry per map (one draw call), with the wave-face shader (docs/ART.md): foam lip, face gradient,
+// stripes along the line, banded light and the shared haze.
 import * as THREE from 'three';
 import { World } from '../sim/world';
 import { S } from './units';
 import { Theme } from './themes';
+import { LOOK, LOOK_GLSL, stylize } from './look';
 
 export function buildRampGeometry(world: World): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -93,18 +94,15 @@ export function rampMaterial(theme: Theme): THREE.ShaderMaterial {
   const c = (h: number) => new THREE.Color(h);
   return new THREE.ShaderMaterial({
     uniforms: {
+      ...LOOK,
       uTop: { value: c(theme.rampTop) },
       uBottom: { value: c(theme.rampBottom) },
       uSide: { value: c(theme.rampSide) },
       uRidge: { value: c(theme.ridge) },
       uStripe: { value: c(theme.stripe) },
       uHidden: { value: c(theme.hidden) },
-      uSun: { value: new THREE.Vector3(...theme.sunDir).normalize() },
-      uSunCol: { value: c(theme.sunColor) },
       uAmb: { value: theme.ambient },
-      uFog: { value: c(theme.fog) },
-      uFogNear: { value: theme.fogNear },
-      uFogFar: { value: theme.fogFar },
+      uLipGlow: { value: theme.lipGlow },
       uTime: { value: 0 },
     },
     vertexShader: /* glsl */ `
@@ -113,56 +111,67 @@ export function rampMaterial(theme: Theme): THREE.ShaderMaterial {
       varying vec3 vN;
       varying vec3 vW;
       varying float vKind;
-      varying float vDist;
       void main() {
         vUv = uv;
         vN = normal;
         vKind = aKind;
         vec4 w = modelMatrix * vec4(position, 1.0);
         vW = w.xyz;
-        vec4 mv = viewMatrix * w;
-        vDist = -mv.z;
-        gl_Position = projectionMatrix * mv;
+        gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uTop, uBottom, uSide, uRidge, uStripe, uHidden, uSun, uSunCol, uFog;
-      uniform float uAmb, uFogNear, uFogFar, uTime;
+      ${LOOK_GLSL}
+      uniform vec3 uTop, uBottom, uSide, uRidge, uStripe, uHidden;
+      uniform float uAmb, uLipGlow, uTime;
       varying vec2 vUv;
       varying vec3 vN;
       varying vec3 vW;
       varying float vKind;
-      varying float vDist;
       void main() {
         float k = mod(vKind, 4.0);
         float hidden = step(3.5, vKind);
         vec3 n = normalize(vN);
-        float v = vUv.y;
-        vec3 col;
-        if (k < 1.5) {
-          col = mix(uTop, uBottom, smoothstep(0.0, 1.0, v));
-          // speed stripes every 4 m along the ramp, anti-aliased
+        vec3 V = normalize(cameraPosition - vW);
+        float dist = length(cameraPosition - vW);
+        float near = 1.0 - smoothstep(60.0, 260.0, dist);
+        bool face = k < 1.5;
+        // end caps a step lighter than the base so the front of a ramp reads as a shape, not a hole
+        vec3 col = k > 2.5 ? mix(uSide, uBottom, 0.3) : uSide;
+        float lip = 0.0;
+        if (face) {
+          float v = vUv.y; // 0 at the ridge, 1 at the base
+          // a wave face: lit near the lip, the world's wave colour down the face, darker in the trough
+          // (the lit shoulder is narrow so most of the face you ride reads as water, not paper)
+          col = mix(uTop, uBottom, smoothstep(0.07, 0.42, v));
+          col *= mix(1.0, 0.72, smoothstep(0.62, 1.0, v));
+          // foam lip: a white band whose lower edge breaks up along the ramp, plus flecks under it
+          float edge = 0.05 + 0.03 * lookNoise(vec2(vUv.x * 0.7, 1.0)) + 0.014 * lookNoise(vec2(vUv.x * 3.1, 7.0));
+          float fv = fwidth(v) * 1.2;
+          lip = 1.0 - smoothstep(edge - fv, edge + fv, v);
+          float fleck = step(0.8, lookNoise(vec2(vUv.x * 1.3, v * 46.0))) * (1.0 - smoothstep(edge, edge + 0.07, v)) * near;
+          // stripes along the line every 4 m that drop out before they would shimmer
           float s = vUv.x / 4.0;
           float f = fwidth(s);
-          float line = 1.0 - smoothstep(0.0, f * 1.5, abs(fract(s) - 0.5) - 0.47);
-          col = mix(col, uStripe, line * 0.35 * (1.0 - v * 0.5));
-          // ridge and base edge lines
-          float fv = fwidth(v);
-          col = mix(col, uRidge, 1.0 - smoothstep(0.0, fv * 2.0 + 0.004, v - 0.01));
-          col = mix(col, uSide, smoothstep(0.96, 1.0, v) * 0.6);
+          float ds = 0.5 - abs(fract(s) - 0.5); // distance to the nearest stripe, in stripes
+          float line = (1.0 - smoothstep(0.015, 0.015 + f * 1.5, ds)) * (1.0 - smoothstep(0.25, 0.5, f));
+          col = mix(col, uStripe, line * 0.35 * smoothstep(0.12, 0.3, v));
           if (hidden > 0.5) {
             float sh = 0.5 + 0.5 * sin(vUv.x * 0.8 - uTime * 6.0);
-            col = mix(col, uHidden, 0.35 + 0.25 * sh);
+            col = mix(col, uHidden, 0.3 + 0.25 * sh);
           }
-        } else {
-          col = uSide;
+          col = mix(col, uRidge, max(lip, fleck * 0.6));
         }
-        float diff = max(dot(n, uSun), 0.0);
+        // screenprint light: banded half-Lambert from the sun, sky fill by facing
+        float d = lookLight(n, uSunDir);
         float hemi = 0.5 + 0.5 * n.y;
-        vec3 lit = col * (uAmb * (0.6 + 0.4 * hemi) + diff * uSunCol * (1.0 - uAmb) * 1.1);
-        // rim to separate faces from the sky
-        lit += uRidge * pow(1.0 - abs(n.y), 6.0) * 0.04;
-        float fog = smoothstep(uFogNear, uFogFar, vDist);
-        gl_FragColor = vec4(mix(lit, uFog, fog), 1.0);
+        vec3 lit = col * (uAmb * mix(0.72, 1.0, hemi) + d * uSunCol * (1.0 - uAmb) * 1.15);
+        lit += uRidge * lip * uLipGlow;
+        float g = 1.0 - abs(dot(n, V));
+        if (face) lit += uSunCol * pow(g, 4.0) * 0.1;
+        lit += uRimCol * pow(g, 3.0) * uRim * 0.5;
+        gl_FragColor = vec4(lit, 1.0);
+        #include <tonemapping_fragment>
+        gl_FragColor.rgb = lookFog(gl_FragColor.rgb, vW);
         #include <colorspace_fragment>
       }`,
     side: THREE.FrontSide,
@@ -178,7 +187,8 @@ export function buildBoxes(world: World, theme: Theme): THREE.Mesh | null {
     geos.push(g);
   }
   const g = geos.length === 1 ? geos[0] : mergeSimple(geos);
-  const m = new THREE.MeshLambertMaterial({ color: theme.rampTop, emissive: new THREE.Color(theme.glow).multiplyScalar(0.06) });
+  const m = new THREE.MeshStandardMaterial({ color: theme.rampTop, roughness: 0.8 });
+  stylize(m);
   return new THREE.Mesh(g, m);
 }
 

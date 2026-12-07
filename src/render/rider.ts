@@ -5,6 +5,7 @@ import { instance, materialsByName, ModelInstance, loadGLB } from './models';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish, StickerSpec, stickerTexture } from './skins';
 import { S } from './units';
+import { stylizeTree } from './look';
 
 export interface TrailSpec {
   c1: number;
@@ -105,6 +106,7 @@ export class Rider {
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3));
     tg.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2), 1));
+    tg.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2), 1));
     const idx: number[] = [];
     for (let i = 0; i < TRAIL_N - 1; i++) {
       const a = i * 2;
@@ -112,32 +114,47 @@ export class Rider {
     }
     tg.setIndex(idx);
     const at = tg.getAttribute('aT') as THREE.BufferAttribute;
+    const as = tg.getAttribute('aS') as THREE.BufferAttribute;
     for (let i = 0; i < TRAIL_N; i++) {
       at.setX(i * 2, i / (TRAIL_N - 1));
       at.setX(i * 2 + 1, i / (TRAIL_N - 1));
+      as.setX(i * 2, 0);
+      as.setX(i * 2 + 1, 1);
     }
     this.trailMat = new THREE.ShaderMaterial({
       uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uStyle: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: this.ghost ? 0.35 : 1 } },
-      vertexShader: `attribute float aT; varying float vT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
-      fragmentShader: `uniform vec3 uC1, uC2; uniform float uStyle, uTime, uAlpha; varying float vT;
+      // a foam ribbon: soft edges across, a white core near the board, breaking up as it fades
+      vertexShader: `attribute float aT; attribute float aS; varying float vT; varying float vS;
+        void main(){ vT = aT; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC1, uC2; uniform float uStyle, uTime, uAlpha; varying float vT; varying float vS;
         vec3 hsv(float h){ return clamp(abs(mod(h*6.0+vec3(0,4,2),6.0)-3.0)-1.0,0.0,1.0); }
+        float h1(float x){ return fract(sin(x * 91.7) * 437.5); }
         void main(){
-          float a = (1.0 - vT) * (1.0 - vT) * 0.6;
-          vec3 c = mix(uC1, uC2, vT);
+          float across = 1.0 - pow(abs(vS * 2.0 - 1.0), 2.2);
+          float a = pow(1.0 - vT, 1.5) * across;
+          vec3 c = mix(uC1, uC2, smoothstep(0.0, 1.0, vT));
+          c = mix(c, vec3(1.0), smoothstep(0.6, 0.95, across) * 0.35 * (1.0 - vT));
+          float brk = h1(floor(vT * 36.0) + floor(vS * 4.0) * 13.0 + floor(uTime * 10.0));
+          a *= mix(1.0, step(0.25, brk), smoothstep(0.35, 0.9, vT));
           if (uStyle > 0.5 && uStyle < 1.5) a *= step(0.45, fract(vT * 14.0 - uTime * 3.0));
           else if (uStyle > 1.5 && uStyle < 2.5) c = hsv(fract(vT * 1.5 - uTime * 0.4));
-          else if (uStyle > 2.5) a *= step(0.7, fract(sin(floor(vT * 60.0) * 91.7 + floor(uTime*20.0)) * 437.5));
-          gl_FragColor = vec4(c, a * uAlpha);
+          else if (uStyle > 2.5) a *= step(0.7, brk);
+          gl_FragColor = vec4(c, a * 0.85 * uAlpha);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
     });
     this.trail = new THREE.Mesh(tg, this.trailMat);
     this.trail.frustumCulled = false;
     this.ready = this.load();
+  }
+
+  /** The board's smoothed orientation (body basis: +X right, +Y up, +Z back). */
+  get boardQ(): THREE.Quaternion {
+    return this.qS;
   }
 
   get trailMesh(): THREE.Mesh {
@@ -152,6 +169,7 @@ export class Rider {
       this.body.remove(this.placeholder);
       this.body.add(surf.root);
       applySuit(materialsByName(surf.root), this.loadout.suit);
+      stylizeTree(surf.root);
       if (surf.mixer) {
         for (const c of surf.clips) {
           const a = surf.mixer.clipAction(c);
@@ -188,6 +206,7 @@ export class Rider {
     const b = await makeBoard(shape, pattern, sticker);
     if (!b) return;
     if (this.board) this.body.remove(this.board);
+    stylizeTree(b);
     this.board = b;
     this.body.add(b);
     this.loadout.boardShape = shape;
