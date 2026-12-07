@@ -1,0 +1,89 @@
+# Rampline: decisions
+
+Choices made while building that the brief did not settle, or where the build departs from it.
+Newest at the bottom.
+
+## Ramps are generated at runtime, not modelled in Blender
+Every other model comes from Blender. Ramp faces are the physics: the sim collides against the exact
+triangles the generator lays down, ghosts replay against them, and the Daily Wave makes a new map
+every day. Modelling them would mean a second source of truth that can drift from the collision. The
+renderer builds ramp meshes from the same data the sim uses; Blender supplies the scenery kit around
+them.
+
+## Analytic ramps instead of three-mesh-bvh
+The brief named three-mesh-bvh. Each ramp is two to four triangles swept along a spline, so the sim
+sweeps the hull against analytic triangles (exact Minkowski hull) with a per-ramp bounding box test.
+This keeps the sim free of three.js, deterministic, and testable in Node. three-mesh-bvh is not a
+dependency.
+
+## The generator rides its own maps
+`gen/mapgen.ts` places each ramp where the bot actually lands, then validates the finished map with a
+fresh bot run at 0% assist. That run is the gold medal time and is stored as `map.author`, which the
+game shows as the Gold ghost. This is how M2's "200 of 200 seeds" holds by construction rather than by
+filtering out bad seeds.
+
+## Ghosts carry their assist and physics hash
+A ghost only replays exactly with the physics and assist it was recorded with. Saved bests store both;
+a best set under different physics (an edited tuning sheet, a future PHYS_VERSION) is not offered as a
+ghost, and the Gold ghost is used instead. Times set with edited physics are marked custom and never
+become records or medals.
+
+## Map generation runs in a Web Worker
+Generating a tier 3 map takes a few hundred ms (the bot rides it twice). `gen/client.ts` runs it in a
+worker with a cache, prefetches the next maps when idle, and falls back to the main thread if workers
+fail. The attract run and `play()` are guarded by a sequence number so a slow load never replaces a
+newer one.
+
+## Named-map seeds were picked by a script
+`test/seeds.test.ts` (run with `PICK_SEEDS=1`) scores candidate seeds per tier on bot time inside the
+tier band, hidden lines, and how much the course turns, and prints the best. The chosen seeds are in
+`src/meta/maps.ts`; `test/maps.test.ts` pins them. Changing the generator changes every map, so
+re-run both tests after any generator change and expect to re-pick seeds.
+
+## Hidden ramps: fixed placement, lower chance
+Hidden ramps were almost never placed because the overlap check counted the parent ramp. With that
+fixed, the original chances (30/40/50%) cluttered the courses, so they are 12/15/20% per ramp.
+
+## Everyone starts with a stock Flip Comb
+Holdables are Golden (0.26%), so most players would never see inspect. The starter kit includes
+"Flip Comb | Stock" (rarity Foam, no wear) so the hand button, the first-person viewmodel and the
+locker inspect work from the first run. It does not count for the "Pocket Gold" feat (Golden only).
+
+## Economy: generous on purpose
+`xpForLevel = 220 + 150 × (level − 1)` and `PASS_TIER_XP = 2400`. The scripted month in
+`meta.test.ts` lands at level ~33, the pass finished, ~136 cases opened. Coins pile up faster than
+there is anything to spend them on; that is intended for v1 (no shop beyond cases and freezes) and is
+the first knob to turn if it feels cheap. All constants are at the top of `src/meta/progress.ts`.
+
+## Medal quests count any medal
+The weekly "earn 6 medals" quest originally counted only new stars, which became impossible once a
+player had gold everywhere. Any medal on a finish now counts.
+
+## Charms deferred
+The brief listed stickers and charms together. Stickers are in; charms (a dangling model on the
+board) need a physics-free swing and another model, and were cut for v1.
+
+## Stickers are decals projected onto the deck
+The deck pattern is a shader, so a sticker cannot be painted into a texture. It is a
+`DecalGeometry` projected straight down onto the board's `Deck` mesh near the tail, which follows the
+rocker and concave of each shape. The sticker art is a canvas texture (disc, white die-cut border,
+the glyph), cached per look. Picking a sticker in the locker shows it on your equipped board.
+
+## Blender clips are shifted to start at zero
+The asset contract has clips start at frame 1, which the glTF exporter writes as t = 1/30 s. The
+loader shifts any clip whose first key is under 0.1 s back to zero so loops do not hitch.
+
+## Hook Key clips the glove in first person
+The Hook Key's ring sits where the glove's index finger closes. The viewmodel uses the same grip for
+all holdables; Hook Key needs either a per-model offset or an index-finger pose in the glove. Visible
+only in first person, mostly during inspect.
+
+## Left-hand layout mirrors buttons only
+Steering already works anywhere in the lower part of the screen, so a left thumb needs no change to
+controls. The left-hand setting swaps the run's top button groups so camera and inspect sit on the
+left.
+
+## Item icons are CSS and SVG
+Locker cards draw each item from its data (pattern gradients, trail swatches, holdable silhouettes)
+instead of rendering thumbnails from the 3D models. The 3D view is one tap away in the showcase.
+Rendered thumbnails (Blender at build time, or an offscreen three.js pass) would look better.
