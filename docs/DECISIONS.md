@@ -71,7 +71,12 @@ the glyph), cached per look. Picking a sticker in the locker shows it on your eq
 
 ## Blender clips are shifted to start at zero
 The asset contract has clips start at frame 1, which the glTF exporter writes as t = 1/30 s. The
-loader shifts any clip whose first key is under 0.1 s back to zero so loops do not hitch.
+loader shifts any clip whose first key is under 0.1 s back to zero so loops do not hitch
+(`startClipsAtZero` in `src/render/clips.ts`). Each track gets its own shifted copy of its key times:
+GLTFLoader shares one times array between every track keyed on the same frames, and the first version
+shifted in place, so a shared array moved once per track. Clips came out truncated (the rider's 2 s
+ride looped at 1.43 s with a pop, `land` had no length, holdable inspects were cut short) until
+`test/clips.test.ts` pinned it.
 
 ## Hook Key clips the glove in first person
 The Hook Key's ring sits where the glove's index finger closes. The viewmodel uses the same grip for
@@ -154,3 +159,12 @@ sky without writing depth (everything above water simply covers it), kit materia
 below sea level (`stylize(m, { clipSea: true })`), and the main camera's near plane went from 0.05 m to
 0.2 m, which makes far depth precision four times finer. Nothing in the game is meant to be seen
 below the surface, so nothing needs the sea's depth.
+
+## One action in charge, crossfades between clips
+three averages clips by weight, so two clips at full weight play each at half strength, and a binding
+whose last action stops snaps to the bind pose. Holdables therefore go through `HoldAnim`
+(`src/render/holdanim.ts`) on the stage, the rider's hand and the first-person hands: draw plays once,
+then hands over to idle; an inspect crossfades in and hands back over its last 0.2 s. The case hands
+idle to unlock to open with short crossfades (the lid used to open half way). On the rider,
+`inspect_hold` drives the upper body only, so the legs keep riding, and its share of the blend (not its
+weight) eases in and out; carve, tuck and air weights are eased so steering leans the body smoothly.

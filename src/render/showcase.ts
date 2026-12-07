@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { instance, materialsByName, ModelInstance } from './models';
 import { applyFinish, FinishSpec, PatternSpec, StickerSpec } from './skins';
 import { Loadout, Rider, RiderPose, makeBoard } from './rider';
+import { HoldAnim } from './holdanim';
 
 export type ShowKind = 'rider' | 'board' | 'holdable' | 'case' | 'none';
 
@@ -33,7 +34,7 @@ export class Showcase {
   key = '';
   /** Vertical framing: where the item sits on screen (0 = centre, + = higher). */
   lift = 0.18;
-  private inspectLeft = 0;
+  private hold: HoldAnim | null = null;
 
   constructor() {
     this.scene.add(this.turn);
@@ -113,9 +114,9 @@ export class Showcase {
     for (const c of [...this.turn.children]) this.turn.remove(c);
     this.mixers = [];
     this.actions.clear();
+    this.hold = null;
     this.rider = null;
     this.keyObj = null;
-    this.inspectLeft = 0;
     this.kind = 'none';
   }
 
@@ -177,16 +178,7 @@ export class Showcase {
     inst.root.position.sub(c);
     holder.rotation.set(0, 0, -0.5);
     this.turn.add(holder);
-    if (inst.mixer) {
-      this.mixers.push(inst.mixer);
-      for (const clip of inst.clips) {
-        const a = inst.mixer.clipAction(clip);
-        if (clip.name !== 'idle') a.setLoop(THREE.LoopOnce, 1);
-        this.actions.set(clip.name, a);
-      }
-      this.actions.get('draw')?.reset().play();
-      this.actions.get('idle')?.play();
-    }
+    if (inst.mixer) this.hold = new HoldAnim(inst.mixer, inst.clips);
     this.kind = 'holdable';
     this.frame(new THREE.Vector3(0, 0, 0), Math.max(0.6, size * 3.8), 0);
     this.floor.visible = false;
@@ -196,12 +188,7 @@ export class Showcase {
   inspect(rare: boolean): number {
     if (this.kind !== 'holdable' && this.kind !== 'rider') return 0;
     if (this.rider) return this.rider.inspect(rare);
-    const a = this.actions.get(rare ? 'inspect_rare' : 'inspect') ?? this.actions.get('inspect');
-    if (!a || this.inspectLeft > 0) return 0;
-    this.actions.get('idle')?.stop();
-    a.reset().play();
-    this.inspectLeft = a.getClip().duration;
-    return this.inspectLeft;
+    return this.hold?.inspect(rare) ?? 0;
   }
 
   async showCase(color: number) {
@@ -276,12 +263,19 @@ export class Showcase {
     }
     if (g !== this.gen) return;
     onUnlock?.();
-    this.actions.get('case_idle')?.stop();
-    this.actions.get('case_unlock')?.reset().play();
+    // each clip takes over fully with a short crossfade: two clips at full weight average out (the
+    // lid used to open half way under the clamped unlock) and a hard stop pops the idle bob
+    const hand = (from: string, to: string, fade: number) => {
+      const a = this.actions.get(to);
+      if (!a) return;
+      a.reset().setEffectiveWeight(1).play();
+      this.actions.get(from)?.crossFadeTo(a, fade, false);
+    };
+    hand('case_idle', 'case_unlock', 0.12);
     await wait(650);
     if (g !== this.gen) return;
     if (this.keyObj) this.keyObj.root.visible = false;
-    this.actions.get('case_open')?.reset().play();
+    hand('case_unlock', 'case_open', 0.08);
     await wait(700);
   }
 
@@ -314,10 +308,7 @@ export class Showcase {
 
   update(dt: number, time: number) {
     for (const m of this.mixers) m.update(dt);
-    if (this.inspectLeft > 0) {
-      this.inspectLeft -= dt;
-      if (this.inspectLeft <= 0) this.actions.get('idle')?.reset().play();
-    }
+    this.hold?.update(dt);
     if (this.rider) this.rider.update(this.pose, dt, time);
     if (this.dragX === null) {
       this.yaw += this.yawV * dt;

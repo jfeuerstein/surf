@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+import { startClipsAtZero } from './clips';
 
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<GLTF | null>>();
@@ -11,15 +12,7 @@ export function loadGLB(path: string): Promise<GLTF | null> {
   let p = cache.get(path);
   if (!p) {
     p = loader.loadAsync(base + 'models/' + path).then((g) => {
-      // some exports start clips at frame 1 (t = 1/30 s); shift them to 0 so loops don't stall a frame
-      for (const c of g.animations) {
-        let t0 = Infinity;
-        for (const tr of c.tracks) if (tr.times.length) t0 = Math.min(t0, tr.times[0]);
-        if (t0 > 0 && t0 < 0.1) {
-          for (const tr of c.tracks) tr.shift(-t0);
-          c.resetDuration();
-        }
-      }
+      startClipsAtZero(g.animations);
       return g;
     }).catch((e) => {
       console.warn('model missing', path, e?.message ?? e);

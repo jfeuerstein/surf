@@ -6,6 +6,7 @@ import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish, StickerSpec, stickerTexture } from './skins';
 import { S } from './units';
 import { stylizeTree } from './look';
+import { HoldAnim } from './holdanim';
 
 export interface TrailSpec {
   c1: number;
@@ -77,6 +78,12 @@ function addSticker(board: THREE.Object3D, deck: THREE.Mesh, st: StickerSpec) {
   board.add(m);
 }
 
+/** Bones the inspect hand-raise owns; everything else keeps the riding clips. */
+const UPPER = new Set(['spine', 'chest', 'neck', 'head', 'upperarm_R', 'forearm_R', 'hand_R']);
+function upperBody(c: THREE.AnimationClip): THREE.AnimationClip {
+  return new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => UPPER.has(t.name.split('.')[0])));
+}
+
 export class Rider {
   root = new THREE.Group();
   private body = new THREE.Group(); // oriented: -Z forward along travel, +Y up from the board
@@ -84,13 +91,15 @@ export class Rider {
   private surfer: ModelInstance | null = null;
   private actions = new Map<string, THREE.AnimationAction>();
   private holdable: ModelInstance | null = null;
-  private holdActions = new Map<string, THREE.AnimationAction>();
+  private holdAnim: HoldAnim | null = null;
   private upS = new THREE.Vector3(0, 1, 0);
   private qS = new THREE.Quaternion();
   private lean = 0;
   private landT = 1;
   private inspW = 0;
-  inspecting = 0; // seconds left
+  private wCarve = 0;
+  private wTuck = 0;
+  private wAir = 0;
   private trail: THREE.Mesh;
   private trailPts: THREE.Vector3[] = [];
   private trailMat: THREE.ShaderMaterial;
@@ -172,7 +181,9 @@ export class Rider {
       applySuit(materialsByName(surf.root), this.loadout.suit);
       stylizeTree(surf.root);
       if (surf.mixer) {
-        for (const c of surf.clips) {
+        for (const src of surf.clips) {
+          // the hand-raise drives the upper body only, so the legs keep riding underneath it
+          const c = src.name === 'inspect_hold' ? upperBody(src) : src;
           const a = surf.mixer.clipAction(c);
           a.play();
           a.setEffectiveWeight(c.name === 'ride' ? 1 : 0);
@@ -233,7 +244,7 @@ export class Rider {
     this.loadout.holdable = h;
     if (this.holdable) this.holdable.root.removeFromParent();
     this.holdable = null;
-    this.holdActions.clear();
+    this.holdAnim = null;
     if (!h) return;
     const inst = await instance(`holdables/${h.model}.glb`);
     if (!inst) return;
@@ -245,29 +256,20 @@ export class Rider {
       inst.root.position.set(0.35, 1.0, 0.1);
       this.body.add(inst.root);
     }
-    if (inst.mixer) {
-      for (const c of inst.clips) {
-        const a = inst.mixer.clipAction(c);
-        if (c.name !== 'idle') {
-          a.setLoop(THREE.LoopOnce, 1);
-          a.clampWhenFinished = false;
-        }
-        this.holdActions.set(c.name, a);
-      }
-      this.holdActions.get('idle')?.play();
-    }
+    if (inst.mixer) this.holdAnim = new HoldAnim(inst.mixer, inst.clips, false);
   }
 
   /** Start an inspect (rare variant with probability or when asked). Returns its length (s). */
   inspect(rare: boolean): number {
-    if (!this.holdable || this.inspecting > 0) return 0;
-    const a = this.holdActions.get(rare ? 'inspect_rare' : 'inspect') ?? this.holdActions.get('inspect');
-    if (!a) return 0;
-    this.holdActions.get('idle')?.stop();
-    a.reset().play();
-    this.actions.get('inspect_hold')?.reset().play();
-    this.inspecting = a.getClip().duration;
-    return this.inspecting;
+    if (!this.holdable || !this.holdAnim || this.inspecting > 0) return 0;
+    const len = this.holdAnim.inspect(rare);
+    if (len > 0) this.actions.get('inspect_hold')?.reset().play();
+    return len;
+  }
+
+  /** Seconds left of the holdable's inspect (0 when idle). */
+  get inspecting(): number {
+    return this.holdAnim?.inspectLeft ?? 0;
   }
 
   land(impact: number) {
@@ -302,12 +304,17 @@ export class Rider {
 
     // clip weights
     if (this.actions.size) {
-      const carve = p.surfing ? Math.max(-1, Math.min(1, p.turn / 90)) : 0;
-      const tuck = Math.max(0, Math.min(1, (p.speed - 1500) / 1200)) * (p.surfing ? 1 : 0.5);
-      const air = p.surfing ? 0 : Math.min(1, Math.max(0, (p.air - 0.15) * 3));
-      // the hand comes up with the clip itself; ease the weight out over a quarter second after
-      this.inspW = this.inspecting > 0 ? 1 : Math.max(0, this.inspW - dt * 4);
-      const insp = this.inspW;
+      // targets from the sim, eased so a thumb flick leans the body instead of snapping it
+      const ease = (cur: number, to: number, rate: number) => cur + (to - cur) * (1 - Math.exp(-dt * rate));
+      this.wCarve = ease(this.wCarve, p.surfing ? Math.max(-1, Math.min(1, p.turn / 90)) : 0, 9);
+      this.wTuck = ease(this.wTuck, Math.max(0, Math.min(1, (p.speed - 1500) / 1200)) * (p.surfing ? 1 : 0.5), 4);
+      this.wAir = ease(this.wAir, p.surfing ? 0 : Math.min(1, Math.max(0, (p.air - 0.15) * 3)), 10);
+      const carve = this.wCarve, tuck = this.wTuck, air = this.wAir;
+      // ease the hand-raise's share of the blend in and out (0.25 s): three averages by weight, so a
+      // share f needs weight f / (1 - f) against ride's 1, and fading the weight itself would snap
+      this.inspW = Math.max(0, Math.min(1, this.inspW + (this.inspecting > 0 ? dt : -dt) / 0.25));
+      const sh = 0.9 * this.inspW * this.inspW * (3 - 2 * this.inspW);
+      const insp = sh / (1 - sh);
       this.landT = Math.min(1, this.landT + dt / 0.4);
       const w = (n: string, v: number) => this.actions.get(n)?.setEffectiveWeight(v);
       const toe = Math.max(0, -carve), heel = Math.max(0, carve);
@@ -316,18 +323,13 @@ export class Rider {
       w('carve_heel', heel * (1 - air));
       w('tuck', tuck * (1 - air));
       w('air', air);
-      w('land', this.landT < 1 ? 1 - this.landT : 0);
-      w('inspect_hold', insp * 0.9);
+      // one-shots that must read get a dominant weight: the landing squash is ~70% at impact
+      w('land', this.landT < 1 ? 2.5 * (1 - this.landT) : 0);
+      w('inspect_hold', insp);
       w('ride', Math.max(0.1, 1 - others));
       this.surfer!.mixer?.update(dt);
     }
-    if (this.holdable?.mixer) {
-      this.holdable.mixer.update(dt);
-      if (this.inspecting > 0) {
-        this.inspecting -= dt;
-        if (this.inspecting <= 0) this.holdActions.get('idle')?.reset().play();
-      }
-    }
+    this.holdAnim?.update(dt);
 
     // trail from the board tail
     const tail = new THREE.Vector3(0, 0.05, 0.72).applyQuaternion(this.qS).add(this.root.position);

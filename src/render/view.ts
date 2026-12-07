@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { MapData } from '../sim/run';
 import { World } from '../sim/world';
 import { Tuning } from '../game/tuning';
+import { HoldAnim } from './holdanim';
 import { CameraRig } from './camera';
 import { loadGLB, instance, materialsByName, ModelInstance } from './models';
 import { buildBoxes, buildRampGeometry, rampMaterial } from './ramps';
@@ -40,8 +41,11 @@ export class GameView {
   private vmCam = new THREE.PerspectiveCamera(50, 1, 0.01, 10);
   private vmGlove: THREE.Object3D | null = null;
   private vmHold: ModelInstance | null = null;
-  private vmHoldActions = new Map<string, THREE.AnimationAction>();
-  private vmInspect = 0;
+  private vmAnim: HoldAnim | null = null;
+  /** Seconds left of the first-person inspect. */
+  private get vmInspect(): number {
+    return this.vmAnim?.inspectLeft ?? 0;
+  }
   private vmBob = 0;
   private vmK = 0;
   dpr = 1;
@@ -331,7 +335,7 @@ export class GameView {
     if (this.vmGlove) this.vmScene.remove(this.vmGlove);
     if (this.vmHold) this.vmScene.remove(this.vmHold.root);
     this.vmHold = null;
-    this.vmHoldActions.clear();
+    this.vmAnim = null;
     const glove = await instance('glove.glb');
     const anchor = new THREE.Group();
     this.vmScene.add(anchor);
@@ -344,26 +348,13 @@ export class GameView {
     const sock = glove?.root.getObjectByName('socket');
     (sock ?? anchor).add(hold.root);
     this.vmHold = hold;
-    if (hold.mixer) {
-      for (const c of hold.clips) {
-        const a = hold.mixer.clipAction(c);
-        if (c.name !== 'idle') a.setLoop(THREE.LoopOnce, 1);
-        this.vmHoldActions.set(c.name, a);
-      }
-      this.vmHoldActions.get('draw')?.reset().play();
-      this.vmHoldActions.get('idle')?.play();
-    }
+    if (hold.mixer) this.vmAnim = new HoldAnim(hold.mixer, hold.clips);
   }
 
   inspect(rare: boolean): number {
     const len3p = this.rider?.inspect(rare) ?? 0;
-    const a = this.vmHoldActions.get(rare ? 'inspect_rare' : 'inspect') ?? this.vmHoldActions.get('inspect');
-    if (a && this.vmInspect <= 0) {
-      this.vmHoldActions.get('idle')?.stop();
-      a.reset().play();
-      this.vmInspect = a.getClip().duration;
-    }
-    return Math.max(len3p, this.vmInspect);
+    const lenVm = this.vmAnim?.inspect(rare) ?? 0;
+    return Math.max(len3p, lenVm);
   }
 
   get inspecting(): boolean {
@@ -446,13 +437,7 @@ export class GameView {
       this.ghost.root.visible = true;
     } else if (this.ghost) this.ghost.root.visible = false;
     // viewmodel
-    if (this.vmHold?.mixer) {
-      this.vmHold.mixer.update(dt);
-      if (this.vmInspect > 0) {
-        this.vmInspect -= dt;
-        if (this.vmInspect <= 0) this.vmHoldActions.get('idle')?.reset().play();
-      }
-    }
+    this.vmAnim?.update(dt);
     if (this.vmGlove) {
       this.vmBob += dt * (pose ? 4 + pose.speed / 600 : 2);
       const insp = this.vmInspect > 0;
