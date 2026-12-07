@@ -309,7 +309,11 @@ export class Showcase {
   update(dt: number, time: number) {
     for (const m of this.mixers) m.update(dt);
     this.hold?.update(dt);
-    if (this.rider) this.rider.update(this.pose, dt, time);
+    if (this.rider) {
+      // a slow rock from toe edge to heel edge, as if trimming down a wave; still while inspecting
+      this.pose.turn = this.rider.inspecting > 0 ? 0 : Math.sin(time * 0.55) * 38;
+      this.rider.update(this.pose, dt, time);
+    }
     if (this.dragX === null) {
       this.yaw += this.yawV * dt;
       this.yawV *= Math.exp(-dt * 3);
