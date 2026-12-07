@@ -93,13 +93,30 @@ A sturdy loot case (~45 x 30 x 18 cm) with latches and a hinged lid, and a match
 - Key: origin at the blade tip; one mesh; materials `Key`, `Accent`. Clip `turn` (0.5 s 90 degree turn).
 - Budget: case 8k, key 2k tris.
 
-### Course kit: `public/models/kit.glb` (art/kit/course)
-One file, one object (mesh) per piece, named exactly:
-- `start_pad`: launch platform, 6 x 6 m top, 0.6 m thick, rails on three sides. Origin top centre.
-- `gate_ring`: checkpoint ring, 7 m outer diameter, standing in the XZ plane. Origin ring centre.
-- `finish_arch`: finish arch over a 10 m wide landing. Origin base centre.
-- `portal_ring`: stage-end portal, 9 m diameter, thicker, with fins. Origin ring centre.
-- `prop_rock`: floating rock island chunk ~12 m wide (instanced in the background).
-- `prop_beacon`: tall beacon/buoy tower ~20 m.
-- `prop_spire`: crystal spire cluster ~25 m.
-Materials: `Frame`, `Trim`, `Glow` (emissive in game), `Rock`, `Crystal`. Budget: 4k tris per piece.
+### Course and scenery kit: `public/models/kit.glb` (art/kit/course, art/kit/scenery)
+One file, one node per piece named exactly as below (multi-material pieces are a node with one child
+mesh per material). True scale in metres, faceted low poly, no textures, no node transforms. Normals
+are int8 under `KHR_mesh_quantization` (required; three decodes it) to stay under 500 kB. The game
+recolours every material by name from the world palette (`kitMaterial` in `src/render/view.ts`), so
+the colours in the file are only previews.
+
+Course pieces (art/kit/course/parts/*.py), placed where the generator puts them:
+- `start_pad`: wooden launch deck on piles, 6 x 6 m, rails, flag. Origin at the deck top centre.
+- `gate_ring`: lifebuoy checkpoint ring, 7.6 m overall with its rope, standing in the XZ plane,
+  8 Paint/Trim bands. Origin at the ring centre. The game scales it ×2.95 to the sim's gate.
+- `finish_arch`: two lifeguard towers with a checkered banner between them, 10.1 m clear between
+  the posts. Origin at the base centre. The game scales it ×1.6 over the landing.
+
+Scenery (art/kit/scenery: `parts/<piece>.py`, `shapes.py`, `assemble.py`, `export.py`), raised from
+the sea at the generator's scatter points; each world lists the pieces it uses in `themes.ts`.
+Origin at the waterline centre (z = 0); every piece has a foam skirt and sinks a few metres below.
+- `sea_stack_a` (40 m), `sea_stack_b` (twin, 55 m and 35 m), `sea_stack_c` (squat, 25 m, sea cave)
+- `rock_arch` (61 x 15 m rock, 35 m high), `lighthouse` (12 m rock, 28 m tower, 49 m to the lamp)
+- `coral_spire` (Undertow, 50 m, Glow polyps), `basalt_stack` (Stormfront, columns to 45 m)
+- `headland`: horizon silhouette, 430 x 120 m, 83 m high (the game scatters 7 far around the course)
+- `buoy`: 5.3 m channel buoy with a lamp, floated around the finish
+Materials: `Rock`, `RockDark` (strata bands), `Cap` (pale top), `Foam` (skirt), `Paint`, `Trim`,
+`Wood`, `Metal`, `Banner`, `Glow` (emissive in game). Budget: 25k tris for the whole kit (15.2k now),
+2.5k for the biggest course piece. Rebuild: `bl.sh assemble.py`, then `bl.sh build/model.blend
+export.py` in art/kit/scenery (the export reads the GLB back and asserts names, materials, origins,
+triangles and size).

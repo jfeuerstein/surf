@@ -1,170 +1,79 @@
 {
- "name": "kit",
+ "name": "kit_course",
  "units": "cm",
- "axes": "x = width, y = travel direction (FORWARD = +Y, contract: Blender +Y = three.js forward -Z), z = up. Every piece is its own mesh object with its node at the world origin; position_cm is where the bottom centre of the piece's box sits relative to that origin.",
- "scale_anchor": "contract: pad 6 x 6 m top 0.6 m thick, gate 7 m outer diameter, landing 10 m wide, portal 9 m diameter, rock ~12 m, beacon ~20 m, spire ~25 m",
- "max_tris_per_piece": 4000,
- "materials": {
-  "Frame": "#e9edf0 painted panel",
-  "Trim": "#2b3542 dark trim",
-  "Glow": "#4ff0ff emissive (game sets it per theme)",
-  "Rock": "#9a8571 sandstone",
-  "Crystal": "#7be8f2 crystal"
- },
+ "axes": "x = width, y = travel direction (FORWARD = +Y, contract: Blender +Y = three.js forward -Z), z = up. Every piece is one mesh object with its node at the world origin; position_cm is where the bottom centre of the piece's bounding box sits relative to that origin. Built with art/kit/scenery/shapes.py; exported with the scenery by art/kit/scenery/export.py into public/models/kit.glb.",
+ "scale_anchor": "contract: pad 6 x 6 m top (origin top centre), gate 7 m outer diameter in the XZ plane (origin ring centre), finish arch over a 10 m wide landing (origin base centre) ~9 m tall",
+ "smooth_angle_deg": 35,
  "parts": [
   {
    "name": "start_pad",
    "origin": "top centre (deck top at z = 0)",
-   "shape": "6 x 6 x 0.6 m slab, 8 cm bevel, dark side band, glow line on the open front face; rails 1.18 m tall on back and both sides (posts every 1.9 m, top rail, glow bar); deck inlay with three glow launch chevrons pointing +Y and a glow start line",
+   "shape": "weathered surf-pier deck: 6 x 6 m, 0.3 m thick, top made of 20 plank facets running across (x) at slightly different heights with grooves, ragged plank ends; two stringers and four cross joists under it, six sawn-off piles to 2.6 m below the deck; Paint railing 1.1 m tall on the back (-y) and both sides (posts, top and mid rail), front (+y) open with a painted start line; flag pole (Metal) at the back-left corner, 5 m, with a triangular Trim pennant; a small lifebuoy (Paint/Trim) hung on the back rail",
    "size_cm": [
     600,
     600,
-    178
+    795
    ],
    "position_cm": [
     0,
     0,
-    -60
+    -275
    ],
    "materials": [
-    "Frame",
+    "Wood",
+    "Paint",
     "Trim",
-    "Glow"
+    "Metal"
    ],
-   "tol_cm": 2,
-   "attaches_to": null
+   "tris": 2500,
+   "tol_cm": 15
   },
   {
    "name": "gate_ring",
    "origin": "ring centre",
-   "shape": "ring in the XZ plane, r 2.9 to 3.5 m, 0.5 m deep, chamfered; glow band on the inner face, recessed glow channel on both faces; four dark clamps at the diagonals with glow pads",
+   "shape": "giant lifebuoy in the XZ plane (ring axis = Y): torus 7.0 m outer diameter, tube 1.0 m radial x 0.9 m deep (slightly flattened faces), 40 x 10 segments; 8 colour segments alternating Paint and Trim (4 Trim bands); a Metal grab-line rope in 4 swags just outside the rim, held by 4 Metal straps wrapped round the tube at 45, 135, 225, 315 degrees",
    "size_cm": [
-    700,
-    70,
-    700
+    758,
+    92,
+    758
    ],
    "position_cm": [
+    -1,
     0,
-    0,
-    -350
+    -378
    ],
    "materials": [
-    "Frame",
+    "Paint",
     "Trim",
-    "Glow"
+    "Metal"
    ],
-   "tol_cm": 2,
-   "attaches_to": null
+   "tris": 1500,
+   "tol_cm": 10
   },
   {
    "name": "finish_arch",
-   "origin": "base centre",
-   "shape": "PI-shaped frame 13.2 x 8 m, 1 m deep, 10.6 m clear opening with chamfered inner corners, 10 cm bevel; glow band round the opening on both faces, checker band on the header, dark feet, two lamps on top",
+   "origin": "base centre (landing level)",
+   "shape": "two lifeguard towers at x = +-6.4 m (10.2 m clear between their inner posts): 4 splayed Wood posts with X braces to a 2.6 m Wood platform at 5 m, Paint railing, Paint cabin 2.2 x 2.2 x 2.3 m with a Metal window band and a sloped Trim roof to ~8.6 m, short Trim pennant on each roof; a steep Wood ladder down the back (+y) of each tower; a Banner 10.2 m long x 1.8 m tall between the cabins, sagging slightly, with a two-row chequered strip (Banner / Paint) along its bottom",
    "size_cm": [
-    1360,
-    150,
-    870
+    1590,
+    468,
+    940
    ],
    "position_cm": [
     0,
-    0,
+    84,
     0
    ],
    "materials": [
-    "Frame",
+    "Wood",
+    "Paint",
+    "Banner",
     "Trim",
-    "Glow"
+    "Metal"
    ],
-   "tol_cm": 2,
-   "attaches_to": null
-  },
-  {
-   "name": "portal_ring",
-   "origin": "ring centre",
-   "shape": "ring in the XZ plane, r 3.5 to 4.5 m (9 m diameter), 1.2 m deep; glowing inner face, dark inner lip, glow channel on both faces; eight dark fins at 22.5 + 45k degrees out to r 5.3 m with glow tips",
-   "size_cm": [
-    988.5,
-    120,
-    988.5
-   ],
-   "position_cm": [
-    0,
-    0,
-    -494.25
-   ],
-   "materials": [
-    "Frame",
-    "Trim",
-    "Glow"
-   ],
-   "tol_cm": 3,
-   "attaches_to": null
-  },
-  {
-   "name": "prop_rock",
-   "origin": "centre of the flat top (top at z = 0), so things can stand on it",
-   "shape": "low-poly faceted floating island chunk: flat irregular top ~12 m wide, slight overhanging rim, tapering underside to a main stalactite ~9 m down plus four smaller ones, three crystal shards; seeded jitter, flat shaded",
-   "size_cm": [
-    1268,
-    1222,
-    900
-   ],
-   "position_cm": [
-    -18,
-    7,
-    -900
-   ],
-   "materials": [
-    "Rock",
-    "Crystal"
-   ],
-   "tol_cm": 20,
-   "attaches_to": null,
-   "scale_anchor": "contract ~12 m wide; procedural (seed 11), numbers measured from the build"
-  },
-  {
-   "name": "prop_beacon",
-   "origin": "base centre",
-   "shape": "octagonal buoy tower 20 m: dark float with glow band, tapering white tower with dark rings and glow strips, gallery, glowing lamp house with bars, pointed cap, antenna with glow tip",
-   "size_cm": [
-    554,
-    554,
-    2000
-   ],
-   "position_cm": [
-    0,
-    0,
-    0
-   ],
-   "materials": [
-    "Frame",
-    "Trim",
-    "Glow"
-   ],
-   "tol_cm": 3,
-   "attaches_to": null
-  },
-  {
-   "name": "prop_spire",
-   "origin": "base centre",
-   "shape": "faceted crystal cluster ~25 m on a low faceted rock mound: one tall hexagonal crystal and seven smaller ones leaning out; seeded jitter, flat shaded",
-   "size_cm": [
-    1185,
-    1230,
-    2507
-   ],
-   "position_cm": [
-    -30,
-    41,
-    0
-   ],
-   "materials": [
-    "Rock",
-    "Crystal"
-   ],
-   "tol_cm": 20,
-   "attaches_to": null,
-   "scale_anchor": "contract ~25 m; procedural (seed 5), numbers measured from the build"
+   "tris": 3000,
+   "tol_cm": 20
   }
- ]
+ ],
+ "measured": "size_cm / position_cm are measured from the build (assemble.py), foam, boulders and rope included; the brief's dimensions are in each part's dims/shape text."
 }

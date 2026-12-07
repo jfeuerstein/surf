@@ -190,7 +190,7 @@ export class GameView {
     const n = c.name.replace(/\.\d+$/, '');
     const set: Record<string, number> = {
       Rock: t.rock, RockDark: t.rockDark, Cap: t.cap, Foam: t.foam, Paint: t.paint, Trim: t.accent, Banner: t.accent,
-      Wood: t.wood, Metal: t.metal, Frame: t.paint, Crystal: t.accent,
+      Wood: t.wood, Metal: t.metal,
     };
     if (n in set) c.color.setHex(set[n]);
     if (n === 'Glow') {
@@ -224,7 +224,8 @@ export class GameView {
     // course pieces where the generator put them
     for (const p of map.props) {
       if (p.kind.startsWith('prop_')) continue;
-      const k = p.kind === 'gate_ring' ? 3.2 : p.kind === 'finish_arch' ? 1.6 : 1;
+      // gate ring: the 7.6 m lifebuoy grows to the sim's ~22 m gate; the arch spans the 16 m landing
+      const k = p.kind === 'gate_ring' ? 2.95 : p.kind === 'finish_arch' ? 1.6 : 1;
       add(p.kind, { pos: toThree(p.pos.x, p.pos.y, p.pos.z), rotY: p.rot - Math.PI / 2, scale: new THREE.Vector3(k, k, k) });
     }
     // scenery rising out of the sea at the generator's scatter points, kept clear of the line
@@ -233,12 +234,7 @@ export class GameView {
     const seaU = this.seaY / S;
     map.props.forEach((p, i) => {
       if (!p.kind.startsWith('prop_')) return;
-      if (!pieces.length) {
-        // older kit without scenery: keep the generator's floating props
-        const k = p.scale * 4;
-        add(p.kind, { pos: toThree(p.pos.x, p.pos.y, p.pos.z), rotY: p.rot - Math.PI / 2, scale: new THREE.Vector3(k, k, k) });
-        return;
-      }
+      if (!pieces.length) return;
       const name = pieces[Math.floor(hash(i) * pieces.length * 0.999)];
       // nearest route point horizontally: the piece must top out well below the course there
       let best = Infinity, bz = 0;
@@ -253,7 +249,9 @@ export class GameView {
       const horiz = Math.sqrt(best) * S;
       const room = (bz - seaU) * S - 40; // metres from the sea to 40 m under the course
       let k = 1.2 + hash(i + 50) * 1.8;
-      const tall = name === 'sea_stack_b' ? 55 : name === 'coral_spire' ? 50 : name === 'basalt_stack' ? 45 : name === 'lighthouse' ? 40 : 40;
+      // modelled heights in metres above the sea (docs/ASSETS.md)
+      const TALL: Record<string, number> = { sea_stack_a: 40, sea_stack_b: 55, sea_stack_c: 26, rock_arch: 36, lighthouse: 50, coral_spire: 51, basalt_stack: 46 };
+      const tall = TALL[name] ?? 45;
       if (horiz < 140) k = Math.min(k, room / tall);
       if (k < 0.5) return;
       add(name, { pos: new THREE.Vector3(p.pos.x * S, this.seaY, -p.pos.y * S), rotY: hash(i + 9) * Math.PI * 2, scale: new THREE.Vector3(k, k * (0.9 + hash(i + 3) * 0.3), k) });

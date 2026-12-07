@@ -1,0 +1,234 @@
+{
+ "name": "kit_scenery",
+ "units": "cm",
+ "axes": "x = width, y = depth (Blender +Y = three.js forward -Z), z = up. Every piece is one mesh object with its node at the world origin. Scenery: origin at base centre ON SEA LEVEL (z = 0); rock and foam continue a little below the sea so a moving ocean never shows a gap. position_cm is the bottom centre of the piece's bounding box relative to that origin.",
+ "scale_anchor": "brief (art direction 2026-12): stack A 40 m tall, stack B 55 + 35 m, stack C 25 m tall x 35 m wide, arch 60 x 35 x 15 m, lighthouse rock 12 m + tower 28 m, headland 400 x 80 x 120 m, coral spire 50 m, basalt tallest 45 m, buoy 4 m. The game scales these; silhouette matters, not exact size.",
+ "smooth_angle_deg": 35,
+ "materials": {
+  "Rock": "#c98a5a strata bands, main rock (recoloured per world)",
+  "RockDark": "#6b4236 recessed strata bands, cave and arch shadows",
+  "Cap": "#ece4c2 bird-white / grassy cap on top of stacks",
+  "Foam": "#ffffff sea-foam collar at the waterline",
+  "Paint": "#f3eee2 white structure paint",
+  "Trim": "#d8452e structure colour band (world accent in game)",
+  "Wood": "#a8764c weathered wood",
+  "Metal": "#3a434c dark metal, rope, railings",
+  "Glow": "#ffd65c lamps (emissive in game)",
+  "Banner": "#1d6e8a finish banner fabric"
+ },
+ "parts": [
+  {
+   "name": "sea_stack_a",
+   "shape": "tall eroded pillar, 11-sided irregular rings, leans ~2 m over its height; wave-cut notch at the waterline (RockDark); 3 Rock bands separated by 2 recessed RockDark bands with ledges; pale Cap on a domed top with a ragged lower edge; Foam collar ~2.5 m wide; 3 fallen boulders at the foot",
+   "dims": "rock 14 m wide at z = 0, top at 40 m, foam to ~19 m wide",
+   "size_cm": [
+    2153,
+    1929,
+    4354
+   ],
+   "position_cm": [
+    -115,
+    -6,
+    -354
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1200,
+   "tol_cm": 200
+  },
+  {
+   "name": "sea_stack_b",
+   "shape": "twin pillar: shared base block (26 x 16 m, 0-12 m) with two shafts rising from it, the taller (55 m) at -x, the shorter (35 m) at +x, leaning apart; strata bands with ledges; Cap on both tops; Foam collar round the shared base",
+   "dims": "base 26 x 16 m, pillars 55 m and 35 m",
+   "size_cm": [
+    3441,
+    2151,
+    5867
+   ],
+   "position_cm": [
+    -31,
+    18,
+    -367
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1500,
+   "tol_cm": 250
+  },
+  {
+   "name": "sea_stack_c",
+   "shape": "squat wide stack with battered sides and a broad tilted top; a sea cave on the -y face at the waterline (arched mouth ~10 m wide x 8 m tall, 6 m deep, RockDark inside); 2 strata bands; Cap top with a small second knoll; Foam collar",
+   "dims": "35 m wide, 25 m tall",
+   "size_cm": [
+    4115,
+    3268,
+    2958
+   ],
+   "position_cm": [
+    163,
+    -55,
+    -419
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1200,
+   "tol_cm": 250
+  },
+  {
+   "name": "rock_arch",
+   "shape": "natural sea arch: an irregular 10-sided cross-section swept along an arch path in the XZ plane; thick left leg, thinner right leg, span ~32 m clear at the water and ~22 m clear height; horizontal strata bands cut cleanly (bisect), RockDark under the span, Cap on the top; Foam collars at both feet",
+   "dims": "60 m wide, 35 m tall, 15 m deep",
+   "size_cm": [
+    6769,
+    2359,
+    3825
+   ],
+   "position_cm": [
+    -130,
+    -80,
+    -300
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1500,
+   "tol_cm": 250
+  },
+  {
+   "name": "lighthouse",
+   "shape": "rock base (irregular mound ~22 m wide, 12 m tall, Rock/RockDark, Foam collar) with a Paint plinth; tapered round tower 28 m (r 3.0 -> 2.1 m) in Paint with 3 Trim bands, a door and windows (Metal); gallery deck (Paint) with a Metal railing ring; octagonal lantern room with Glow glass and Metal mullions; Trim dome cap with a Metal finial",
+   "dims": "rock 12 m, tower 28 m, top ~47 m",
+   "size_cm": [
+    2754,
+    2603,
+    5280
+   ],
+   "position_cm": [
+    91,
+    74,
+    -345
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam",
+    "Paint",
+    "Trim",
+    "Metal",
+    "Glow"
+   ],
+   "tris": 2500,
+   "tol_cm": 250
+  },
+  {
+   "name": "headland",
+   "shape": "long low cliff mass along x: sea cliffs all round with two ledges, a rolling top made of a few big facets rising from a low tip at -x to an 80 m crest at +x; horizontal strata bands (bisect); Cap on the top facets; Foam collar; one small detached stack and two boulders off the tip",
+   "dims": "400 m long, 80 m tall, 120 m deep",
+   "size_cm": [
+    42930,
+    12096,
+    8805
+   ],
+   "position_cm": [
+    -1411,
+    -865,
+    -500
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1500,
+   "tol_cm": 1500
+  },
+  {
+   "name": "coral_spire",
+   "shape": "branching coral spire (Undertow): rocky mound base with Foam collar, a 7-sided tapering trunk with alternating Rock/RockDark segments and knobbly faceted lobes, 5 branches curving up and out, every tip a faceted Glow bulb (the top one the biggest)",
+   "dims": "~50 m tall, ~22 m wide",
+   "size_cm": [
+    2393,
+    2101,
+    5350
+   ],
+   "position_cm": [
+    190,
+    115,
+    -300
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Foam",
+    "Glow"
+   ],
+   "tris": 1800,
+   "tol_cm": 300
+  },
+  {
+   "name": "basalt_stack",
+   "shape": "cluster of ~30 hexagonal basalt columns (4.2 m across flats) on a hex grid, heights falling from a 45 m central column to 2 m stumps, tops tilted (broken); sides alternate Rock/RockDark by facing, thin RockDark cross-joints; Cap on the tallest column; Foam collar",
+   "dims": "tallest 45 m, cluster ~28 m wide",
+   "size_cm": [
+    3468,
+    3430,
+    4837
+   ],
+   "position_cm": [
+    115,
+    1,
+    -300
+   ],
+   "materials": [
+    "Rock",
+    "RockDark",
+    "Cap",
+    "Foam"
+   ],
+   "tris": 1500,
+   "tol_cm": 300
+  },
+  {
+   "name": "buoy",
+   "shape": "channel marker buoy: 12-sided float (r 1.0 m, Trim/Paint bands, waterline at z = 0, counterweight below), 4-leg Metal cage mast tapering to a ring, Glow lamp with a Metal cap; small Foam ring",
+   "dims": "4 m tall above the water",
+   "size_cm": [
+    288,
+    289,
+    528
+   ],
+   "position_cm": [
+    0,
+    0,
+    -125
+   ],
+   "materials": [
+    "Trim",
+    "Paint",
+    "Metal",
+    "Glow",
+    "Foam"
+   ],
+   "tris": 600,
+   "tol_cm": 30
+  }
+ ],
+ "measured": "size_cm / position_cm are measured from the build (assemble.py), foam, boulders and rope included; the brief's dimensions are in each part's dims/shape text."
+}
