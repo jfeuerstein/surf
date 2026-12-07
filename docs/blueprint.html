@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Surf Gacha Blueprint</title>
+<meta name="claude:search" content="An interactive design menu for a one-thumb, portrait mobile surf racing game with case-opening collectibles, planned as an iPhone home-screen web app. Pick routes for controls, physics, camera, modes, gacha, economy, retention, art, sound and tech; a live phone preview, scope meter and fit checks update as you choose, and a build brief can be copied. Includes a research digest with sources, a milestone roadmap and a case-odds simulator. Like a game design document crossed with a loadout screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and playful: a design menu you tick through, with the game drawn live beside it
+   IDEA a surf shop's custom-board order sheet: spec lines to tick, the "board" (a phone running the game) on the stand
+   PICTURE the phone in the coral bench, drawing the chosen art, camera and thumb control as a live game screen
+   COLOUR white or deep sea night; coral bench field, lagoon for picks, lemon for recommended, rarity colours in the case demo
+   TYPE Unbounded display + Archivo text
+   LAYOUT laptop: menu left, coral bench sticky right; phone: title, phone beside stats, menu, slim coral dock */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c171c);--ink:light-dark(#122027,#ecf3f5);--mute:light-dark(#53656f,#9cb0b9);--line:light-dark(#dde5e8,#223640);--card:light-dark(#f4f7f8,#11222a);--coral:light-dark(#ff5b3a,#f0603f);--onc:#1d0c07;--lag:light-dark(#007c89,#3ccad6);--lagbg:light-dark(#e2f6f8,#0e3239);--lem:#ffd23f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Unbounded,Archivo,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(22px,2.4vw,28px);font-weight:600}
+h3{font-size:17px;font-weight:600}
+h4{font-size:17px;font-weight:600}
+a{color:var(--lag)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lag);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"top side" "main side"}
+.top{grid-area:top;padding:clamp(28px,4vw,56px) max(4vw,16px,env(safe-area-inset-left)) 8px}
+main{grid-area:main;padding:0 max(4vw,16px,env(safe-area-inset-left)) 72px}
+.side{grid-area:side;background:var(--coral);color:var(--onc)}
+.bench{position:sticky;top:0;max-height:100svh;overflow:auto;padding:22px 24px 26px;display:grid;gap:18px;align-content:start}
+.lede{max-width:62ch;font-size:17px;margin:14px 0 18px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.presets button{min-height:44px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left}
+.presets b{display:block;font-size:15px}
+.presets span{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.presets button[aria-pressed=true]{border-color:var(--lag);background:var(--lagbg);box-shadow:inset 0 0 0 1px var(--lag)}
+.nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none;background:var(--bg)}
+.chips a{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
+.chips a.done{border-color:var(--lag);box-shadow:inset 0 0 0 1px var(--lag)}
+.facet{padding-top:34px}
+.fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.fh p{margin:0;color:var(--mute);flex:1 1 220px}
+.kind{font-size:13px;font-weight:700;color:var(--lag);white-space:nowrap}
+.note{margin:8px 0 0;font-size:14.5px;color:var(--mute);max-width:72ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:10px;margin-top:14px}
+.opt{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.opt:hover{border-color:var(--lag)}
+.opt[aria-pressed=true],.opt[data-st=v1]{border-color:var(--lag);background:var(--lagbg);box-shadow:inset 0 0 0 1px var(--lag)}
+.opt[data-st=later]{border-style:dashed;border-color:var(--lag)}
+.oh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.oh b{font-size:16px;line-height:1.25}
+.oh em{font-style:normal;font-size:12px;font-weight:700;background:var(--lem);color:#2a2000;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.oh em.lt{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.d{font-size:15px;line-height:1.45}
+.w{font-size:13.5px;line-height:1.4;color:var(--mute)}
+.meta{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.pips{display:inline-flex;gap:3px;align-items:center}
+.pips i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--ink)}
+.pips small{font-size:13px;color:var(--mute)}
+.mtag{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{min-height:44px;min-width:56px;padding:0 10px;border:0;background:transparent;font-size:14px;font-weight:700}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--lag);color:var(--bg)}
+.phonebox{display:grid;justify-items:center;gap:8px}
+#phone{display:block;width:min(100%,calc((100svh - 390px) * .4615));min-width:190px;height:auto;filter:drop-shadow(0 16px 22px rgba(60,10,0,.28));cursor:default}
+#phone.tap{cursor:pointer}
+.cap{margin:0;font-size:13.5px;text-align:center;max-width:34ch;line-height:1.35}
+.stats{display:grid;gap:14px;align-content:start}
+.appic{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px}
+.appic svg{width:50px;height:50px;flex:none}
+.appic small{display:block;font-weight:500;font-size:13px}
+.sc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600}
+.sc-h b{font-family:Unbounded,sans-serif;font-size:22px;white-space:nowrap}
+.bar{position:relative;height:12px;border-radius:6px;background:rgba(29,12,7,.18);margin-top:6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--onc);border-radius:6px;transition:width .3s}
+.bar s{position:absolute;top:0;bottom:0;width:2px;background:var(--coral)}
+.counts{font-size:13.5px;margin:6px 0 0}
+.fit h3{font-size:15px;margin-bottom:8px}
+.fit ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fit li{font-size:13.5px;line-height:1.35;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.6);color:var(--onc)}
+.fit li b{display:block;font-size:12px}
+.fit li.wn{background:var(--onc);color:#ffe9e2}
+.fit .more{font-size:13px;margin:6px 0 0;display:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--onc);background:var(--onc);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--onc)}
+.band{padding-top:clamp(40px,5vw,64px)}
+.sub{color:var(--mute);max-width:68ch;margin:8px 0 18px}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 34px}
+.rung{border-radius:14px;padding:12px;background:var(--card);border-top:6px solid var(--lag)}
+.rung p{font-size:13px;color:var(--mute);margin:3px 0 8px}
+.rung ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rung li{font-size:14px;line-height:1.3}
+.rung li.off{color:var(--mute);opacity:.55;text-decoration:line-through}
+.rung li small{color:var(--mute)}
+.msl{list-style:none;margin:0;padding:0}
+.msl>li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.mt{font-family:Unbounded,sans-serif;font-weight:700;font-size:17px;background:var(--coral);color:var(--onc);border-radius:10px;padding:8px 0;text-align:center;height:max-content}
+.msl p{margin:5px 0;max-width:74ch}
+.gate{font-size:14.5px}
+.gate b{color:var(--lag)}
+.cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cl span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--lagbg);border:1px solid var(--lag)}
+.cl span.lt{background:transparent;border-style:dashed}
+.cl em{font-style:normal;font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:36px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;width:34%}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.small{font-size:13px;color:var(--mute);margin-top:8px}
+.niche{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px 20px;border-radius:16px;background:var(--coral);color:var(--onc);margin:6px 0 26px}
+.niche b{font-family:Unbounded,sans-serif;font-size:clamp(20px,2.4vw,26px);line-height:1.1}
+.niche p{margin:0;max-width:70ch}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.rg h3{font-size:18px;margin-bottom:10px}
+.rg ul{margin:0;padding-left:18px}
+.rg li{margin:0 0 11px;font-size:15px}
+.src{display:block;font-size:13px;margin-top:2px}
+.src a{margin-right:10px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.games{margin-top:30px}
+.games td:nth-child(2){color:var(--mute)}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;margin-top:16px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.demo h3{margin-bottom:6px}
+.demo p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.odd{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.odd .bw{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.odd .bw i{display:block;height:100%}
+.odd .pc{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reel{position:relative;height:84px;overflow:hidden;border-radius:12px;background:#0d1418}
+.strip{display:flex;gap:6px;padding:10px 0;will-change:transform}
+.tile{flex:none;width:64px;height:64px;border-radius:10px;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 50%,#000))}
+.mark{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--lem);box-shadow:0 0 0 1px #000}
+.drow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.drow .btn{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.drop{font-size:15px;margin:10px 0 8px;min-height:2.9em}
+.hist{display:flex;gap:4px;flex-wrap:wrap;min-height:14px}
+.hist i{width:14px;height:14px;border-radius:3px}
+.sim{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sim label{font-weight:600;font-size:14px}
+.sim input{width:100%;accent-color:var(--lag);height:34px}
+.simout{display:grid;gap:3px;font-size:14px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow:auto}
+.bh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bh .btn{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:12px;padding:8px max(4vw,16px) calc(8px + env(safe-area-inset-bottom));background:var(--coral);color:var(--onc);font-size:14px;font-weight:600;box-shadow:0 -6px 18px rgba(0,0,0,.15)}
+.dock b{font-family:Unbounded,sans-serif}
+.dock a{min-height:44px;display:inline-grid;place-items:center;padding:0 16px;border-radius:12px;background:var(--onc);color:#fff;text-decoration:none;font-weight:700}
+@media(min-width:900px){.chips{position:sticky;top:0;z-index:5}}
+@media(max-width:980px){
+.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "side" "main"}
+.bench{position:static;max-height:none;grid-template-columns:auto minmax(0,1fr);align-items:start;padding:18px max(4vw,16px)}
+#phone{width:100%;min-width:0}
+.phonebox{width:min(44vw,250px)}
+.cap{max-width:100%}
+.fit li:nth-child(n+4){display:none}
+.fit .more{display:block}
+.dock{display:flex}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media(max-width:820px){.two,.rgrid,.demo{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.presets span{display:none}.lede{font-size:16px}.fit{grid-column:1/-1}.cap{font-size:13px}.ladder{grid-template-columns:minmax(0,1fr)}.msl>li{grid-template-columns:minmax(0,1fr);gap:8px}.mt{width:62px}.niche{grid-template-columns:minmax(0,1fr)}td:first-child{width:auto}table{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>Surf Gacha Blueprint</h1>
+<p class="lede">A one-thumb surf racer for a portrait iPhone, with CS-style case openings, built as a web app on your Home Screen. Pick a route in each facet: the phone, scope meter and fit checks update as you go, and the brief at the bottom is ready to hand back to me to start building.</p>
+<div class="presets" id="presets"></div>
+<nav class="nav" aria-label="Sections"><a href="#menu">Menu</a><a href="#plan">Plan</a><a href="#research">Research</a><a href="#brief-sec">Brief</a></nav>
+</header>
+<aside class="side" aria-label="Your build">
+<div class="bench">
+<div class="phonebox"><svg id="phone" viewBox="0 0 300 650" role="img" aria-label="Preview of the game screen with your picks"></svg><p class="cap" id="cap"></p></div>
+<div class="stats">
+<div class="appic"><svg id="icon" viewBox="0 0 64 64" aria-hidden="true"></svg><div><span id="appname"></span><small>Home Screen icon</small></div></div>
+<div class="scope"><div class="sc-h"><span id="tier"></span><b id="pts"></b></div><div class="bar"><i id="fill"></i><s style="left:32%"></s><s style="left:57%"></s><s style="left:79%"></s></div><p class="counts" id="counts"></p></div>
+<div class="fit"><h3>Fit checks</h3><ul id="fit"></ul><p class="more" id="more"></p></div>
+<div class="btns"><button class="btn" id="copy" type="button">Copy brief</button><button class="btn ghost" id="reset" type="button">Reset to recommended</button></div>
+</div>
+</div>
+</aside>
+<main>
+<div class="chips" id="chips" aria-label="Facets"></div>
+<section id="menu"></section>
+
+<section id="plan" class="band">
+<h2>Plan, start to finish</h2>
+<p class="sub">Milestones in build order. Each one ends in a gate you can check on your phone, and your v1 picks drop into the milestone that builds them. Later picks wait for seasons.</p>
+<h3>The loops you're building</h3>
+<div class="ladder" id="ladder"></div>
+<ol class="msl" id="msl"></ol>
+<div class="two">
+<div><h3>Fixed technical calls</h3><table id="tech"></table></div>
+<div><h3>Starting economy</h3><table id="econ"></table><p class="small">Starting numbers for tuning in M8, not yet tested in play.</p></div>
+</div>
+</section>
+
+<section id="research" class="band">
+<h2>What the research says</h2>
+<p class="sub">From three research passes over surf mechanics and community, gacha and retention design, and the current iPhone web-app platform (Safari 26 to 27). Figures a source couldn't confirm are marked as reported.</p>
+<div class="niche"><b>The open niche</b><p>Every surf game found on iOS, Android, Roblox and the web copies the two-thumb, landscape shooter layout of a virtual stick, camera drag and jump button. None is built for portrait or one thumb.</p></div>
+<div class="rgrid" id="rgrid"></div>
+<div class="games"><h3>Games studied</h3><div class="scroll"><table id="games"></table></div></div>
+</section>
+
+<section id="brief-sec" class="band">
+<h2>Your brief</h2>
+<p class="sub">Paste this back to me with "build it". It carries every pick, the milestone order, the fit checks and the scope.</p>
+<div class="bh"><button class="btn" id="copy2" type="button">Copy brief</button><span id="copied" role="status"></span></div>
+<pre id="brief"></pre>
+</section>
+</main>
+</div>
+<div class="dock" id="dock"><span><b id="dpts"></b> <span id="dtier"></span></span><a href="#brief-sec">Brief</a></div>
+
+<script>
+{
+const F=[
+{id:'name',t:'Working title',q:'What it says under the icon.',k:'one',note:'None of these has been checked for trademarks or store clashes.',o:[
+ {id:'slip',n:'Slipstream',d:'Speed, air and drafting in one word; reads well under a small icon.',e:0,r:true},
+ {id:'ramp',n:'Rampline',d:'Ramps plus racing lines. Short, ownable, easy to say.',e:0},
+ {id:'air',n:'Airstrafe',d:'Names the core technique; signals depth to anyone who has surfed.',e:0},
+ {id:'flow',n:'Flowstate',d:'The feeling surf players chase, more than the speed itself.',e:0},
+ {id:'club',n:'Strafe Club',d:'A crew brand that cosmetics, seasons and titles can hang off.',e:0}]},
+{id:'controls',t:'Controls',q:'How does one thumb surf?',k:'one',note:'The feel slice (M1) builds two schemes so you decide on the phone, not on paper.',o:[
+ {id:'yaw',n:'Thumb yaw',d:'Touch down anywhere in the lower half; sideways drag sets your turn rate like a mouse. The game presses the strafe key in the direction you turn, so steering into a ramp grips it and smooth air curves gain speed.',w:'Keeps surf\'s real skill, when and how hard to turn, and automates the key a thumb can\'t press. Depth returns through the assist slider, down to raw strafing.',e:3,m:'M1',r:true},
+ {id:'side',n:'Side hold',d:'Hold the left or right half to press into that side\'s ramp; distance from centre sets the turn. Lift to coast through the air.',w:'Maps straight onto surf\'s A and D keys. Data Wing and Grand Mountain Adventure show touch zones beat a virtual stick.',e:2,m:'M1'},
+ {id:'lean',n:'Lean & release',d:'Hold to grip the ramp and dive; release to launch. The course steers, you time grip against flight.',w:'Tiny Wings\' hold-to-dive is the closest one-touch match to surf, but it drifts toward an endless runner.',e:2,m:'M1'},
+ {id:'line',n:'Line picking',d:'Strafing is always optimal; your thumb\'s height sets how high you ride the ramp, low and fast or high and safe.',w:'Readable and tactical; hides most of the physics from the player.',e:2,m:'M1'},
+ {id:'swipe',n:'Swipe sync',d:'Hold on ramps; in the air, alternating swipes add speed when they match your turn.',w:'Keeps the strafe-sync skill, but it is tiring and error-prone on glass.',e:2,m:'M1'},
+ {id:'tilt',n:'Tilt & grip',d:'Tilt the phone to steer; the thumb holds to grip.',w:'Smooth analog control, but iOS asks for motion permission from a tap, and it is awkward lying down or on a bus.',e:2,m:'M1'}]},
+{id:'ctlx',t:'Control extras',q:'Small things that make one thumb feel precise.',k:'many',o:[
+ {id:'alt',n:'Second scheme in settings',d:'Ship a second control scheme as a switchable alternative.',e:2,m:'M1',r:'v1'},
+ {id:'tune',n:'On-phone tuning sheet',d:'A hidden panel exposing every feel constant, so feel is tuned on the device, not guessed.',e:1,m:'M1',r:'v1'},
+ {id:'curve',n:'Sensitivity & curve',d:'Drag speed and acceleration curve, with a live test ramp.',e:1,m:'M1',r:'v1'},
+ {id:'edge',n:'Edge guard',d:'Ignore touches within 24 px of the screen edges and keep the thumb zone above the home bar.',w:'iOS has no opt-out for the back-swipe or home-bar gestures; this is the standard workaround.',e:1,m:'M1',r:'v1'},
+ {id:'mirror',n:'Left-hand mirror',d:'Mirror the HUD and thumb zone for left thumbs.',e:1,m:'M7',r:'v1'},
+ {id:'hapt',n:'Haptic ticks',d:'A light tick on thumb down and release.',w:'iOS Safari has no vibration API. A hidden switch control gives one fixed tick, and only inside a real tap, so no buzz on ramp contact.',e:1,m:'M6',r:'later'}]},
+{id:'physics',t:'Physics',q:'How real is the movement?',k:'one',o:[
+ {id:'source',n:'Source-faithful',d:'Real air acceleration, gravity 800, velocity clipped on ramps, slopes over 45.6° surfable, speed capped at 3,500 per axis. Deterministic.',w:'Airaccelerate 150 like skill-surf servers (100 is hard, 800 is "fun"). The whole model is about 40 lines; analytic ramps mean no rampbugs.',e:3,m:'M0'},
+ {id:'hybrid',n:'Source + assist layer',d:'The same model with an assist layer on top: ramp magnet, auto-align at transfers, speed floor. Assist runs 0 to 100% in settings and is stored with every time.',w:'Keeps the "I found a faster line" discovery while forgiving thumb imprecision.',e:3,m:'M0',r:true},
+ {id:'rails',n:'Arcade rails',d:'Ride splines between ramps; speed is a resource earned by clean lines and boost pads.',w:'Easiest to make fun on glass; loses surf\'s physics discovery.',e:2,m:'M0'}]},
+{id:'camera',t:'Camera',q:'Where does the camera sit?',k:'one',o:[
+ {id:'chase',n:'High chase',d:'Behind and above, pitched down the ramp. The tall screen shows the next ramp and the gap; field of view widens with speed.',w:'Portrait\'s spare height goes to look-ahead. HUD sits in the top third, clear of the thumb, a lesson from Descenders mobile.',e:2,m:'M1',r:true},
+ {id:'fp',n:'First person',d:'Authentic to the PC original.',w:'Portrait shows about half the side view of landscape, and motion sickness risk rises.',e:1,m:'M1'},
+ {id:'low',n:'Low cinematic',d:'Low and wide behind the board. Huge sense of speed, harder to read gaps.',e:2,m:'M1'},
+ {id:'iso',n:'Three-quarter',d:'High and angled like a toy. Very readable, little sense of speed.',e:2,m:'M1'}]},
+{id:'structure',t:'Map structure',q:'Where do runs come from?',k:'one',o:[
+ {id:'hand',n:'Handcrafted worlds',d:'Hand-tuned maps in tiers, each with stages and a bonus, built with a spline tool. Best quality, slowest content.',e:4,m:'M2'},
+ {id:'curated',n:'Curated generator',d:'A seeded spline ramp generator; the best seeds become named maps you tune by hand. The same generator feeds the Daily Wave and endless modes.',w:'One system makes campaign, daily and endless content.',e:3,m:'M2',r:true},
+ {id:'endless',n:'Endless only',d:'One infinite seeded run, scored on distance and speed. Least content work, weakest mastery.',e:2,m:'M2'},
+ {id:'rogue',n:'Roguelite runs',d:'Chain five to eight random stages, pick one of three perks between them; a fall ends the run.',w:'Balatro-style sideways variety, but perks fight pure time trials.',e:4,m:'M2'}]},
+{id:'modes',t:'Modes',q:'What do you play once the core feels good?',k:'many',o:[
+ {id:'tt',n:'Medal times',d:'Bronze, silver, gold and a hidden author time on every map.',w:'Trackmania\'s author medal gives experts a target past gold.',e:2,m:'M3',r:'v1'},
+ {id:'stages',n:'Stages & bonuses',d:'Staged maps (a fall restarts the stage) with per-stage splits, plus short bonus tracks with their own timer.',w:'The format surf servers run on; a clean stage map takes one to two minutes.',e:2,m:'M2',r:'v1'},
+ {id:'secret',n:'Hidden lines',d:'Shortcuts and skips between checkpoints that only replays reveal.',w:'Lonely Mountains: Downhill rewards replays this way.',e:1,m:'M2',r:'v1'},
+ {id:'daily',n:'Daily Wave',d:'One seeded map a day, the same for everyone; your best time counts until midnight.',w:'Trackmania\'s Track of the Day and Race the Sun\'s daily world.',e:2,m:'M5',r:'v1'},
+ {id:'ghost',n:'Ghost duels',d:'Race your best run, the author\'s run, or a friend\'s run opened from a link.',w:'Ghosts are multiplayer with no server: the replay is just the input log.',e:2,m:'M3',r:'v1'},
+ {id:'practice',n:'Practice mode',d:'Drop checkpoints anywhere; a progress bar shows how far every fall got.',w:'Geometry Dash shows progress on every fail.',e:1,m:'M3',r:'later'},
+ {id:'swell',n:'Endless Swell',d:'Infinite seeded surf with speed gates; best distance and top speed.',e:2,m:'M5',r:'later'},
+ {id:'zen',n:'Zen mode',d:'No timer, no fails: music, speed and scenery.',w:'Alto\'s Odyssey keeps a Zen mode for players who just want flow.',e:1,m:'M5',r:'later'},
+ {id:'styles',n:'Style runs',d:'Sideways, backwards, half-sideways and low-gravity, each with its own medals and a reward multiplier.',w:'Surf servers keep separate records per style.',e:1,m:'M5',r:'later'},
+ {id:'wave',n:'The Wave',d:'A collapsing wall chases you through an endless map; keep speed or get swallowed.',e:2,m:'M5'},
+ {id:'gauntlet',n:'Gauntlet',d:'Five stages, a perk between each, one life, weekly seed.',e:3,m:'S'},
+ {id:'editor',n:'Map editor',d:'Lay ramps on a grid, test, share as a link code.',e:5,m:'S'},
+ {id:'cup',n:'Weekly cup',d:'One featured map a week with a global board.',w:'Needs the light backend.',e:2,m:'M9'}]},
+{id:'gacha',t:'What pulls give',q:'What comes out of a case?',k:'one',note:'No real money anywhere: every case is opened with currency earned by riding.',o:[
+ {id:'cos',n:'Cosmetics only',d:'Everything is looks; rarity, wear and rare patterns are the chase, and every time stays comparable.',w:'CS cases sustain a whole collection economy on cosmetics alone.',e:0,m:'M4',r:true},
+ {id:'side',n:'Cosmetics + sidegrades',d:'Boards add one trait (grip, top speed or air control) at equal total power; records kept per board class.',e:2,m:'M4'},
+ {id:'power',n:'Surfer collector',d:'Characters with stats and an ability (boost, double jump, slow-mo) that level up from duplicates.',w:'The classic gacha pull, and the most resented pattern: power locked behind duplicates.',e:4,m:'M4'},
+ {id:'perks',n:'Perk deck',d:'Pulls add perk cards to a deck that roguelite runs draw from.',e:3,m:'M4'}]},
+{id:'loot',t:'Loot pool',q:'Which item types exist?',k:'many',o:[
+ {id:'boards',n:'Boards',d:'The hero item: shape, base colour, art layer and wear scratches, seen every run.',e:2,m:'M4',r:'v1'},
+ {id:'trails',n:'Trails',d:'Ribbon, particles or sparks behind you, brighter at speed.',e:1,m:'M4',r:'v1'},
+ {id:'titles',n:'Titles & banners',d:'Profile flair shown on your ghost and share cards.',e:1,m:'M4',r:'v1'},
+ {id:'suits',n:'Suits & helmets',d:'Outfit the surfer you see in chase cam.',e:2,m:'M4',r:'later'},
+ {id:'paints',n:'Ramp paints',d:'Re-skin the ramps you ride: chrome, holo, marble, lava.',e:2,m:'M4',r:'later'},
+ {id:'finish',n:'Finishers',d:'End-zone moments: confetti burst, freeze frame, comet.',e:2,m:'M4',r:'later'},
+ {id:'tapes',n:'Cassettes',d:'Music tracks and sound packs for the generative engine.',e:2,m:'M6'},
+ {id:'huds',n:'Speedometer skins',d:'Analog dial, nixie tubes, odometer roll.',e:1,m:'M4'},
+ {id:'stickers',n:'Stickers & charms',d:'Place stickers on the board; charms dangle and swing.',e:2,m:'M4'},
+ {id:'emotes',n:'Ghost emotes',d:'Your ghost waves, bows or spins when it passes a rival.',e:1,m:'M4'}]},
+{id:'cases',t:'Case mechanics',q:'How opening feels, and what happens to duplicates.',k:'many',o:[
+ {id:'roulette',n:'Roulette reveal',d:'Items scroll past and slow onto your drop. Filler comes from the true odds and the reel is skippable, so there are no staged near misses.',w:'Anticipation before a reveal is measurable arousal; keep it honest.',e:2,m:'M4',r:'v1'},
+ {id:'pack',n:'Pack tear',d:'Swipe to tear a pack; items fan out, rarest last.',w:'Pokémon TCG Pocket\'s tactile opening.',e:2,m:'M4'},
+ {id:'rundrop',n:'Run drops',d:'Every finish rolls a small drop that can step up a rarity during its reveal.',w:'Brawl Stars removed loot boxes and revenue fell 14%; free Starr Drops brought D30 back.',e:1,m:'M4',r:'v1'},
+ {id:'tiers',n:'CS-ratio rarities',d:'Foam 79.92%, Reef 15.98%, Barrel 3.20%, Tsunami 0.64%, Golden 0.26%, printed on every case.',w:'The exact ladder CS published in 2017: each tier about a fifth of the one below.',e:1,m:'M4',r:'v1'},
+ {id:'wear',n:'Wear',d:'A float from 0 to 1 in five bands (Mint, Clean, Ridden, Salted, Weathered) with matching scratches.',e:2,m:'M4',r:'v1'},
+ {id:'pattern',n:'Pattern seeds',d:'A 0 to 999 seed shifts each item\'s art; a handful of named seeds are the rare finds.',w:'CS\'s rare patterns became collectibles in their own right.',e:2,m:'M4',r:'v1'},
+ {id:'pity',n:'Visible pity',d:'Tsunami or better climbs from pull 41 and is certain by 60; the counter is always shown and carries between cases. Golden stays a pure 0.26% roll.',w:'A shown, carried-over pity counter is the best-liked gacha rule (Zenless Zone Zero).',e:1,m:'M4',r:'v1'},
+ {id:'tradeup',n:'Trade-ups',d:'Ten of one rarity become one of the next, wear averaged; five Tsunamis make a Golden. Rates fixed from day one.',w:'When CS changed its knife trade-up in 2025, knife prices fell by up to half.',e:1,m:'M4',r:'v1'},
+ {id:'wax',n:'Wax from duplicates',d:'Duplicates melt into Wax; craft any item from a set you have opened.',e:1,m:'M4',r:'v1'},
+ {id:'inspect',n:'Inspect',d:'A 3D turntable with float, seed and odometer readout.',e:2,m:'M4',r:'v1'},
+ {id:'odo',n:'Odometer variants',d:'About 1 in 10 drops carries a counter for meters, runs or bests ridden with it.',w:'StatTrak is an independent 10% roll.',e:1,m:'M4',r:'later'},
+ {id:'banners',n:'Featured cases',d:'A weekly case with a rate-up item.',e:1,m:'M5',r:'later'},
+ {id:'souvenir',n:'Souvenirs',d:'Beating a map\'s gold time drops an item stamped with that map.',e:1,m:'M5'},
+ {id:'wonder',n:'Wonder pick',d:'Once a day, pick one face-down item from a ghost\'s last case.',w:'From Pokémon TCG Pocket.',e:1,m:'M5'}]},
+{id:'economy',t:'Currency',q:'What pays for cases?',k:'one',note:'No timers or energy: cases are earned by riding.',o:[
+ {id:'two',n:'Coins + Pearls',d:'Coins from every run buy standard cases; Pearls from feats, streaks and the pass buy featured cases and crafting.',e:1,m:'M4',r:true},
+ {id:'one',n:'Coins only',d:'One currency for everything; the simplest to read and to balance.',e:1,m:'M4'},
+ {id:'keys',n:'Cases + keys',d:'Runs drop cases, quests and medals give keys; open when a pair meets. The CS rhythm, with less control over spending.',e:1,m:'M4'}]},
+{id:'prog',t:'Progression',q:'What grows as you play?',k:'many',o:[
+ {id:'level',n:'Level & unlock drip',d:'Cases at level 2, Daily Wave at 3, pass at 5: one new system at a time.',e:1,m:'M3',r:'v1'},
+ {id:'stars',n:'Map stars',d:'Three per map: finish, gold, and flawless with no resets.',e:1,m:'M3',r:'v1'},
+ {id:'gated',n:'Medal-gated tools',d:'Silver unlocks your ghost on that map; gold unlocks the author\'s ghost and route line.',w:'Neon White gates ghosts and route hints behind medals.',e:1,m:'M3',r:'v1'},
+ {id:'rank',n:'Skill rank',d:'A ladder built from your medals against author times, with a rank-up ceremony.',w:'Surf timers rank players on points by tier: 25, 50, 100, 200 for tiers 1 to 4.',e:2,m:'M5',r:'v1'},
+ {id:'book',n:'Collection book',d:'Sets per season as greyed silhouettes; finishing a set unlocks a ramp paint and title.',w:'Old School RuneScape\'s collection log, about 1,900 slots, has been chased for years.',e:2,m:'M5',r:'v1'},
+ {id:'feats',n:'Feats',d:'Achievements, some hidden: 3,000 u/s, a map without touching the left ramp.',e:1,m:'M5',r:'v1'},
+ {id:'tech',n:'Technique unlocks',d:'Bhop, wall-ride, boosters and launch pads arrive as you level, each with a tutorial map.',e:2,m:'S',r:'later'},
+ {id:'mastery',n:'Board mastery',d:'Riding a board levels it and unlocks colour variants.',e:2,m:'S'},
+ {id:'prestige',n:'Prestige',d:'Reset level for a frame and badge.',e:1,m:'S'}]},
+{id:'hooks',t:'Come-back hooks',q:'Why open the app tomorrow?',k:'many',o:[
+ {id:'streak',n:'Forgiving streak',d:'One finish keeps it; freezes are earned, never bought; a lost streak takes nothing you own.',w:'Duolingo: learners who reach a 7-day streak are 3.6× likelier to finish; letting one lesson save it lifted D14 retention 3.3%.',e:1,m:'M5',r:'v1'},
+ {id:'quests',n:'Daily & weekly quests',d:'Three dailies, five weeklies, one free reroll.',e:2,m:'M5',r:'v1'},
+ {id:'share',n:'Daily Wave share card',d:'Copy a spoiler-free result: time, medal and a speed sparkline in emoji.',w:'Wordle\'s share grid took it from 90 to about 2 million daily players in two months.',e:1,m:'M5',r:'v1'},
+ {id:'rival',n:'Rival ghost',d:'A named ghost just ahead of your best on each map, with the gap on the map list.',e:1,m:'M3',r:'v1'},
+ {id:'rested',n:'First-runs bonus',d:'The first three finishes each day pay double.',e:1,m:'M5',r:'v1'},
+ {id:'pass',n:'Free season pass',d:'Six-week seasons, 50 tiers, a new world and set each season; all earnable by playing.',w:'No public causal evidence passes lift retention: treat it as the season\'s content map, not the hook.',e:3,m:'M5',r:'v1'},
+ {id:'shop',n:'Surf shop earnings',d:'Coins accrue while you are away, capped at 12 hours, which makes two natural check-ins a day.',e:1,m:'M5',r:'later'},
+ {id:'events',n:'Weekend events',d:'Low-grav weekend, night surf, double odometers.',e:1,m:'S',r:'later'},
+ {id:'comeback',n:'Welcome-back gift',d:'After three or more days away: a case and a streak repair.',e:1,m:'M5',r:'later'},
+ {id:'calendar',n:'Login calendar',d:'Seven-day track of small gifts; day seven is a featured case.',e:1,m:'M5'},
+ {id:'badge',n:'Icon badge',d:'A count on the Home Screen icon when the free case is ready.',w:'Works for installed web apps but needs notification permission.',e:1,m:'M7'},
+ {id:'push',n:'Push reminders',d:'Streak-saver and Daily Wave nudges.',w:'iOS web push needs the app installed, a tap to ask, and a server to send.',e:3,m:'M9'}]},
+{id:'online',t:'Online',q:'Does it need a server?',k:'one',o:[
+ {id:'off',n:'Offline first',d:'No server: saves on the phone, ghosts and maps shared as links, backup as an export code.',e:0,m:'M7',r:true},
+ {id:'light',n:'Light backend',d:'Global boards and ghost storage on a free tier (Cloudflare Workers + D1); the server re-simulates each replay before a time posts.',w:'Supabase\'s free tier pauses after 7 quiet days; Workers + D1 doesn\'t.',e:3,m:'M9'},
+ {id:'social',n:'Accounts & friends',d:'Sign-in, friend lists, weekly leagues and push.',w:'Friend boards retain better than global ones, per Meta\'s game docs.',e:5,m:'M9'}]},
+{id:'art',t:'Art direction',q:'What does it look like?',k:'one',note:'All art is generated in code: no downloads, nothing borrowed from other games.',o:[
+ {id:'neon',n:'Neon night',d:'Black skies, glowing ramp edges, a striped sun on the horizon.',w:'Closest to classic surf maps\' abstract neon geometry.',e:2,m:'M6'},
+ {id:'dev',n:'Prototype grid',d:'Orange grid ramps on grey, like a level-editor greybox.',w:'The cheapest look: the greybox can ship as the real thing.',e:1,m:'M6'},
+ {id:'pastel',n:'Pastel dusk',d:'Peach-to-lilac skies, mint ramps, soft fog.',e:2,m:'M6'},
+ {id:'concrete',n:'Concrete sky',d:'White monoliths in bright blue sky, clean shadows.',e:2,m:'M6'},
+ {id:'cosmic',n:'Cosmic drift',d:'Ramps floating between planets and starfields.',e:3,m:'M6'},
+ {id:'ocean',n:'Water walls',d:'Turquoise water ramps with foam ridges: literal surfing.',e:3,m:'M6'},
+ {id:'mix',n:'Per-world themes',d:'Each world and season takes one of the looks above; ramp shapes stay readable so skill transfers.',w:'Surf maps like kitsune change theme as you progress.',e:4,m:'M6',r:true}]},
+{id:'audio',t:'Sound',q:'What do you hear at 2,000 u/s?',k:'one',o:[
+ {id:'synth',n:'Generative synthwave',d:'Web Audio music whose filter opens and layers join as speed climbs.',e:3,m:'M6',r:true},
+ {id:'beat',n:'Beat-synced world',d:'Fixed-tempo music; ramp edges pulse on the beat and transfers land on it.',w:'Smash Hit synced every obstacle to 120 bpm.',e:3,m:'M6'},
+ {id:'lofi',n:'Lo-fi loops',d:'Chill procedural beats for long sessions.',e:2,m:'M6'},
+ {id:'sfx',n:'Effects only',d:'Wind, board hiss and landings mapped to speed; your own music plays underneath.',w:'Surf players mostly run their own playlists.',e:1,m:'M6'}]},
+{id:'juice',t:'Juice',q:'The polish that makes speed feel like speed.',k:'many',o:[
+ {id:'restart',n:'Instant restart',d:'Tap to restart from the stage start in under 0.3 s.',w:'Neon White\'s one-button restart keeps runs addictive.',e:1,m:'M1',r:'v1'},
+ {id:'fov',n:'Speed FOV & streaks',d:'Field of view and streak lines scale with speed.',e:1,m:'M6',r:'v1'},
+ {id:'boom',n:'Speed milestones',d:'A boom and colour shift at 1,000, 2,000 and 3,000 u/s.',e:1,m:'M6',r:'v1'},
+ {id:'splits',n:'Live splits',d:'Green or red delta at each checkpoint against your best.',e:1,m:'M3',r:'v1'},
+ {id:'near',n:'Near-miss callouts',d:'"0.08 s from gold" on the results screen, with one-tap retry.',e:1,m:'M3',r:'v1'},
+ {id:'wind',n:'Wind & board hiss',d:'Pitch and volume follow speed and ramp contact.',e:1,m:'M6',r:'v1'},
+ {id:'slowmo',n:'Best-run slow-mo',d:'The last half-second of a personal best plays in slow motion.',e:1,m:'M6',r:'later'},
+ {id:'shake',n:'Landing weight',d:'Camera dip and thud on hard landings.',e:1,m:'M6'}]},
+{id:'engine',t:'Engine',q:'What it is built on.',k:'one',o:[
+ {id:'three',n:'three.js + custom controller',d:'three.js r187 on WebGL2, about 133 KB gzipped for a minimal scene; a hand-written controller on three-mesh-bvh.',w:'WebGPU shipped in Safari 26 but still costs more CPU in three.js; WebGL2 for v1.',e:0,m:'M0',r:true},
+ {id:'babylon',n:'Babylon.js',d:'Babylon 9 with physics and inspector built in; about 348 KB gzipped.',e:0,m:'M0'},
+ {id:'pcanvas',n:'PlayCanvas',d:'Engine plus cloud editor; about 540 KB gzipped. Best for a heavy art pipeline.',e:0,m:'M0'}]},
+{id:'care',t:'Settings & care',q:'Respect the player and the phone.',k:'many',o:[
+ {id:'export',n:'Save export code',d:'Copy a code that restores everything.',w:'Deleting the icon may wipe the app\'s storage, and Home Screen storage is separate from Safari\'s.',e:1,m:'M7',r:'v1'},
+ {id:'install',n:'Add to Home Screen guide',d:'A one-time card showing the Share-sheet steps.',w:'iOS has no install prompt; since iOS 26 any added site opens as a web app.',e:1,m:'M7',r:'v1'},
+ {id:'quality',n:'Quality & battery modes',d:'30 or 60 fps cap and a resolution scale.',w:'Home Screen apps run at 60 Hz, and Low Power Mode forces 30.',e:1,m:'M7',r:'v1'},
+ {id:'wake',n:'Screen stays awake',d:'Wake Lock during runs and replays.',w:'Fixed for Home Screen apps in Safari 18.4.',e:1,m:'M7',r:'v1'},
+ {id:'motion',n:'Reduced motion',d:'No shake, no FOV kick, calmer reveals.',e:1,m:'M7',r:'v1'},
+ {id:'shapes',n:'Rarity shapes',d:'Each rarity also has a shape, not only a colour.',e:1,m:'M4',r:'v1'},
+ {id:'breaks',n:'Break nudge',d:'An optional reminder after 30 minutes of play.',e:1,m:'M7',r:'later'}]}
+];
+const OPT={};
+F.forEach(f=>f.o.forEach(o=>{o.f=f.id;o.k=f.k;OPT[o.id]=o}));
+
+const MS=[
+ ['M0','Spike','Prove the riskiest bet: the Source-style controller on one three.js ramp, running as a Home Screen app on your iPhone.','Holds 60 fps for 10 minutes on your phone; a thumb drag steers with no scroll, zoom or edge-swipe leaks; speed builds on a ramp the way it should.'],
+ ['M1','Feel slice','One greybox map, the chosen controls plus the alternate, camera, timer, instant restart and the on-phone tuning sheet.','Both schemes tried on the phone; you finish 20 runs and want a 21st.'],
+ ['M2','Maps','Spline ramp generator, stages, bonuses and hidden lines; good seeds saved as named maps in tiers.','A bot finishes 200 of 200 generated seeds; 12 named maps across three tiers.'],
+ ['M3','Run loop','Results screen, medals, splits, ghosts, coins and XP.','Ghosts replay frame-exact from input logs; finish to retry in under 3 s.'],
+ ['M4','Cases & locker','Rarities, wear, patterns, reveal, inventory, inspect and equip.','Odds and pity checked over a million simulated pulls; every item renders on the board and in inspect.'],
+ ['M5','Come-back layer','Daily systems, season pass, feats, collection book and the modes that hang off them.','A scripted month on a fake clock pays out as designed.'],
+ ['M6','Look & sound','Art direction, generative audio and juice.','Screenshot set signed off; still 60 fps on device with audio running.'],
+ ['M7','App shell','Manifest, icons, offline cache, update prompt, save export, install guide and settings.','Plays in airplane mode; updates without losing saves; restores from an export code.'],
+ ['M8','Balance & first session','Economy simulation, a scripted first ten minutes, accessibility, and an older-phone pass.','First case inside 3 minutes; first Barrel guaranteed inside 15.'],
+ ['M9','Online','Backend, global boards and shared ghost storage, only if picked.','The server re-simulates each replay before a time posts.'],
+ ['S','Seasons','Every six weeks: a world, a case set, a pass and a rule twist. Later picks land here.','Each season ships without touching the core loop.']
+];
+const LADDER=[
+ ['Seconds','Each run, 40 to 90 s',['restart','splits','fov','boom']],
+ ['Minutes','Each session',['near','rundrop','roulette','pack','inspect','tradeup','rival','gated']],
+ ['Days','Each day',['streak','quests','daily','share','rested','shop','calendar','wonder','badge','push']],
+ ['Weeks','Each week',['banners','events','cup','comeback','styles']],
+ ['Months','Each season',['pass','rank','book','mastery','tech','prestige']]
+];
+const ECON=[['Run length','40 to 90 s; stage maps 1 to 2 minutes'],['Finish','20 coins'],['Medals','+10, +20, +40, +80 for bronze, silver, gold, author'],['New best','+25 coins'],['First three finishes a day','Double coins'],['Standard case','150 coins, about one every 3 runs'],['Free case','One a day, plus run drops if picked'],['Odds','79.92, 15.98, 3.20, 0.64, 0.26%'],['Pity','Tsunami or better from pull 41, certain by 60; Golden stays 0.26%'],['Duplicates','Wax 5, 15, 50, 250, 1,000 by rarity; crafting costs 4×'],['Session target','A 15-minute session opens 4 to 6 cases']];
+const TECH=[
+ ['Build & deploy','Vite 8 + TypeScript, vite-plugin-pwa 2 (Workbox) with a reload-for-update prompt; GitHub Pages from your repo by an Action on every push.'],
+ ['Simulation','Fixed 100 to 120 Hz step, deterministic and seeded, separate from rendering. Only + − × ÷ and sqrt in the sim, with lookup tables for trig, so replays match on every device.'],
+ ['Rendering','WebGL2; under 100 draw calls by merging ramps per stage; pixel ratio capped at 1.5 to 2 with a dynamic resolution scaler; memory well under 1 GB.'],
+ ['Movement','Hand-written Source-style controller against analytic ramp planes from the generator; capsule sweeps for anything else. No rigid-body engine: Rapier alone is about 1.2 MB gzipped.'],
+ ['Art & audio','Generated in code: shaders, procedural boards, wear and patterns, Web Audio synths. Audio unlocks on the first touchend or click and resumes after interruptions.'],
+ ['Saves','IndexedDB (never cookies), navigator.storage.persist(), and an export code.'],
+ ['iPhone shell','Standalone display, apple-touch-icon, translucent status bar, safe-area padding with the canvas sized from innerHeight, a rotate screen in landscape (iOS has no orientation lock), Wake Lock during runs.'],
+ ['Touch','Pointer events with capture; touch-action none; no overscroll; gesture events blocked; pause on visibilitychange, pagehide and blur.'],
+ ['Checks','Unit tests for movement maths, headless screenshots at 390×844, a bot that finishes every seed, an on-screen fps readout.']
+];
+const R=[
+ {t:'Surf\'s DNA',i:[
+  ['Source can\'t stand you on slopes steeper than about 45.6° (normal z below 0.7), so you are airborne there: no friction, air physics only. That is the whole trick.',[['Valve wiki','https://developer.valvesoftware.com/wiki/Sv_walkable_normal'],['Source SDK','https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.cpp']]],
+  ['Air acceleration caps wish speed at 30 u/s but scales the push by sv_airaccelerate: about 150 on skill-surf servers (100 hard, 800 "fun") against CS\'s default 12. Gravity 800, speed clamp 3,500 per axis.',[['Server guide','https://help.freakhosting.com/games/counter-strike-source/setting-up-a-surf-server'],['csdb','https://csdb.gg/commands/sv_airaccelerate'],['QW air physics','https://mattias.niklewski.com/2013/01/qw_air_physics.html']]],
+  ['On a ramp only the velocity into the plane is removed; gravity down the slope becomes speed, and steering trades height for it. Rampbugs come from seams in collision meshes.',[['gamemove.cpp','https://github.com/kila58/source-gamemovement/blob/main/gamemove.cpp'],['Rampbug notes','https://gist.github.com/zer0k-z/2eb0c230c8f2c62b5c46d36353cf8d8d']]],
+  ['Maps are linear or staged (a fall sends you to the stage start), with bonus tracks and tiers up to T8; a clean stage map takes one to two minutes.',[['Momentum Mod zoning','https://docs.momentum-mod.org/guide/map_submission/map_zoning/'],['KSF','https://steamcommunity.com/groups/ksfcommunity']]],
+  ['Status comes from records: completion points by tier, world-record replay bots, stage records, and separate boards per style (sideways, W-only, backwards, low-grav).',[['SurfTimer points','https://github.com/surftimer/SurfTimer/wiki/Point-System'],['bhoptimer','https://github.com/rtldg/bhoptimer']]],
+  ['Players call it relaxing solo and competitive on servers, with a speedometer always on screen; the look is abstract, often neon geometry in huge skies.',[['PC Gamer','https://www.pcgamer.com/how-to-surf-csgo-maps-servers/'],['win.gg','https://win.gg/news/these-are-the-very-best-surf-maps-for-csgo/']]]]},
+ {t:'Touch and one-thumb lessons',i:[
+  ['Bhop Pro switched its default to a joystick and reviews called it "so much worse"; Surf GO already pairs surf with a case simulator, in landscape with two thumbs.',[['Bhop Pro','https://apps.apple.com/us/app/id1215690243'],['Surf GO','https://apps.apple.com/app/id6471383437']]],
+  ['Tiny Wings: hold to dive downhill, release to fly. The closest one-touch analogue of pressing into a ramp.',[['Wikipedia','https://en.wikipedia.org/wiki/Tiny_Wings']]],
+  ['Data Wing (wall contact gives speed) and Grand Mountain Adventure 2 (left and right zones) show touch zones beat sticks; Data Wing\'s complaint was twitchiness.',[['148Apps','https://www.148apps.com/reviews/data-wing-review'],['TapSmart','https://www.tapsmart.com/apps/books/review-gma2/']]],
+  ['Descenders mobile: thumbs covered the landing indicator. Keep readouts out of the thumb\'s area.',[['Game Developer','https://www.gamedeveloper.com/game-platforms/deep-dive-creating-the-touch-controls-for-descenders-on-mobile']]],
+  ['Trackmania and Neon White: short runs, one-button restart, medals with a hidden author time, ghosts unlocked by medals, a track of the day.',[['Trackmania TOTD','https://doc.trackmania.com/play/what-is-totd/'],['PC Gamer','https://www.pcgamer.com/neon-white-tips-guide']]],
+  ['Geometry Dash shows progress on every fail and has a practice mode; Alto\'s Odyssey keeps a Zen mode with no fail state.',[['Practice mode','https://geometry-dash.fandom.com/wiki/Practice_Mode'],['TouchArcade','https://toucharcade.com/2018/02/22/altos-odyssey-review-once-more-down-the-mountain/']]]]},
+ {t:'Gacha and retention',i:[
+  ['CS case odds, published 2017: 79.92, 15.98, 3.20, 0.64 and 0.26%. Wear floats in five bands and a 0 to 999 pattern seed make every drop unique.',[['csgoskins.gg','https://csgoskins.gg/blog/csgo-case-odds-the-official-numbers-published-by-valve'],['SteamAnalyst','https://www.steamanalyst.com/float/']]],
+  ['Trade-ups (ten to one, wear averaged) are the duplicate sink. When CS let five Coverts become a knife in October 2025, knife prices fell by up to half: set exchange rates once.',[['Trade-up','https://counterstrike.fandom.com/wiki/Trade_Up_Contract'],['PC Gamer','https://www.pcgamer.com/games/fps/valves-latest-counter-strike-2-update-flashbangs-entire-skins-market-headshots-speculators-and-clutch-defuses-inflationary-market-prices']]],
+  ['Brawl Stars removed loot boxes in 2022 and revenue fell 14%; free Starr Drops in 2023 started D30 recovering. Players missed the reveal, not the paying.',[['Deconstructor of Fun','https://www.deconstructoroffun.com/blog/why-removing-loot-boxes-in-brawlstars-failed'],['mobilegamer.biz','https://mobilegamer.biz/supercell-explains-brawl-stars-big-comeback-from-an-all-time-low-to-8-8x-revenue/']]],
+  ['Liked: published odds and a visible pity counter that carries over. Resented: power behind duplicates, energy gates, and taking away conveniences players rely on.',[['ZZZ pity','https://esports.gg/guides/zenless-zone-zero-zzz/what-is-zenless-zone-zeros-pity-system-explained'],['Dark patterns review','https://arxiv.org/abs/2412.05039']]],
+  ['Duolingo: a 7-day streak makes learners 3.6× likelier to finish; letting one lesson save the streak lifted D14 retention 3.3%; up to two freezes.',[['Duolingo','https://blog.duolingo.com/how-duolingo-streak-builds-habit'],['Improving the streak','https://blog.duolingo.com/improving-the-streak']]],
+  ['Wordle\'s spoiler-free share grid took it from 90 to about 2 million daily players in two months.',[['BuzzFeed','https://www.buzzfeednews.com/article/stefficao/how-wordle-went-viral-strategy']]],
+  ['Pokémon TCG Pocket (two free packs a day, Wonder Pick) passed $1B in about 200 days; Balatro\'s sideways unlocks on a greyed grid stretch short runs into long completion play.',[['PocketGamer.biz','https://www.pocketgamer.biz/pokmon-tcg-pocket-surpasses-1bn-in-just-over-200-days/']]],
+  ['Benchmarks: median D1 about 22%, D7 4%, D30 0.7%; the top tenth about 40, 12 and 4%. No public causal evidence that login calendars or passes lift retention.',[['GameAnalytics 2025','https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks']]]]},
+ {t:'iPhone Home Screen realities',i:[
+  ['Since iOS 26 any site added to the Home Screen opens as a web app; a manifest is optional but honoured. There is no install prompt, so the game needs its own guide.',[['Safari 26 notes','https://developer.apple.com/documentation/safari-release-notes/safari-26-release-notes']]],
+  ['No orientation lock and no true fullscreen: build portrait-only with a rotate screen, and standalone mode with safe-area padding. Size the canvas from innerHeight; iOS 26.1 had safe-area bugs.',[['caniuse','https://caniuse.com/mdn-api_screenorientation_lock'],['WebKit bug','https://bugs.webkit.org/show_bug.cgi?id=301994']]],
+  ['requestAnimationFrame runs at 60 Hz in Home Screen apps and 30 in Low Power Mode: the simulation needs its own fixed step.',[['WebKit bug 272226','https://bugs.webkit.org/show_bug.cgi?id=272226'],['Bug 215745','https://bugs.webkit.org/show_bug.cgi?id=215745']]],
+  ['No vibration API. A hidden switch control gives one system tick, and only inside a real tap.',[['W3C report','https://w3c.github.io/vibration/reports/implementation.html'],['Ionic issue','https://github.com/ionic-team/ionic-framework/issues/29942']]],
+  ['Web Audio unlocks on touchend or click, not touchstart; the silent switch mutes it unless the audio session is set to playback.',[['Bug 149367','https://bugs.webkit.org/show_bug.cgi?id=149367'],['Bug 237322','https://bugs.webkit.org/show_bug.cgi?id=237322']]],
+  ['Home Screen apps escape Safari\'s 7-day storage wipe and usually get persistent storage, but their storage is separate from Safari\'s, and deleting the icon may wipe it: ship an export code.',[['WebKit storage policy','https://webkit.org/blog/14403/updates-to-storage-policy/'],['The Register','https://www.theregister.com/2020/03/26/apple_relax_were_not_totally/']]],
+  ['WebGPU shipped in Safari 26, but three.js\'s WebGPU renderer still costs more CPU; WebGL2 for v1, under 100 draw calls, pixel ratio capped at 1.5 to 2.',[['three.js forum','https://discourse.threejs.org/t/webgpurenderer-2x-slower-cpu-and-5-10x-slower-first-frame-than-webglrenderer-on-many-mesh-scenes-r183-same-on-both-backends/91904'],['PlayCanvas budgets','https://developer.playcanvas.com/user-manual/optimization/guidelines/']]],
+  ['Push needs the app installed, a tap to ask and a server; badges need notification permission. Wake Lock works in Home Screen apps since Safari 18.4.',[['Apple web push','https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers'],['Safari 18.4 notes','https://developer.apple.com/documentation/safari-release-notes/safari-18_4-release-notes']]]]}
+];
+const GAMES=[['Tiny Wings','Hold to dive, release to fly','Hold means press into the slope'],['Alto\'s Odyssey','Tap to jump, hold to flip','A tiny set of actions, plus a Zen mode'],['Data Wing','Touch left or right to turn','Surface contact is speed; make contact obvious'],['Grand Mountain Adventure 2','Left and right touch zones','Zones beat a virtual stick'],['Trackmania','Keys or pad','Medals, author time, ghosts, Track of the Day'],['Neon White','Mouse and keys','Short levels, instant restart, medal-gated tools'],['Lonely Mountains: Downhill','Pad','Hidden shortcuts reward replays'],['Smash Hit','Tap','The world synced to the music'],['Geometry Dash','One tap','Practice checkpoints, progress shown on every fail'],['Race the Sun','Steer','A world that changes daily'],['Descenders mobile','Flick gestures','Keep readouts out of the thumb\'s way'],['Bhop Pro, Surf GO','Landscape twin-stick','The gap: nobody built one-thumb portrait surf'],['Counter-Strike 2 cases','Reel reveal','Odds ladder, wear, patterns, trade-ups'],['Brawl Stars','Twin-stick','Free post-match reveals (Starr Drops)'],['Pokémon TCG Pocket','Swipe to open','Daily packs and Wonder Pick'],['Duolingo','Daily lesson','Forgiving streaks with freezes'],['Wordle','Daily puzzle','A spoiler-free share card']];
+const RAR=[{n:'Foam',c:'#5e98d9',p:79.92,s:'○'},{n:'Reef',c:'#8b5cf6',p:15.98,s:'△'},{n:'Barrel',c:'#e646c8',p:3.2,s:'◇'},{n:'Tsunami',c:'#ff4646',p:.64,s:'☆'},{n:'Golden',c:'#f5b400',p:.26,s:'✦'}];
+const ART={
+ neon:{s1:'#0b0320',s2:'#4a1170',f1:'#6a20a0',f2:'#1f0a45',o:'#12052b',edge:'#46f3ff',glow:1,v1:'#040009',v2:'#1a0533',vg:'#ff3fd8',tr:'#ff3fd8',g:'#ff6ae3',go:.4,hud:'#ffffff',dark:1,sun:'stripe',su1:'#ffe45c',su2:'#ff3f9e'},
+ dev:{s1:'#c9d1d7',s2:'#eef1f3',f1:'#f7a95a',f2:'#d9741a',o:'#a4560e',edge:'#ffffff',v1:'#25292d',v2:'#4b5258',tr:'#2f7dff',g:'#ffffff',go:.65,hud:'#111518',dark:0},
+ pastel:{s1:'#ffb09c',s2:'#d2bfff',f1:'#effffb',f2:'#86dccb',o:'#5db3a3',edge:'#ffffff',v1:'#5e53a3',v2:'#a596e0',tr:'#ff6f9f',g:'#3f9e8e',go:.2,hud:'#2a2350',dark:0,sun:'soft',su1:'#fff6e8',su2:'#ffd9c9'},
+ concrete:{s1:'#2f9dff',s2:'#d9f0ff',f1:'#fbfbf8',f2:'#bfc4c6',o:'#8e9497',edge:'#ffffff',v1:'#1a2730',v2:'#3c4f5b',tr:'#ff5b3a',g:'#30404a',go:.12,hud:'#0f1d26',dark:0,sun:'disc',su1:'#ffffff',su2:'#eef7ff'},
+ cosmic:{s1:'#02030a',s2:'#1b2052',f1:'#a3a9ff',f2:'#373c86',o:'#20245a',edge:'#e6e8ff',glow:1,v1:'#000000',v2:'#0a0c22',tr:'#8fd3ff',g:'#dfe2ff',go:.22,hud:'#ffffff',dark:1,sun:'planet',su1:'#8b7bff',su2:'#3c2f9e',stars:1},
+ ocean:{s1:'#6fcfff',s2:'#ffe8cc',f1:'#3ad6d6',f2:'#00798a',o:'#005866',edge:'#ffffff',v1:'#012a3d',v2:'#03506b',vg:'#7fe8ff',tr:'#ffffff',g:'#ffffff',go:.3,hud:'#04303a',dark:0,sun:'warm',su1:'#fff3b8',su2:'#ff9a52'}
+};
+const WORLDS=['ocean','neon','pastel','concrete','cosmic','dev'];
+const CAM={chase:{hy:250,ry:130,bx:126,k:.74,s:1},low:{hy:330,ry:64,bx:118,k:.82,s:1.4},fp:{hy:292,ry:96,bx:134,k:0,s:0},iso:{hy:168,ry:230,bx:110,k:.6,s:.72}};
+const KEY='surf-blueprint-v1';
+const $=id=>document.getElementById(id);
+let S={};
+
+const recPicks=()=>{const one={},many={};F.forEach(f=>f.o.forEach(o=>{if(f.k==='one'&&o.r)one[f.id]=o.id;if(f.k==='many'&&o.r)many[o.id]=o.r}));return{one,many}};
+const PRESETS=[
+ {id:'rec',n:'Recommended',d:'Real feel with a forgiving layer, CS-style cosmetic cases, a strong daily loop, offline first.',p:recPicks},
+ {id:'purist',n:'Purist',d:'Raw Source movement, handcrafted staged maps, styles and leaderboards.',p:()=>({one:{name:'air',controls:'side',physics:'source',camera:'chase',structure:'hand',gacha:'cos',economy:'keys',online:'light',art:'dev',audio:'sfx',engine:'three'},many:{tune:'v1',curve:'v1',edge:'v1',mirror:'v1',tt:'v1',stages:'v1',secret:'v1',ghost:'v1',styles:'v1',practice:'v1',cup:'later',editor:'later',boards:'v1',trails:'v1',titles:'v1',roulette:'v1',tiers:'v1',wear:'v1',pattern:'v1',odo:'v1',tradeup:'v1',souvenir:'v1',inspect:'v1',pity:'v1',stars:'v1',gated:'v1',rank:'v1',feats:'v1',tech:'later',rival:'v1',restart:'v1',splits:'v1',near:'v1',wind:'v1',fov:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
+ {id:'arcade',n:'Arcade hook',d:'Hold-and-release controls, roguelite runs with perk pulls, heavy daily rewards.',p:()=>({one:{name:'slip',controls:'lean',physics:'rails',camera:'low',structure:'rogue',gacha:'perks',economy:'one',online:'off',art:'neon',audio:'beat',engine:'three'},many:{tune:'v1',edge:'v1',swell:'v1',wave:'v1',daily:'v1',boards:'v1',trails:'v1',finish:'v1',pack:'v1',rundrop:'v1',tiers:'v1',pity:'v1',banners:'v1',wax:'v1',level:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',pass:'v1',calendar:'v1',shop:'v1',events:'later',comeback:'v1',restart:'v1',fov:'v1',boom:'v1',slowmo:'v1',shake:'v1',export:'v1',install:'v1',quality:'v1',wake:'v1'}})},
+ {id:'chill',n:'Chill collector',d:'Assisted surfing through soft worlds; the collection book is the long game.',p:()=>({one:{name:'flow',controls:'yaw',physics:'hybrid',camera:'chase',structure:'curated',gacha:'cos',economy:'two',online:'off',art:'pastel',audio:'lofi',engine:'three'},many:{alt:'v1',tune:'v1',edge:'v1',tt:'v1',zen:'v1',swell:'v1',daily:'v1',ghost:'v1',boards:'v1',trails:'v1',suits:'v1',paints:'later',tapes:'later',roulette:'v1',rundrop:'v1',tiers:'v1',wear:'v1',pattern:'v1',pity:'v1',wax:'v1',inspect:'v1',wonder:'v1',stars:'v1',book:'v1',feats:'v1',mastery:'later',streak:'v1',quests:'v1',share:'v1',rested:'v1',shop:'v1',calendar:'later',restart:'v1',fov:'v1',wind:'v1',export:'v1',install:'v1',quality:'v1',motion:'v1',shapes:'v1',breaks:'v1'}})}
+];
+const isOn=id=>{const o=OPT[id];return !!o&&(o.k==='one'?S.one[o.f]===id:S.many[id]==='v1')};
+const anyOn=id=>{const o=OPT[id];return !!o&&(o.k==='one'?S.one[o.f]===id:!!S.many[id])};
+const lootV1=()=>F.find(f=>f.id==='loot').o.filter(o=>S.many[o.id]==='v1').length;
+const RULES=[
+ [()=>isOn('lean')&&isOn('source'),'w','Lean & release can\'t express air strafing. Pair it with the assist layer or arcade rails.'],
+ [()=>isOn('tilt'),'w','Tilt needs a motion-permission prompt from a tap on iOS and breaks strict one-thumb play.'],
+ [()=>isOn('fp'),'w','First person in portrait shows about half the side view. High chase reads the gaps better.'],
+ [()=>isOn('power')&&(isOn('light')||isOn('social')),'w','Power pulls plus leaderboards: ranked times need a stock-board mode or the board sets the record.'],
+ [()=>isOn('perks')&&!isOn('rogue')&&!anyOn('gauntlet'),'w','The perk deck has nothing to feed without roguelite runs or the Gauntlet.'],
+ [()=>anyOn('share')&&!anyOn('daily'),'w','The share card is built around the Daily Wave: add it.'],
+ [()=>anyOn('push')&&isOn('off'),'w','Push reminders need a server to send them; offline first has none.'],
+ [()=>anyOn('cup')&&isOn('off'),'w','The weekly cup needs the light backend for its global board.'],
+ [()=>anyOn('rival')&&!anyOn('ghost'),'w','Rival ghosts reuse the ghost system: add Ghost duels.'],
+ [()=>anyOn('gated')&&!anyOn('ghost'),'w','Medal-gated tools unlock ghosts: add Ghost duels.'],
+ [()=>isOn('endless')&&anyOn('tt'),'w','Medals need fixed maps; with endless only, just the Daily Wave has them.'],
+ [()=>anyOn('styles')&&isOn('rails'),'w','Sideways and backwards styles need free movement; rails flatten them.'],
+ [()=>isOn('roulette')&&isOn('pack'),'w','Two reveal styles in v1: ship one now and add the other later as an unlockable reveal.'],
+ [()=>lootV1()>4,'w','Each item type needs its own generator and inspect view; four or fewer keeps v1 moving.'],
+ [()=>isOn('rogue')&&anyOn('tt'),'w','Perks change run times, so medal times need perk-free versions of each stage.'],
+ [()=>!S.one.controls||!S.one.physics||!S.one.camera||!S.one.structure||!S.one.gacha,'w','Some core facets have no pick yet: controls, physics, camera, map structure and pulls all need one.'],
+ [()=>isOn('tradeup')&&!isOn('wear'),'i','Trade-ups work without wear, but averaging wear across the ten is half the fun.'],
+ [()=>isOn('curated')&&anyOn('daily'),'g','One generator builds the maps, the Daily Wave and the endless modes.'],
+ [()=>isOn('cos')&&(isOn('light')||isOn('social')),'g','Cosmetic-only pulls keep the leaderboards fair.'],
+ [()=>isOn('cos')&&anyOn('odo'),'g','Odometers make a cosmetic feel like yours: every best is stamped on the board.'],
+ [()=>isOn('hybrid')&&(isOn('yaw')||isOn('side')),'g','Thumb steering on the real model with an assist slider: beginners finish, experts turn it off.'],
+ [()=>isOn('swipe')&&isOn('beat'),'g','Swipe sync on a beat-synced world: every transfer lands on the music.'],
+ [()=>anyOn('wave')&&(isOn('endless')||anyOn('swell')),'g','The Wave turns endless surf into a tense mode with no new tech.'],
+ [()=>isOn('hand')&&anyOn('editor'),'g','The tool you build for handcrafted worlds can ship to players later as the editor.'],
+ [()=>isOn('dev'),'g','The prototype grid is the cheapest look and lets the greybox ship as the real thing.'],
+ [()=>isOn('streak')&&isOn('daily'),'g','Streak plus Daily Wave: one shared reason to open the app every day.'],
+ [()=>isOn('rundrop')&&isOn('pity'),'g','Run drops feed the pity meter, so every finish moves you toward a Tsunami.']
+];
+const TIERS=[[45,'Lean v1'],[80,'Solid v1'],[110,'Ambitious v1'],[1e9,'Too big for v1']];
+const pts=()=>{let p=0;F.forEach(f=>{if(f.k==='one'){const o=OPT[S.one[f.id]];if(o)p+=o.e}else f.o.forEach(o=>{if(S.many[o.id]==='v1')p+=o.e})});return p};
+const tierOf=p=>TIERS.find(t=>p<=t[0])[1];
+const pips=e=>e?`<span class="pips" aria-label="Effort ${e} of 5" title="Effort ${e} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=e?'on':''}"></i>`).join('')}</span>`:'<span class="pips"><small>No extra build</small></span>';
+
+function card(f,o){
+ const wl=o.w?`<span class="w">${o.w}</span>`:'';
+ const mt=o.m?`<span class="mtag" title="Milestone">${o.m}</span>`:'';
+ if(f.k==='one')return `<button type="button" class="opt" data-one="${o.id}" aria-pressed="false"><span class="oh"><b>${o.n}</b>${o.r?'<em>Recommended</em>':''}</span><span class="d">${o.d}</span>${wl}<span class="meta">${pips(o.e)}${mt}</span></button>`;
+ const badge=o.r==='v1'?'<em>Recommended</em>':o.r==='later'?'<em class="lt">Later pick</em>':'';
+ return `<div class="opt" data-card="${o.id}"><span class="oh"><b>${o.n}</b>${badge}</span><span class="d">${o.d}</span>${wl}<span class="meta">${pips(o.e)}${mt}<span class="seg" role="group" aria-label="${o.n}"><button type="button" data-many="${o.id}" data-v="v1" aria-pressed="false">v1</button><button type="button" data-many="${o.id}" data-v="later" aria-pressed="false">Later</button></span></span></div>`;
+}
+const DEMO=`<div class="demo"><div><h3>Try the odds</h3><p>Base odds per case, before pity, on a log scale. Shapes mark rarity for colour-blind players.</p><div id="odds"></div></div><div><div class="reel" id="reel"><div class="strip" id="strip"></div><i class="mark"></i></div><div class="drow"><button type="button" class="btn" id="open">Open a case</button><span id="pity"></span></div><p class="drop" id="drop">Press open to see a drop. Press again mid-spin to skip.</p><div class="hist" id="hist" aria-label="Recent drops"></div><div class="sim"><label for="cpd">A month for a player opening <b id="cpdv">6</b> cases a day</label><input type="range" id="cpd" min="2" max="15" value="6"><div class="simout" id="simout"></div></div></div></div>`;
+
+function renderMenu(){
+ $('menu').innerHTML=F.map(f=>`<section class="facet" id="f-${f.id}"><div class="fh"><h2>${f.t}</h2><p>${f.q}</p><span class="kind">${f.k==='one'?'Pick one':'Pick any: v1 or later'}</span></div>${f.note?`<p class="note">${f.note}</p>`:''}<div class="opts">${f.o.map(o=>card(f,o)).join('')}</div>${f.id==='cases'?DEMO:''}</section>`).join('');
+ $('chips').innerHTML=F.map(f=>`<a href="#f-${f.id}" data-chip="${f.id}">${f.t}</a>`).join('');
+ $('presets').innerHTML=PRESETS.map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="false"><b>${p.n}</b><span>${p.d}</span></button>`).join('');
+ const lg=p=>Math.max(4,(Math.log10(p)+1.3)/(Math.log10(80)+1.3)*100);
+ $('odds').innerHTML=RAR.map(r=>`<div class="odd"><span><span style="color:${r.c}">${r.s}</span> ${r.n}</span><span class="bw"><i style="width:${lg(r.p).toFixed(1)}%;background:${r.c}"></i></span><span class="pc">${r.p}%</span></div>`).join('');
+ $('tech').innerHTML=TECH.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('');
+ $('econ').innerHTML=ECON.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('');
+ $('rgrid').innerHTML=R.map(g=>`<div class="rg"><h3>${g.t}</h3><ul>${g.i.map(([x,s])=>`<li>${x}<span class="src">${s.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join('')}</span></li>`).join('')}</ul></div>`).join('');
+ $('games').innerHTML='<thead><tr><th>Game</th><th>Input</th><th>Lesson for this game</th></tr></thead><tbody>'+GAMES.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')+'</tbody>';
+}
+
+function curArt(){const a=S.one.art||'mix';return a==='mix'?WORLDS[(S.world||0)%WORLDS.length]:a}
+function drawPhone(){
+ const ak=curArt(),a=ART[ak],c=CAM[S.one.camera]||CAM.chase,ctl=S.one.controls||'yaw';
+ const L=10,Rr=290,B=640,hy=c.hy;
+ const rl=[L,hy+c.ry],bl=[c.bx,B],rr=[Rr,hy+c.ry],br=[300-c.bx,B],vl=[145,hy],vr=[155,hy];
+ const P=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+ const poly=(pts,fill,x='')=>`<polygon points="${pts.map(P).join(' ')}" fill="${fill}" ${x}/>`;
+ const ln=(p,q,col,w,op=1)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round"/>`;
+ const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+ const hud=a.hud,st=a.dark?'rgba(0,0,0,.45)':'rgba(255,255,255,.65)';
+ const T=(x,y,s,txt,w=600,an='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${an}" fill="${hud}" stroke="${st}" stroke-width="3" paint-order="stroke" font-family="Archivo,sans-serif">${txt}</text>`;
+ let g=`<defs><clipPath id="scr"><rect x="10" y="10" width="280" height="630" rx="38"/></clipPath><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.s1}"/><stop offset="1" stop-color="${a.s2}"/></linearGradient><linearGradient id="gface" gradientUnits="userSpaceOnUse" x1="0" y1="${hy}" x2="0" y2="${B}"><stop offset="0" stop-color="${a.f2}"/><stop offset="1" stop-color="${a.f1}"/></linearGradient><linearGradient id="gvoid" gradientUnits="userSpaceOnUse" x1="0" y1="${hy}" x2="0" y2="${B}"><stop offset="0" stop-color="${a.v2}"/><stop offset="1" stop-color="${a.v1}"/></linearGradient><linearGradient id="gsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.su1||'#fff'}"/><stop offset="1" stop-color="${a.su2||'#fff'}"/></linearGradient><clipPath id="csun"><circle cx="150" cy="${hy-54}" r="44"/></clipPath><clipPath id="cvoid">${poly([vl,bl,br,vr],'#000')}</clipPath></defs>`;
+ g+=`<rect width="300" height="650" rx="46" fill="#0e1113"/><rect x="3" y="3" width="294" height="644" rx="43" fill="none" stroke="#3a4146" stroke-width="2"/><g clip-path="url(#scr)"><rect x="10" y="10" width="280" height="630" fill="url(#gsky)"/>`;
+ if(a.stars){let s=11;for(let i=0;i<48;i++){s=s*16807%2147483647;const x=12+s%276;s=s*16807%2147483647;const y=14+s%Math.max(30,hy-30);g+=`<circle cx="${x}" cy="${y}" r="${(s%3)*.45+.5}" fill="#fff" opacity=".8"/>`}}
+ if(a.sun==='stripe'){g+=`<circle cx="150" cy="${hy-54}" r="44" fill="url(#gsun)"/><g clip-path="url(#csun)">${[6,15,23,30,36].map((y,i)=>`<rect x="100" y="${hy-54+y}" width="100" height="${2+i}" fill="${a.s2}"/>`).join('')}</g>`}
+ else if(a.sun==='soft'){g+=`<circle cx="150" cy="${hy-50}" r="66" fill="${a.su1}" opacity=".25"/><circle cx="150" cy="${hy-50}" r="40" fill="url(#gsun)" opacity=".9"/>`}
+ else if(a.sun==='disc'){g+=`<circle cx="226" cy="${hy-128}" r="44" fill="#fff" opacity=".3"/><circle cx="226" cy="${hy-128}" r="26" fill="#fff"/>`}
+ else if(a.sun==='planet'){g+=`<circle cx="222" cy="${hy-112}" r="38" fill="url(#gsun)"/><ellipse cx="222" cy="${hy-112}" rx="62" ry="12" fill="none" stroke="#cfd4ff" stroke-width="3" opacity=".75" transform="rotate(-18 222 ${hy-112})"/>`}
+ else if(a.sun==='warm'){g+=`<circle cx="150" cy="${hy-26}" r="64" fill="${a.su1}" opacity=".35"/><circle cx="150" cy="${hy-26}" r="44" fill="url(#gsun)"/>`}
+ [[30,30],[70,16],[226,22],[262,36]].forEach(([x,h],i)=>{g+=`<polygon points="${x-28},${hy+2} ${x},${hy-h} ${x+28},${hy+2}" fill="${a.f2}" opacity="${(.3+i%2*.14).toFixed(2)}"/>`});
+ g+=poly([vl,bl,br,vr],'url(#gvoid)');
+ if(a.vg){g+=`<g clip-path="url(#cvoid)">`;for(let i=-5;i<=5;i++)g+=ln([150,hy],[150+i*36,B],a.vg,1.2,.5);[.06,.14,.26,.42,.64,.92].forEach(k=>{const y=hy+(B-hy)*k;g+=ln([100,y],[200,y],a.vg,1.2,.5)});g+='</g>'}
+ const face=(r,v,b,cn)=>{let s=poly([r,v,b,cn],'url(#gface)');[.92,.7,.52,.38,.27,.19,.13,.085].forEach(k=>{s+=ln(lerp(v,r,k),lerp(v,b,k),a.g,(k*2.2).toFixed(2),a.go)});[lerp(r,cn,.5),cn,lerp(cn,b,.5)].forEach(p=>{s+=ln(v,p,a.g,1.2,a.go*.8)});s+=ln(v,b,a.o,2);if(a.glow)s+=ln(r,v,a.edge,8,.28);s+=ln(r,v,a.edge,2.6);return s};
+ g+=face(rl,vl,bl,[L,B])+face(rr,vr,br,[Rr,B]);
+ if(c.s){
+  const pr=lerp(vl,rl,c.k),pb=lerp(vl,bl,c.k),p=lerp(pr,pb,.55),ang=Math.atan2(pb[1]-pr[1],pb[0]-pr[0])*180/Math.PI,tilt=((90-ang)*.5).toFixed(1),s=c.s,x=p[0].toFixed(1),y=p[1].toFixed(1);
+  const suit=a.dark?'#f4f6f8':'#162028';
+  g+=`<path d="M${(p[0]-30).toFixed(1)} 660 Q${(p[0]-52).toFixed(1)} ${(p[1]+110).toFixed(1)} ${(p[0]-4).toFixed(1)} ${(p[1]+2).toFixed(1)}" fill="none" stroke="${a.tr}" stroke-width="${(15*s).toFixed(1)}" stroke-linecap="round" opacity=".22"/><path d="M${(p[0]-30).toFixed(1)} 660 Q${(p[0]-52).toFixed(1)} ${(p[1]+110).toFixed(1)} ${(p[0]-4).toFixed(1)} ${(p[1]+2).toFixed(1)}" fill="none" stroke="${a.tr}" stroke-width="${(4*s).toFixed(1)}" stroke-linecap="round" opacity=".85"/>`;
+  g+=`<ellipse cx="${(p[0]+7*s).toFixed(1)}" cy="${(p[1]+8*s).toFixed(1)}" rx="${(25*s).toFixed(1)}" ry="${(6*s).toFixed(1)}" fill="#000" opacity=".22"/>`;
+  g+=`<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})"><ellipse cx="0" cy="2" rx="27" ry="6.5" fill="${a.tr}" transform="rotate(-8)"/><ellipse cx="-2" cy="0" rx="21" ry="2.4" fill="#fff" opacity=".5" transform="rotate(-8)"/><path d="M-9 0 L-3 -21 M9 -2 L3 -21" stroke="${suit}" stroke-width="5.5" stroke-linecap="round"/><rect x="-7.5" y="-45" width="15" height="26" rx="7" fill="${suit}"/><path d="M-24 -31 L-6 -38 M6 -39 L23 -46" stroke="${suit}" stroke-width="4.5" stroke-linecap="round"/><circle cx="0" cy="-53" r="7.5" fill="${suit}"/><path d="M-6 -55 a7 7 0 0 1 12 0" fill="none" stroke="${a.tr}" stroke-width="3"/></g>`;
+ }else{g+=`<path d="M112 660 Q150 528 188 660 Z" fill="${a.tr}"/><path d="M146 660 Q150 560 154 660 Z" fill="#fff" opacity=".55"/>`}
+ if(S.one.camera!=='iso'){[[10,140],[10,250],[290,150],[290,260],[70,10],[232,10]].forEach(t=>{g+=ln(lerp([150,hy],t,.74),lerp([150,hy],t,.97),hud,1.6,.3)})}
+ g+=T(28,80,12,'Stage 2/5',600,'start')+T(150,80,14,'0:41.27',600)+T(150,124,34,'1,284',800)+T(150,140,11,'u/s',600);
+ g+=`<rect x="226" y="66" width="50" height="20" rx="10" fill="#12a866"/><text x="251" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" font-family="Archivo,sans-serif">−0.21</text>`;
+ const C={
+  yaw:()=>`<rect x="48" y="588" width="204" height="6" rx="3" fill="${hud}" opacity=".35"/><circle cx="196" cy="591" r="19" fill="${hud}" fill-opacity=".18" stroke="${hud}" stroke-width="2"/><path d="M70 583 l-8 8 8 8 M230 583 l8 8 -8 8" fill="none" stroke="${hud}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${T(150,566,12,'Drag to steer')}`,
+  side:()=>`<rect x="20" y="532" width="124" height="84" rx="18" fill="${hud}" fill-opacity=".16" stroke="${hud}" stroke-opacity=".55" stroke-dasharray="5 5"/><rect x="156" y="532" width="124" height="84" rx="18" fill="${hud}" fill-opacity=".04" stroke="${hud}" stroke-opacity=".35" stroke-dasharray="5 5"/><circle cx="96" cy="584" r="17" fill="${hud}" fill-opacity=".3"/>${T(82,556,12,'Hold left')}${T(218,556,12,'Hold right')}`,
+  lean:()=>`<circle cx="150" cy="580" r="46" fill="none" stroke="${hud}" stroke-opacity=".3" stroke-width="2"/><circle cx="150" cy="580" r="34" fill="${hud}" fill-opacity=".16" stroke="${hud}" stroke-width="3"/>${T(150,585,14,'Hold',700)}`,
+  line:()=>`<rect x="252" y="450" width="8" height="160" rx="4" fill="${hud}" opacity=".3"/><circle cx="256" cy="566" r="16" fill="${hud}" fill-opacity=".22" stroke="${hud}" stroke-width="2"/>${T(242,462,11,'High',600,'end')}${T(242,606,11,'Low',600,'end')}${T(140,600,12,'Thumb height picks the line')}`,
+  swipe:()=>`<path d="M48 574 l-12 14 12 14 M64 574 l-12 14 12 14 M236 574 l12 14 -12 14 M252 574 l12 14 -12 14" fill="none" stroke="${hud}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${[0,1,2,3,4].map(i=>`<rect x="${102+i*20}" y="590" width="8" height="${i===2?18:12}" rx="3" fill="${hud}" opacity="${i===2?.9:.35}"/>`).join('')}${T(150,570,12,'Swipe in the air')}`,
+  tilt:()=>`<g transform="translate(150 590) rotate(-16)"><rect x="-13" y="-24" width="26" height="48" rx="6" fill="${hud}" fill-opacity=".12" stroke="${hud}" stroke-width="2.5"/></g><path d="M112 566 q-14 26 0 50 M188 566 q14 26 0 50" fill="none" stroke="${hud}" stroke-width="2" opacity=".6"/>${T(150,552,12,'Tilt to steer, hold to grip')}`
+ };
+ g+=(C[ctl]||C.yaw)()+`<rect x="105" y="627" width="90" height="4" rx="2" fill="${hud}" opacity=".7"/></g><rect x="113" y="20" width="74" height="22" rx="11" fill="#000"/>`;
+ const ph=$('phone');ph.innerHTML=g;ph.classList.toggle('tap',(S.one.art||'mix')==='mix');
+ const camN={chase:'high chase',low:'low cinematic',fp:'first person',iso:'three-quarter'}[S.one.camera]||'high chase';
+ const artN={neon:'Neon night',dev:'Prototype grid',pastel:'Pastel dusk',concrete:'Concrete sky',cosmic:'Cosmic drift',ocean:'Water walls'}[ak];
+ $('cap').textContent=`${(OPT[ctl]||OPT.yaw).n} on a ${camN} camera, ${artN} world.`+((S.one.art||'mix')==='mix'?' Tap the phone for another world.':'');
+ $('icon').innerHTML=`<defs><linearGradient id="gic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.s1}"/><stop offset="1" stop-color="${a.tr}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gic)"/><polygon points="6,52 27,22 27,52" fill="${a.f1}"/><polygon points="58,52 37,22 37,52" fill="${a.f1}" opacity=".8"/><path d="M14 49 Q27 34 47 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+ $('appname').textContent=(OPT[S.one.name]||OPT.slip).n;
+}
+
+function fits(){return RULES.filter(r=>{try{return r[0]()}catch(e){return false}}).sort((x,y)=>(x[1]==='w'?0:x[1]==='i'?1:2)-(y[1]==='w'?0:y[1]==='i'?1:2))}
+function bench(){
+ const p=pts(),t=tierOf(p);
+ $('pts').textContent=p+' pts';$('tier').textContent=t;$('fill').style.width=Math.min(100,p/140*100)+'%';
+ $('dpts').textContent=p+' pts';$('dtier').textContent=t;
+ const v1=Object.values(S.many).filter(v=>v==='v1').length,lt=Object.values(S.many).filter(v=>v==='later').length;
+ $('counts').textContent=`${v1} features in v1, ${lt} saved for later. Effort is relative: 1 small, 5 very large.`;
+ const fl=fits();
+ $('fit').innerHTML=fl.length?fl.map(r=>`<li class="${r[1]==='w'?'wn':''}"><b>${r[1]==='w'?'Watch':r[1]==='i'?'Note':'Fits'}</b>${r[2]}</li>`).join(''):'<li>No clashes found.</li>';
+ $('more').textContent=fl.length>3?`${fl.length-3} more in the brief.`:'';
+ document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(S.preset===b.dataset.preset)));
+ document.querySelectorAll('[data-chip]').forEach(a=>{const f=F.find(x=>x.id===a.dataset.chip);a.classList.toggle('done',f.k==='one'?!!S.one[f.id]:f.o.some(o=>S.many[o.id]))});
+}
+function sync(){
+ document.querySelectorAll('[data-one]').forEach(b=>{const o=OPT[b.dataset.one];b.setAttribute('aria-pressed',String(S.one[o.f]===o.id))});
+ document.querySelectorAll('[data-many]').forEach(b=>b.setAttribute('aria-pressed',String(S.many[b.dataset.many]===b.dataset.v)));
+ document.querySelectorAll('[data-card]').forEach(c=>{c.dataset.st=S.many[c.dataset.card]||''});
+}
+function picksFor(m){
+ const out=[];
+ F.forEach(f=>{if(f.k==='one'){const o=OPT[S.one[f.id]];if(o&&o.m===m&&f.id!=='name'&&!(o.id==='off'))out.push([f.t+': '+o.n,'v1'])}else f.o.forEach(o=>{if(S.many[o.id]==='v1'&&o.m===m)out.push([o.n,'v1'])})});
+ if(m==='S')F.forEach(f=>{if(f.k==='many')f.o.forEach(o=>{if(S.many[o.id]==='later')out.push([o.n,'later'])})});
+ return out;
+}
+function plan(){
+ $('msl').innerHTML=MS.map(([m,n,g,gate])=>{const ps=picksFor(m);if(m==='M9'&&isOn('off')&&!ps.length)return `<li><span class="mt">${m}</span><div><h4>${n}</h4><p>Skipped: you picked offline first. Ghosts and maps still share as links.</p></div></li>`;return `<li><span class="mt">${m}</span><div><h4>${n}</h4><p>${g}</p><p class="gate"><b>Gate</b> ${gate}</p><div class="cl">${ps.length?ps.map(([t,s])=>`<span class="${s==='later'?'lt':''}">${t}</span>`).join(''):'<em>No picks land here yet.</em>'}</div></div></li>`}).join('');
+ $('ladder').innerHTML=LADDER.map(([h,sub,ids],i)=>`<div class="rung" style="border-top-color:color-mix(in srgb,var(--lag) ${100-i*15}%,var(--coral))"><h4>${h}</h4><p>${sub}</p><ul>${i===0?'<li>One run, then another</li>':''}${ids.map(id=>{const st=S.many[id];return `<li class="${st?'':'off'}">${OPT[id].n}${st==='later'?' <small>later</small>':''}</li>`}).join('')}</ul></div>`).join('');
+}
+function briefText(){
+ const nm=(OPT[S.one.name]||OPT.slip).n,p=pts();
+ let t=`# ${nm}: game direction\nA one-thumb, portrait surf racer with collectible cases, built as an iPhone Home Screen web app (PWA). No real money anywhere.\n\n## Core routes\n`;
+ F.filter(f=>f.k==='one'&&f.id!=='name').forEach(f=>{const o=OPT[S.one[f.id]];t+=`- ${f.t}: ${o?o.n+'. '+o.d:'(not picked)'}\n`});
+ t+=`\n## v1 build order\n`;
+ MS.forEach(([m,n,g,gate])=>{const ps=picksFor(m).filter(x=>x[1]==='v1');if(m==='S')return;t+=`\n### ${m} ${n}\n${g}\nGate: ${gate}\n`;ps.forEach(x=>{t+=`- ${x[0]}\n`})});
+ const later=picksFor('S');
+ t+=`\n## Later (seasons)\n`+(later.length?later.map(x=>`- ${x[0]}`).join('\n'):'- none')+'\n';
+ const fl=fits();
+ t+=`\n## Fit checks\n`+(fl.length?fl.map(r=>`- ${r[1]==='w'?'Watch':r[1]==='i'?'Note':'Fits'}: ${r[2]}`).join('\n'):'- No clashes found.')+'\n';
+ t+=`\n## Scope\n${p} effort points (${tierOf(p)}).\n\n## Fixed technical calls\n`+TECH.map(x=>`- ${x[0]}: ${x[1]}`).join('\n')+'\n';
+ return t;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function changed(){sync();bench();drawPhone();plan();$('brief').textContent=briefText();save()}
+function applyPreset(id){const pr=PRESETS.find(p=>p.id===id);const x=pr.p();S.one=x.one;S.many=x.many;S.preset=id;changed()}
+
+renderMenu();
+$('menu').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.one){const o=OPT[b.dataset.one];S.one[o.f]=o.id}
+ else if(b.dataset.many){const id=b.dataset.many,v=b.dataset.v;if(S.many[id]===v)delete S.many[id];else S.many[id]=v}
+ else return;
+ S.preset='';changed();
+});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(b)applyPreset(b.dataset.preset)});
+$('reset').addEventListener('click',()=>applyPreset('rec'));
+$('phone').addEventListener('click',()=>{if((S.one.art||'mix')==='mix'){S.world=((S.world||0)+1)%WORLDS.length;drawPhone();save()}});
+const copy=()=>{const txt=briefText(),msg=$('copied');const done=m=>{msg.textContent=m;$('copy').textContent=m==='Copied'?'Copied':'Copy brief';setTimeout(()=>{$('copy').textContent='Copy brief'},1800)};
+ try{navigator.clipboard.writeText(txt).then(()=>done('Copied')).catch(()=>{selectBrief();done('Selected: copy it from the box below.')})}catch(e){selectBrief();done('Selected: copy it from the box below.')}};
+const selectBrief=()=>{const r=document.createRange();r.selectNodeContents($('brief'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('brief').scrollIntoView({block:'nearest'})};
+$('copy').addEventListener('click',copy);$('copy2').addEventListener('click',copy);
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const baseRoll=()=>{const x=Math.random()*100;return x<79.92?0:x<95.9?1:x<99.1?2:x<99.74?3:4};
+const pull=st=>{st.c++;let r;if(Math.random()<.0026)r=4;else{const pT=st.c>=60?1:.0064+Math.max(0,st.c-40)*.05;if(Math.random()<pT)r=3;else{const x=Math.random()*99.1;r=x<79.92?0:x<95.9?1:2}}if(r>=3)st.c=0;return r};
+const NAMES=['Saltline','Glasswave','Koi Drift','Static','Lava Lamp','Tidepool','Voltage','Dune','Orbit','Paper Moon','Night Bus','Coral Code','Afterglow','Riptide'];
+const TYPES={boards:'board',trails:'trail',titles:'title',suits:'suit',paints:'ramp paint',finish:'finisher',tapes:'cassette',huds:'speedometer',stickers:'sticker',emotes:'ghost emote'};
+const WEAR=[[.07,'Mint'],[.15,'Clean'],[.38,'Ridden'],[.45,'Salted'],[1.01,'Weathered']];
+let spin=null;
+function finish(res){
+ spin=null;S.hist=[res,...(S.hist||[])].slice(0,24);
+ const types=Object.keys(TYPES).filter(k=>S.many[k]==='v1');const ty=TYPES[types[Math.floor(Math.random()*types.length)]]||'board';
+ const fl=Math.random(),wn=WEAR.find(w=>fl<w[0])[1],seed=Math.floor(Math.random()*1000),rare=[7,77,404,777,999].includes(seed),odo=Math.random()<.1;
+ $('drop').innerHTML=`<b style="color:${RAR[res].c}">${RAR[res].s} ${RAR[res].n}</b>: ${NAMES[Math.floor(Math.random()*NAMES.length)]} ${ty}. ${wn} ${fl.toFixed(3)}, seed ${seed}${rare?', a named pattern':''}${odo?', with odometer':''}.`;
+ $('pity').textContent=`Pity ${S.pc||0} of 60`;
+ $('hist').innerHTML=S.hist.map(r=>`<i style="background:${RAR[r].c}" title="${RAR[r].n}"></i>`).join('');save();
+}
+$('open').addEventListener('click',()=>{
+ const strip=$('strip');
+ if(spin){clearTimeout(spin.t);strip.style.transition='none';strip.style.transform=`translateX(${-spin.off}px)`;finish(spin.res);return}
+ const st={c:S.pc||0},res=pull(st);S.pc=st.c;
+ const tiles=Array.from({length:44},(_,i)=>i===38?res:baseRoll());
+ strip.innerHTML=tiles.map(r=>`<span class="tile" style="--c:${RAR[r].c}">${RAR[r].s}</span>`).join('');
+ strip.style.transition='none';strip.style.transform='translateX(0)';void strip.offsetWidth;
+ const off=38*70+32-$('reel').clientWidth/2+(Math.random()*36-18);
+ strip.style.transition=reduce?'none':'transform 4.2s cubic-bezier(.12,.72,.1,1)';strip.style.transform=`translateX(${-off}px)`;
+ spin={res,off,t:setTimeout(()=>finish(res),reduce?0:4300)};
+});
+function sim(){
+ const n=+$('cpd').value,N=3000,pulls=n*30;$('cpdv').textContent=n;
+ let ts=0,gs=0,bs=0,gp=0;
+ for(let i=0;i<N;i++){const st={c:0};let g=0;for(let j=0;j<pulls;j++){const r=pull(st);if(r===3)ts++;else if(r===4){gs++;g=1}if(r>=2)bs++}gp+=g}
+ const t=ts/N,go=gs/N;
+ $('simout').innerHTML=`<span>Tsunami: <b>${t.toFixed(1)}</b> a month, about one every ${Math.round(pulls/Math.max(t,.01))} cases with pity.</span><span>Golden: <b>${go.toFixed(2)}</b> a month; ${Math.round(gp/N*100)}% of players see one in month one.</span><span>Barrel or better: <b>${(bs/N).toFixed(1)}</b> a month.</span>`;
+}
+$('cpd').addEventListener('input',sim);
+
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ const src=(d&&d.one)?d:saved;
+ if(src&&src.one){S=Object.assign({one:{},many:{},preset:'',world:0,pc:0,hist:[]},src);changed()}else{S={one:{},many:{},preset:'rec',world:0,pc:0,hist:[]};applyPreset('rec')}
+ $('pity').textContent=`Pity ${S.pc||0} of 60`;
+ $('hist').innerHTML=(S.hist||[]).map(r=>`<i style="background:${RAR[r].c}" title="${RAR[r].n}"></i>`).join('');
+ $('strip').innerHTML=Array.from({length:12},()=>baseRoll()).map(r=>`<span class="tile" style="--c:${RAR[r].c}">${RAR[r].s}</span>`).join('');
+ sim();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
