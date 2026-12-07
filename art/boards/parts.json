@@ -1,0 +1,61 @@
+{
+  "name": "boards",
+  "units": "cm",
+  "axes": "x = width (rail to rail), y = length, nose toward +y, z = up. Origin of every board = deck top centre (centre of the outline's bounding box on the deck surface, z = 0 there). Board bottom and fins hang below z = 0; nose and tail rise above it (rocker).",
+  "scale_anchor": "contract (docs/ASSETS.md, Boards): ~145 cm long, ~42 cm wide, ~5 cm thick; pin narrower, fish wider",
+  "file": "public/models/boards.glb",
+  "max_tris": 3000,
+  "materials": {
+    "Deck":   {"color": "#e9e4d8", "faces": "top deck faces only, inside the rail line; UV0 = top-down planar projection of the flat outline: u 0..1 nose-to-tail, v 0..1 rail-to-rail, normalised to the Deck faces' bounding box"},
+    "Rail":   {"color": "#2a2e35", "faces": "the rounded rail band from the deck edge, around the rail apex, to the bottom edge"},
+    "Bottom": {"color": "#2f74b5", "faces": "flat bottom inside the bottom edge"},
+    "Fin":    {"color": "#1b1d21", "faces": "every fin face"}
+  },
+  "common": {
+    "thickness_cm": "centre line 4.5 at mid-length, tapering to ~2.1 at the nose and ~2.4 at the tail (foil); concave adds 0.7 at the deck edge, so ~5.2 at the rails mid-board",
+    "concave_cm": 0.7,
+    "rail": "soft down-rail: deck edge inset 0.42 x local thickness, apex at 42 % of thickness above the bottom, bottom edge inset 0.12 x thickness; 4 + 3 segments",
+    "rocker": "proper bend of the flat board along a rocker curve (thickness kept perpendicular), lift grows with (|y| / half length)^3",
+    "topology": "outline loop -> 8 rail rings -> quad grid fill (Coons patch) for deck and bottom, all quads; fins are thin foil slabs, 3 mm embedded into the bottom"
+  },
+  "parts": [
+    {
+      "name": "board_classic",
+      "shape": "rounded nose (~12 cm radius), squash tail (13 cm flat edge, ~4 cm corners), widest 10 cm forward of centre, thruster (3 fins)",
+      "size_cm": [42.0, 145.0, null],
+      "position_cm": [0, 0, 0],
+      "rocker_cm": {"nose": 7.0, "tail": 3.5},
+      "fins": [
+        {"name": "centre", "base_cm": 11.0, "depth_cm": 10.5, "trailing_edge_from_tail_cm": 8.0, "x_cm": 0, "cant_deg": 0},
+        {"name": "side",   "base_cm": 10.0, "depth_cm": 9.5, "trailing_edge_from_tail_cm": 25.0, "rail_inset_cm": 3.5, "cant_deg": 7, "toe_deg": 3, "mirrored": true}
+      ],
+      "outline_half_cm": [[0, 72.5], [6.5, 70.6], [11.6, 66.0], [15.6, 58.0], [18.6, 46.0], [20.4, 30.0], [21.0, 10.0], [20.6, -10.0], [19.3, -30.0], [17.0, -47.0], [14.2, -60.0], [12.5, -66.6], [11.2, -70.2], [9.3, -72.1], [6.4, -72.5], [0, -72.5]],
+      "grid_corners_cm": {"nose": [11.6, 66.0], "tail": [8.4, -72.3]}
+    },
+    {
+      "name": "board_pin",
+      "shape": "pointed nose (~2 cm tip radius), pin tail, narrow (36 cm), widest just forward of centre, single large fin",
+      "size_cm": [36.0, 148.0, null],
+      "position_cm": [0, 0, 0],
+      "rocker_cm": {"nose": 8.0, "tail": 4.0},
+      "fins": [
+        {"name": "single", "base_cm": 13.0, "depth_cm": 13.0, "trailing_edge_from_tail_cm": 11.0, "x_cm": 0, "cant_deg": 0}
+      ],
+      "outline_half_cm": [[0, 74.0], [2.3, 72.7], [5.2, 69.3], [9.2, 62.0], [13.2, 50.0], [16.3, 34.0], [17.8, 16.0], [18.0, 2.0], [17.4, -14.0], [15.7, -31.0], [12.8, -47.0], [9.2, -60.0], [5.6, -68.6], [2.6, -72.9], [0, -74.0]],
+      "grid_corners_cm": {"nose": [4.4, 70.6], "tail": [3.6, -71.9]}
+    },
+    {
+      "name": "board_fish",
+      "shape": "wide (45 cm) with a full round nose, swallow tail: two rounded lobes (~2.3 cm tip radius), 9 cm deep V notch with a rounded apex; 3 fins (two splayed side keels near the lobes, small centre trailer)",
+      "size_cm": [45.0, 142.0, null],
+      "position_cm": [0, 0, 0],
+      "rocker_cm": {"nose": 5.5, "tail": 2.5},
+      "fins": [
+        {"name": "side",   "base_cm": 13.0, "depth_cm": 8.0, "trailing_edge_from_tail_cm": 11.0, "rail_inset_cm": 4.5, "cant_deg": 8, "toe_deg": 2, "mirrored": true},
+        {"name": "centre", "base_cm": 7.0,  "depth_cm": 6.0, "trailing_edge_from_tail_cm": 15.5, "x_cm": 0, "cant_deg": 0}
+      ],
+      "outline_half_cm": [[0, 71.0], [7.6, 69.0], [13.2, 63.4], [17.4, 54.0], [20.4, 40.0], [22.1, 22.0], [22.5, 4.0], [21.9, -14.0], [20.3, -32.0], [17.8, -48.0], [15.4, -59.0], [13.8, -65.0], [13.0, -68.9], [11.8, -70.7], [10.3, -70.9], [8.9, -70.1], [4.6, -65.6], [2.0, -63.0], [0, -62.4]],
+      "grid_corners_cm": {"nose": [13.2, 63.4], "tail": [10.9, -71.0]}
+    }
+  ]
+}

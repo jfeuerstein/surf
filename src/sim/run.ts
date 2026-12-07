@@ -40,6 +40,7 @@ export interface MapData {
   gates: Gate[]; // stage boundaries in order; the last is the finish
   props: MapProp[];
   medals?: { gold: number; silver: number; bronze: number }; // seconds
+  author?: { log: number[]; time: number }; // the validating bot's run (assist 0, default physics): the gold ghost
 }
 
 export const MAX_RUN_TICKS = 10 * 60 * 100;

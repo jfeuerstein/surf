@@ -1,0 +1,167 @@
+{
+ "name": "fin_folder",
+ "units": "cm",
+ "axes": "front view (camera at -y): x right, z up, thickness on y. Build frame: handle centre at z 0 (handle runs z -5.4 to 5.85); positions are each part's bounding-box base centre in this frame (ground check off). The grip bone head is at (0, 0, -1.0), the middle of the slim grip zone with the index finger just under the flipper tab; build.py shifts everything up 1.0 so it is the exported origin (contract). Rest pose = open: fin blade up from the pivot at (0, 0, 4.6), cutting (trailing) edge on -x, flipper tab sticking out of the handle's -x edge as a guard. Closed = blade turned 180 degrees about the pivot (counter-clockwise seen from the front), tab then sticks out of the handle top on +x.",
+ "scale_anchor": "assumed: slim EDC folder, 11 cm handle and about 18 cm open (typical 3 in folders are 17-19 cm open)",
+ "overall_cm": [
+  3.24,
+  1.38,
+  17.51
+ ],
+ "max_tris": 15000,
+ "tol_cm": 0.06,
+ "pivot_cm": [
+  0,
+  0,
+  4.6
+ ],
+ "rig": {
+  "grip": "head (0, 0, -1.0) in the build frame = exported origin, root; handle, scales, hardware",
+  "blade": "head (0, 0, 4.6) in the build frame = pivot (5.6 above the exported origin), child of grip; turns about the pivot (y axis), 0 open, 180 closed"
+ },
+ "parts": [
+  {
+   "name": "blade",
+   "shape": "0.3 thick steel raked surf-fin blade standing on a straight base line 1.3 above the pivot (just clear of the handle head when open): 2.35 root chord, 6.2 deep, convex leading edge (spine, +x) and concave trailing edge (cutting edge, -x) sweeping back to the tip; under the base, shoulders step in to the round tang (r 0.95), a choil and the flipper tab (tip r 0.3 at 1.8 from the pivot, 210 deg); 1 mm chamfer on both faces of the trailing edge; thumb hole r 0.33 at (0.1, 7.2)",
+   "size_cm": [
+    3.06,
+    0.3,
+    8.71
+   ],
+   "position_cm": [
+    -0.33,
+    0,
+    3.4
+   ],
+   "color": "#d5dbe1",
+   "material": "brushed_metal",
+   "material_name": "Blade",
+   "bone": "blade",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "scale_front",
+   "shape": "G10 scale 0.35 thick, curved handle outline: r 1.25 head on the pivot, grip zone 1.7-1.9 wide, butt (r 0.85 at (0.5, -4.55)) kicked toward +x so the closed fin stays inside; 0.8 mm rounded edges; three slanted 0.08 deep wave grooves",
+   "size_cm": [
+    2.63,
+    0.35,
+    11.25
+   ],
+   "position_cm": [
+    0.065,
+    -0.375,
+    -5.4
+   ],
+   "color": "#20435e",
+   "material": "matte_plastic",
+   "material_name": "Handle",
+   "bone": "grip",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "scale_back",
+   "shape": "G10 scale 0.35 thick, curved handle outline: r 1.25 head on the pivot, grip zone 1.7-1.9 wide, butt (r 0.85 at (0.5, -4.55)) kicked toward +x so the closed fin stays inside; 0.8 mm rounded edges; three slanted 0.08 deep wave grooves",
+   "size_cm": [
+    2.63,
+    0.35,
+    11.25
+   ],
+   "position_cm": [
+    0.065,
+    0.375,
+    -5.4
+   ],
+   "color": "#20435e",
+   "material": "matte_plastic",
+   "material_name": "Handle",
+   "bone": "grip",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "washers",
+   "shape": "two bronze pivot washers r 0.62, 0.05 thick, between the blade and each scale",
+   "size_cm": [
+    1.24,
+    0.4,
+    1.24
+   ],
+   "position_cm": [
+    0,
+    0,
+    3.98
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": null
+  },
+  {
+   "name": "collars",
+   "shape": "two bronze collar rings r 0.55, 0.04 thick, on the scale faces under the pivot screws",
+   "size_cm": [
+    1.1,
+    1.18,
+    1.1
+   ],
+   "position_cm": [
+    0,
+    0,
+    4.05
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "spacer",
+   "shape": "bronze butt spacer, pill 1.3 x 0.9 seen from the front centred (0.5, -4.55), 0.4 thick, between the scales",
+   "size_cm": [
+    1.3,
+    0.4,
+    0.9
+   ],
+   "position_cm": [
+    0.5,
+    0,
+    -5.0
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "screws",
+   "shape": "pivot screw heads r 0.4 x 0.1 with a star recess on both collars, butt screw heads r 0.26 x 0.08 on both scales at (0.5, -4.55)",
+   "size_cm": [
+    1.16,
+    1.38,
+    9.81
+   ],
+   "position_cm": [
+    0.18,
+    0,
+    -4.81
+   ],
+   "color": "#2a2d31",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "grip",
+   "attaches_to": [
+    "collars",
+    "scale_front",
+    "scale_back"
+   ]
+  }
+ ]
+}

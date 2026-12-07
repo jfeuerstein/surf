@@ -1,0 +1,458 @@
+{
+ "name": "case",
+ "units": "cm",
+ "axes": "x = width (left to right seen from the front), y = depth, FRONT FACES +Y (contract: Blender +Y = three.js forward -Z), z = up; origin = bottom centre. Rest pose = closed, latches closed. Hinge axis at the back edge: y -15.3, z 11.0.",
+ "scale_anchor": "contract: sturdy loot case about 45 x 30 x 18 cm (shell 44 x 29, seam rims 45 x 30, lid ribs top out at 18)",
+ "overall_cm": [
+  45.2,
+  32.85,
+  18.0
+ ],
+ "max_tris": 8000,
+ "tol_cm": 0.1,
+ "bones": {
+  "body": "root, head at origin",
+  "lid": "child of body, head on the hinge axis (0, -15.3, 11.0)",
+  "latch_L": "child of body, head on its hinge (-14, 16.2, 8.0)",
+  "latch_R": "child of body, head on its hinge (14, 16.2, 8.0)"
+ },
+ "keyhole_cm": [
+  0,
+  15.3,
+  14.6
+ ],
+ "parts": [
+  {
+   "name": "bumper",
+   "bone": "body",
+   "shape": "rubber skirt round the base, rounded rect r 3.9, 0.4 bevel",
+   "size_cm": [
+    44.8,
+    29.8,
+    1.4
+   ],
+   "position_cm": [
+    0,
+    0,
+    0
+   ],
+   "color": "#1b1d21",
+   "material": "rubber",
+   "material_name": "Trim",
+   "attaches_to": null
+  },
+  {
+   "name": "body_shell",
+   "bone": "body",
+   "shape": "moulded lower shell, rounded rect r 3.5, 0.5 bevel; open cavity 40 x 25 r 2.5 from z 6.0 up",
+   "size_cm": [
+    44,
+    29,
+    10.3
+   ],
+   "position_cm": [
+    0,
+    0,
+    0.6
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": "bumper"
+  },
+  {
+   "name": "body_rim",
+   "bone": "body",
+   "shape": "seam rim ring 45 x 30 r 4, hole 41.6 x 26.6, 0.4 bevel",
+   "size_cm": [
+    45,
+    30,
+    1.6
+   ],
+   "position_cm": [
+    0,
+    0,
+    9.4
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": "body_shell"
+  },
+  {
+   "name": "body_ribs",
+   "bone": "body",
+   "shape": "12 vertical ribs 1.4 wide, 0.6 proud: front and back at x +-9.5, +-18.5; ends at y +-7",
+   "size_cm": [
+    45.2,
+    30.2,
+    7.8
+   ],
+   "position_cm": [
+    0,
+    0,
+    1.6
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": [
+    "body_shell",
+    "body_rim"
+   ]
+  },
+  {
+   "name": "gasket",
+   "bone": "body",
+   "shape": "rubber seal ring straddling the seam, shows in the bevel groove",
+   "size_cm": [
+    44.6,
+    29.6,
+    0.6
+   ],
+   "position_cm": [
+    0,
+    0,
+    10.7
+   ],
+   "color": "#1b1d21",
+   "material": "rubber",
+   "material_name": "Trim",
+   "attaches_to": [
+    "body_rim",
+    "body_shell"
+   ]
+  },
+  {
+   "name": "latch_mounts",
+   "bone": "body",
+   "shape": "two hinge blocks under the latches at x +-14",
+   "size_cm": [
+    32.4,
+    2.0,
+    1.4
+   ],
+   "position_cm": [
+    0,
+    15.3,
+    6.2
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": "body_shell"
+  },
+  {
+   "name": "handle_lugs",
+   "bone": "body",
+   "shape": "two pivot lugs at x +-6.6",
+   "size_cm": [
+    15.0,
+    2.0,
+    2.6
+   ],
+   "position_cm": [
+    0,
+    15.3,
+    6.8
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": [
+    "body_shell",
+    "body_rim"
+   ]
+  },
+  {
+   "name": "handle",
+   "bone": "body",
+   "shape": "folded U handle, rubber grip bar 2 cm tall, arms run into the lugs",
+   "size_cm": [
+    14.6,
+    1.4,
+    5.6
+   ],
+   "position_cm": [
+    0,
+    15.9,
+    3.4
+   ],
+   "color": "#1b1d21",
+   "material": "rubber",
+   "material_name": "Trim",
+   "attaches_to": "handle_lugs"
+  },
+  {
+   "name": "hinge_body",
+   "bone": "body",
+   "shape": "two body knuckles r 0.75 on the hinge axis at x +-13",
+   "size_cm": [
+    29,
+    1.5,
+    1.5
+   ],
+   "position_cm": [
+    0,
+    -15.3,
+    10.25
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": [
+    "body_rim",
+    "lid_rim",
+    "gasket"
+   ]
+  },
+  {
+   "name": "glow_bed",
+   "bone": "body",
+   "shape": "light bed filling the cavity floor",
+   "size_cm": [
+    39.6,
+    24.6,
+    1.4
+   ],
+   "position_cm": [
+    0,
+    0,
+    6.0
+   ],
+   "color": "#6ff3ff",
+   "material": "emissive",
+   "material_name": "Glow",
+   "attaches_to": "body_shell"
+  },
+  {
+   "name": "lid_rim",
+   "bone": "lid",
+   "shape": "seam rim ring, as body_rim",
+   "size_cm": [
+    45,
+    30,
+    1.6
+   ],
+   "position_cm": [
+    0,
+    0,
+    11.0
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": [
+    "body_rim",
+    "gasket"
+   ]
+  },
+  {
+   "name": "lid_shell",
+   "bone": "lid",
+   "shape": "lid, rounded rect r 3.5, 1.4 cm rounded top edge; underside cavity 40 x 25 to z 15.5; emblem recess 16 x 9 r 1.5, 0.5 deep in the top",
+   "size_cm": [
+    44,
+    29,
+    6.4
+   ],
+   "position_cm": [
+    0,
+    0,
+    11.1
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": [
+    "lid_rim",
+    "gasket"
+   ]
+  },
+  {
+   "name": "lid_ribs",
+   "bone": "lid",
+   "shape": "two top ribs 34 x 1.6 at y +-9.5, four front ribs continuing the body ribs",
+   "size_cm": [
+    38.4,
+    25.4,
+    5.4
+   ],
+   "position_cm": [
+    0,
+    2.4,
+    12.6
+   ],
+   "color": "#22384c",
+   "material": "matte_plastic",
+   "material_name": "Shell",
+   "attaches_to": [
+    "lid_shell",
+    "lid_rim"
+   ]
+  },
+  {
+   "name": "emblem_plate",
+   "bone": "lid",
+   "shape": "dark plate in the recess, top 0.2 below the lid top",
+   "size_cm": [
+    15.2,
+    8.2,
+    0.4
+   ],
+   "position_cm": [
+    0,
+    0,
+    16.9
+   ],
+   "color": "#1b1d21",
+   "material": "rubber",
+   "material_name": "Trim",
+   "attaches_to": "lid_shell"
+  },
+  {
+   "name": "emblem",
+   "bone": "lid",
+   "shape": "wave-crest relief on the plate, reads upright from the front",
+   "size_cm": [
+    6.3,
+    5.0,
+    0.25
+   ],
+   "position_cm": [
+    0,
+    0,
+    17.2
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": "emblem_plate"
+  },
+  {
+   "name": "catches",
+   "bone": "lid",
+   "shape": "two catch blocks the latch hooks sit on",
+   "size_cm": [
+    32.0,
+    1.2,
+    1.0
+   ],
+   "position_cm": [
+    0,
+    14.9,
+    13.6
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": "lid_shell"
+  },
+  {
+   "name": "lock",
+   "bone": "lid",
+   "shape": "round lock bezel r 1.7 on the lid front, vertical keyhole slot 0.55 x 2.5, 0.6 deep",
+   "size_cm": [
+    3.4,
+    1.0,
+    3.4
+   ],
+   "position_cm": [
+    0,
+    14.8,
+    12.9
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": "lid_shell"
+  },
+  {
+   "name": "hinge_lid",
+   "bone": "lid",
+   "shape": "four lid knuckles at x +-10 and +-16",
+   "size_cm": [
+    35,
+    1.5,
+    1.5
+   ],
+   "position_cm": [
+    0,
+    -15.3,
+    10.25
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": [
+    "lid_rim",
+    "hinge_body",
+    "body_rim",
+    "gasket"
+   ]
+  },
+  {
+   "name": "glow_lid",
+   "bone": "lid",
+   "shape": "light panel on the lid cavity ceiling",
+   "size_cm": [
+    39.6,
+    24.6,
+    0.8
+   ],
+   "position_cm": [
+    0,
+    0,
+    14.7
+   ],
+   "color": "#6ff3ff",
+   "material": "emissive",
+   "material_name": "Glow",
+   "attaches_to": "lid_shell"
+  },
+  {
+   "name": "latch_L",
+   "bone": "latch_L",
+   "shape": "flip latch plate 5.4 x 7.2, hinge knuckle at the bottom, hook over the catch, raised spine",
+   "size_cm": [
+    5.4,
+    1.95,
+    7.85
+   ],
+   "position_cm": [
+    -14,
+    15.875,
+    7.45
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": [
+    "latch_mounts",
+    "catches"
+   ]
+  },
+  {
+   "name": "latch_R",
+   "bone": "latch_R",
+   "shape": "mirror of latch_L",
+   "size_cm": [
+    5.4,
+    1.95,
+    7.85
+   ],
+   "position_cm": [
+    14,
+    15.875,
+    7.45
+   ],
+   "color": "#d9a441",
+   "material": "brushed_metal",
+   "material_name": "Latch",
+   "attaches_to": [
+    "latch_mounts",
+    "catches"
+   ]
+  }
+ ]
+}

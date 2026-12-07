@@ -1,0 +1,301 @@
+// The rider on screen: Blender surfer + board, posed from the sim state, with clip blending,
+// a cosmetic trail and the equipped holdable in the right hand.
+import * as THREE from 'three';
+import { instance, materialsByName, ModelInstance, loadGLB } from './models';
+import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish } from './skins';
+import { S } from './units';
+
+export interface TrailSpec {
+  c1: number;
+  c2: number;
+  style: number; // 0 ribbon, 1 dashes, 2 spectrum, 3 sparks
+  width: number;
+}
+export interface Loadout {
+  boardShape: 'classic' | 'pin' | 'fish';
+  pattern: PatternSpec;
+  suit: SuitSpec;
+  trail: TrailSpec;
+  holdable: { model: string; finish: FinishSpec } | null;
+}
+
+export interface RiderPose {
+  pos: THREE.Vector3; // hull centre, three coords (m)
+  vel: THREE.Vector3; // three coords (u/s, unscaled)
+  up: THREE.Vector3; // target up (surf normal or world up), three coords
+  surfing: boolean;
+  air: number; // seconds airborne
+  turn: number; // yaw rate, deg/s (+ left)
+  speed: number; // horizontal u/s
+}
+
+const TRAIL_N = 48;
+
+/** A board mesh from boards.glb with its deck pattern applied (own material copies). */
+export async function makeBoard(shape: Loadout['boardShape'], pattern: PatternSpec): Promise<THREE.Object3D | null> {
+  const g = await loadGLB('boards.glb');
+  if (!g) return null;
+  const src = g.scene.getObjectByName('board_' + shape) ?? g.scene.getObjectByName('board_classic');
+  if (!src) return null;
+  const b = src.clone(true);
+  b.position.set(0, 0, 0);
+  b.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh) {
+      m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      for (const mat of mats) if (mat.name.startsWith('Deck')) applyDeckPattern(mat as THREE.MeshStandardMaterial, pattern);
+      m.frustumCulled = false;
+    }
+  });
+  return b;
+}
+
+export class Rider {
+  root = new THREE.Group();
+  private body = new THREE.Group(); // oriented: -Z forward along travel, +Y up from the board
+  private board: THREE.Object3D | null = null;
+  private surfer: ModelInstance | null = null;
+  private actions = new Map<string, THREE.AnimationAction>();
+  private holdable: ModelInstance | null = null;
+  private holdActions = new Map<string, THREE.AnimationAction>();
+  private upS = new THREE.Vector3(0, 1, 0);
+  private qS = new THREE.Quaternion();
+  private lean = 0;
+  private landT = 1;
+  inspecting = 0; // seconds left
+  private trail: THREE.Mesh;
+  private trailPts: THREE.Vector3[] = [];
+  private trailMat: THREE.ShaderMaterial;
+  private placeholder: THREE.Mesh;
+  ready: Promise<void>;
+  readonly ghost: boolean;
+
+  constructor(public loadout: Loadout, opts: { ghost?: boolean } = {}) {
+    this.ghost = !!opts.ghost;
+    this.root.add(this.body);
+    this.placeholder = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    this.placeholder.position.y = 0.8;
+    this.body.add(this.placeholder);
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3));
+    tg.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2), 1));
+    const idx: number[] = [];
+    for (let i = 0; i < TRAIL_N - 1; i++) {
+      const a = i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+    tg.setIndex(idx);
+    const at = tg.getAttribute('aT') as THREE.BufferAttribute;
+    for (let i = 0; i < TRAIL_N; i++) {
+      at.setX(i * 2, i / (TRAIL_N - 1));
+      at.setX(i * 2 + 1, i / (TRAIL_N - 1));
+    }
+    this.trailMat = new THREE.ShaderMaterial({
+      uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uStyle: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: this.ghost ? 0.35 : 1 } },
+      vertexShader: `attribute float aT; varying float vT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
+      fragmentShader: `uniform vec3 uC1, uC2; uniform float uStyle, uTime, uAlpha; varying float vT;
+        vec3 hsv(float h){ return clamp(abs(mod(h*6.0+vec3(0,4,2),6.0)-3.0)-1.0,0.0,1.0); }
+        void main(){
+          float a = (1.0 - vT) * (1.0 - vT) * 0.6;
+          vec3 c = mix(uC1, uC2, vT);
+          if (uStyle > 0.5 && uStyle < 1.5) a *= step(0.45, fract(vT * 14.0 - uTime * 3.0));
+          else if (uStyle > 1.5 && uStyle < 2.5) c = hsv(fract(vT * 1.5 - uTime * 0.4));
+          else if (uStyle > 2.5) a *= step(0.7, fract(sin(floor(vT * 60.0) * 91.7 + floor(uTime*20.0)) * 437.5));
+          gl_FragColor = vec4(c, a * uAlpha);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    this.trail = new THREE.Mesh(tg, this.trailMat);
+    this.trail.frustumCulled = false;
+    this.ready = this.load();
+  }
+
+  get trailMesh(): THREE.Mesh {
+    return this.trail;
+  }
+
+  private async load() {
+    const [surf, boards] = await Promise.all([instance('surfer.glb'), loadGLB('boards.glb')]);
+    if (boards) this.setBoard(this.loadout.boardShape, this.loadout.pattern);
+    if (surf) {
+      this.surfer = surf;
+      this.body.remove(this.placeholder);
+      this.body.add(surf.root);
+      applySuit(materialsByName(surf.root), this.loadout.suit);
+      if (surf.mixer) {
+        for (const c of surf.clips) {
+          const a = surf.mixer.clipAction(c);
+          a.play();
+          a.setEffectiveWeight(c.name === 'ride' ? 1 : 0);
+          if (c.name === 'land') {
+            a.setLoop(THREE.LoopOnce, 1);
+            a.clampWhenFinished = true;
+          }
+          this.actions.set(c.name, a);
+        }
+      }
+    }
+    this.setTrail(this.loadout.trail);
+    await this.setHoldable(this.loadout.holdable);
+    if (this.ghost) this.makeGhostly(this.root);
+  }
+
+  private makeGhostly(o: THREE.Object3D) {
+    o.traverse((x) => {
+      const m = x as THREE.Mesh;
+      if (m.isMesh && m !== this.trail) {
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const mat of mats) {
+          mat.transparent = true;
+          mat.opacity = 0.38;
+          mat.depthWrite = false;
+        }
+      }
+    });
+  }
+
+  async setBoard(shape: Loadout['boardShape'], pattern: PatternSpec) {
+    const b = await makeBoard(shape, pattern);
+    if (!b) return;
+    if (this.board) this.body.remove(this.board);
+    this.board = b;
+    this.body.add(b);
+    this.loadout.boardShape = shape;
+    this.loadout.pattern = pattern;
+    if (this.ghost) this.makeGhostly(b);
+  }
+
+  setSuit(s: SuitSpec) {
+    this.loadout.suit = s;
+    if (this.surfer) applySuit(materialsByName(this.surfer.root), s);
+  }
+
+  setTrail(t: TrailSpec) {
+    this.loadout.trail = t;
+    this.trailMat.uniforms.uC1.value.setHex(t.c1);
+    this.trailMat.uniforms.uC2.value.setHex(t.c2);
+    this.trailMat.uniforms.uStyle.value = t.style;
+  }
+
+  async setHoldable(h: Loadout['holdable']) {
+    this.loadout.holdable = h;
+    if (this.holdable) this.holdable.root.removeFromParent();
+    this.holdable = null;
+    this.holdActions.clear();
+    if (!h) return;
+    const inst = await instance(`holdables/${h.model}.glb`);
+    if (!inst) return;
+    applyFinish(materialsByName(inst.root), h.finish);
+    this.holdable = inst;
+    const socket = this.surfer?.root.getObjectByName('socket_R');
+    if (socket) socket.add(inst.root);
+    else {
+      inst.root.position.set(0.35, 1.0, 0.1);
+      this.body.add(inst.root);
+    }
+    if (inst.mixer) {
+      for (const c of inst.clips) {
+        const a = inst.mixer.clipAction(c);
+        if (c.name !== 'idle') {
+          a.setLoop(THREE.LoopOnce, 1);
+          a.clampWhenFinished = false;
+        }
+        this.holdActions.set(c.name, a);
+      }
+      this.holdActions.get('idle')?.play();
+    }
+  }
+
+  /** Start an inspect (rare variant with probability or when asked). Returns its length (s). */
+  inspect(rare: boolean): number {
+    if (!this.holdable || this.inspecting > 0) return 0;
+    const a = this.holdActions.get(rare ? 'inspect_rare' : 'inspect') ?? this.holdActions.get('inspect');
+    if (!a) return 0;
+    this.holdActions.get('idle')?.stop();
+    a.reset().play();
+    this.inspecting = a.getClip().duration;
+    return this.inspecting;
+  }
+
+  land(impact: number) {
+    if (impact < 250) return;
+    this.landT = 0;
+    const a = this.actions.get('land');
+    if (a) a.reset().play();
+  }
+
+  update(p: RiderPose, dt: number, time: number) {
+    // smooth the up vector toward the surface normal (or world up in the air)
+    const k = 1 - Math.exp(-dt * (p.surfing ? 16 : 5));
+    this.upS.lerp(p.up, k).normalize();
+    // forward: horizontal velocity, projected onto the board plane
+    const fwd = new THREE.Vector3(p.vel.x, 0, p.vel.z);
+    if (fwd.lengthSq() < 1) fwd.set(0, 0, -1);
+    fwd.normalize();
+    fwd.addScaledVector(this.upS, -fwd.dot(this.upS)).normalize();
+    const z = fwd.clone().negate();
+    const x = new THREE.Vector3().crossVectors(this.upS, z).normalize();
+    const y = new THREE.Vector3().crossVectors(z, x);
+    const m = new THREE.Matrix4().makeBasis(x, y, z);
+    const q = new THREE.Quaternion().setFromRotationMatrix(m);
+    // bank into turns while airborne
+    this.lean += (Math.max(-1, Math.min(1, p.turn / 160)) - this.lean) * Math.min(1, dt * 6);
+    if (!p.surfing) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.lean * 0.35));
+    this.qS.slerp(q, 1 - Math.exp(-dt * 14));
+    this.body.quaternion.copy(this.qS);
+    // board sits on the surface under the hull: centre minus up * support distance
+    const sup = (16 * Math.hypot(this.upS.x, this.upS.z) + 36 * Math.abs(this.upS.y)) * S;
+    this.root.position.copy(p.pos).addScaledVector(this.upS, -(sup - 0.02));
+
+    // clip weights
+    if (this.actions.size) {
+      const carve = p.surfing ? Math.max(-1, Math.min(1, p.turn / 90)) : 0;
+      const tuck = Math.max(0, Math.min(1, (p.speed - 1500) / 1200)) * (p.surfing ? 1 : 0.5);
+      const air = p.surfing ? 0 : Math.min(1, Math.max(0, (p.air - 0.15) * 3));
+      const insp = this.inspecting > 0 ? 1 : 0;
+      this.landT = Math.min(1, this.landT + dt / 0.4);
+      const w = (n: string, v: number) => this.actions.get(n)?.setEffectiveWeight(v);
+      const toe = Math.max(0, -carve), heel = Math.max(0, carve);
+      const others = Math.min(1, toe + heel + tuck + air);
+      w('carve_toe', toe * (1 - air));
+      w('carve_heel', heel * (1 - air));
+      w('tuck', tuck * (1 - air));
+      w('air', air);
+      w('land', this.landT < 1 ? 1 - this.landT : 0);
+      w('inspect_hold', insp * 0.9);
+      w('ride', Math.max(0.1, 1 - others));
+      this.surfer!.mixer?.update(dt);
+    }
+    if (this.holdable?.mixer) {
+      this.holdable.mixer.update(dt);
+      if (this.inspecting > 0) {
+        this.inspecting -= dt;
+        if (this.inspecting <= 0) this.holdActions.get('idle')?.reset().play();
+      }
+    }
+
+    // trail from the board tail
+    const tail = new THREE.Vector3(0, 0.05, 0.72).applyQuaternion(this.qS).add(this.root.position);
+    this.trailPts.unshift(tail);
+    if (this.trailPts.length > TRAIL_N) this.trailPts.length = TRAIL_N;
+    const pa = this.trail.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const side = new THREE.Vector3(1, 0, 0).applyQuaternion(this.qS).multiplyScalar(this.loadout.trail.width * 0.5);
+    for (let i = 0; i < TRAIL_N; i++) {
+      const pt = this.trailPts[Math.min(i, this.trailPts.length - 1)];
+      const wv = 1 - i / TRAIL_N;
+      pa.setXYZ(i * 2, pt.x - side.x * wv, pt.y - side.y * wv, pt.z - side.z * wv);
+      pa.setXYZ(i * 2 + 1, pt.x + side.x * wv, pt.y + side.y * wv, pt.z + side.z * wv);
+    }
+    pa.needsUpdate = true;
+    this.trailMat.uniforms.uTime.value = time;
+  }
+
+  resetTrail() {
+    this.trailPts.length = 0;
+  }
+}

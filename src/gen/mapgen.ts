@@ -240,6 +240,7 @@ function buildMap(seed: number, tier: number, opts: GenOptions, attempt: number,
   if ((!check.finished || check.respawns > 0) && !force) return null;
   const T = check.time;
   map.medals = { gold: round1(T * 1.0), silver: round1(T * 1.12), bronze: round1(T * 1.3) };
+  map.author = { log: check.log, time: T };
   return map;
 }
 
@@ -346,17 +347,32 @@ function overlaps(b: { x0: number; y0: number; x1: number; y1: number; z0: numbe
 }
 
 function scatterProps(rng: Rng, route: V3[], props: MapProp[]) {
+  // scenery only (no collision): sea stacks and beacons well clear of the whole course, rising from below
   const kinds = ['prop_rock', 'prop_rock', 'prop_spire', 'prop_beacon'];
-  const n = Math.min(70, Math.floor(route.length / 6));
-  for (let i = 0; i < n; i++) {
+  const n = Math.min(60, Math.floor(route.length / 6));
+  const sparse = route.filter((_, i) => i % 6 === 0);
+  const CLEAR = 4200;
+  let tries = 0;
+  for (let i = 0; i < n && tries < n * 6; tries++) {
     const p = route[rng.int(0, route.length - 1)];
     const ang = rng.range(0, Math.PI * 2);
-    const d = rng.range(4500, 16000);
+    const d = rng.range(5000, 15000);
+    const x = p.x + Math.cos(ang) * d, y = p.y + Math.sin(ang) * d;
+    let ok = true;
+    for (const q of sparse) {
+      const dx = q.x - x, dy = q.y - y;
+      if (dx * dx + dy * dy < CLEAR * CLEAR) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok) continue;
+    i++;
     props.push({
       kind: rng.pick(kinds),
-      pos: { x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d, z: p.z + rng.range(-3500, 1200) },
+      pos: { x, y, z: p.z + rng.range(-4200, -900) },
       rot: rng.range(0, Math.PI * 2),
-      scale: rng.range(0.8, 2.4),
+      scale: rng.range(0.8, 2.2),
     });
   }
 }

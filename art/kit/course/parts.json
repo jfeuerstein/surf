@@ -1,0 +1,170 @@
+{
+ "name": "kit",
+ "units": "cm",
+ "axes": "x = width, y = travel direction (FORWARD = +Y, contract: Blender +Y = three.js forward -Z), z = up. Every piece is its own mesh object with its node at the world origin; position_cm is where the bottom centre of the piece's box sits relative to that origin.",
+ "scale_anchor": "contract: pad 6 x 6 m top 0.6 m thick, gate 7 m outer diameter, landing 10 m wide, portal 9 m diameter, rock ~12 m, beacon ~20 m, spire ~25 m",
+ "max_tris_per_piece": 4000,
+ "materials": {
+  "Frame": "#e9edf0 painted panel",
+  "Trim": "#2b3542 dark trim",
+  "Glow": "#4ff0ff emissive (game sets it per theme)",
+  "Rock": "#9a8571 sandstone",
+  "Crystal": "#7be8f2 crystal"
+ },
+ "parts": [
+  {
+   "name": "start_pad",
+   "origin": "top centre (deck top at z = 0)",
+   "shape": "6 x 6 x 0.6 m slab, 8 cm bevel, dark side band, glow line on the open front face; rails 1.18 m tall on back and both sides (posts every 1.9 m, top rail, glow bar); deck inlay with three glow launch chevrons pointing +Y and a glow start line",
+   "size_cm": [
+    600,
+    600,
+    178
+   ],
+   "position_cm": [
+    0,
+    0,
+    -60
+   ],
+   "materials": [
+    "Frame",
+    "Trim",
+    "Glow"
+   ],
+   "tol_cm": 2,
+   "attaches_to": null
+  },
+  {
+   "name": "gate_ring",
+   "origin": "ring centre",
+   "shape": "ring in the XZ plane, r 2.9 to 3.5 m, 0.5 m deep, chamfered; glow band on the inner face, recessed glow channel on both faces; four dark clamps at the diagonals with glow pads",
+   "size_cm": [
+    700,
+    70,
+    700
+   ],
+   "position_cm": [
+    0,
+    0,
+    -350
+   ],
+   "materials": [
+    "Frame",
+    "Trim",
+    "Glow"
+   ],
+   "tol_cm": 2,
+   "attaches_to": null
+  },
+  {
+   "name": "finish_arch",
+   "origin": "base centre",
+   "shape": "PI-shaped frame 13.2 x 8 m, 1 m deep, 10.6 m clear opening with chamfered inner corners, 10 cm bevel; glow band round the opening on both faces, checker band on the header, dark feet, two lamps on top",
+   "size_cm": [
+    1360,
+    150,
+    870
+   ],
+   "position_cm": [
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "Frame",
+    "Trim",
+    "Glow"
+   ],
+   "tol_cm": 2,
+   "attaches_to": null
+  },
+  {
+   "name": "portal_ring",
+   "origin": "ring centre",
+   "shape": "ring in the XZ plane, r 3.5 to 4.5 m (9 m diameter), 1.2 m deep; glowing inner face, dark inner lip, glow channel on both faces; eight dark fins at 22.5 + 45k degrees out to r 5.3 m with glow tips",
+   "size_cm": [
+    988.5,
+    120,
+    988.5
+   ],
+   "position_cm": [
+    0,
+    0,
+    -494.25
+   ],
+   "materials": [
+    "Frame",
+    "Trim",
+    "Glow"
+   ],
+   "tol_cm": 3,
+   "attaches_to": null
+  },
+  {
+   "name": "prop_rock",
+   "origin": "centre of the flat top (top at z = 0), so things can stand on it",
+   "shape": "low-poly faceted floating island chunk: flat irregular top ~12 m wide, slight overhanging rim, tapering underside to a main stalactite ~9 m down plus four smaller ones, three crystal shards; seeded jitter, flat shaded",
+   "size_cm": [
+    1268,
+    1222,
+    900
+   ],
+   "position_cm": [
+    -18,
+    7,
+    -900
+   ],
+   "materials": [
+    "Rock",
+    "Crystal"
+   ],
+   "tol_cm": 20,
+   "attaches_to": null,
+   "scale_anchor": "contract ~12 m wide; procedural (seed 11), numbers measured from the build"
+  },
+  {
+   "name": "prop_beacon",
+   "origin": "base centre",
+   "shape": "octagonal buoy tower 20 m: dark float with glow band, tapering white tower with dark rings and glow strips, gallery, glowing lamp house with bars, pointed cap, antenna with glow tip",
+   "size_cm": [
+    554,
+    554,
+    2000
+   ],
+   "position_cm": [
+    0,
+    0,
+    0
+   ],
+   "materials": [
+    "Frame",
+    "Trim",
+    "Glow"
+   ],
+   "tol_cm": 3,
+   "attaches_to": null
+  },
+  {
+   "name": "prop_spire",
+   "origin": "base centre",
+   "shape": "faceted crystal cluster ~25 m on a low faceted rock mound: one tall hexagonal crystal and seven smaller ones leaning out; seeded jitter, flat shaded",
+   "size_cm": [
+    1185,
+    1230,
+    2507
+   ],
+   "position_cm": [
+    -30,
+    41,
+    0
+   ],
+   "materials": [
+    "Rock",
+    "Crystal"
+   ],
+   "tol_cm": 20,
+   "attaches_to": null,
+   "scale_anchor": "contract ~25 m; procedural (seed 5), numbers measured from the build"
+  }
+ ]
+}

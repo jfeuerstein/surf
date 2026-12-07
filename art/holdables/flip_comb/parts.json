@@ -1,0 +1,20 @@
+{
+  "name": "flip_comb",
+  "units": "cm",
+  "axes": "x = handle width (left to right in the front view), y = thickness (front face is -y), z = up along the length; origin = centre of the bottom of the handles. Rest pose = open: comb up, both handles down, pivot at z 12.4. Parts are built and checked in this frame; build.py then shifts everything so the grip bone head (z 6.5, mid-handle) is the exported origin.",
+  "scale_anchor": "assumed: balisong-style trainer comb, handles 13 cm, about 23 cm open (typical retail trainers are 22-24 cm open)",
+  "overall_cm": [1.7, 1.32, 22.55],
+  "max_tris": 15000,
+  "pivot_cm": [0, 0, 12.4],
+  "parts": [
+    {"name": "handle_safe", "shape": "1.5 cm wide handle, gentle waist, round ends, two skeleton slots", "size_cm": [1.5, 0.36, 13.0], "position_cm": [0, -0.34, 0], "color": "#d9a52b", "material": "brushed_metal", "material_name": "Handle", "attaches_to": null},
+    {"name": "handle_bite", "shape": "mirror of handle_safe on the other side of the comb", "size_cm": [1.5, 0.36, 13.0], "position_cm": [0, 0.34, 0], "color": "#d9a52b", "material": "brushed_metal", "material_name": "Handle", "attaches_to": "washer_bite"},
+    {"name": "washer_safe", "shape": "bronze washer disc on the pivot axis", "size_cm": [1.1, 0.04, 1.1], "position_cm": [0, -0.14, 11.85], "color": "#c08a4e", "material": "polished_metal", "material_name": "Accent", "attaches_to": "handle_safe"},
+    {"name": "comb", "shape": "steel comb: round tang around the pivot, 0.6 cm spine, 26 teeth 1.07 cm long, angled tip", "size_cm": [1.7, 0.24, 10.95], "position_cm": [0, 0, 11.55], "color": "#c9ced3", "material": "polished_metal", "material_name": "Blade", "attaches_to": "washer_safe"},
+    {"name": "washer_bite", "shape": "bronze washer disc on the pivot axis", "size_cm": [1.1, 0.04, 1.1], "position_cm": [0, 0.14, 11.85], "color": "#c08a4e", "material": "polished_metal", "material_name": "Accent", "attaches_to": "comb"},
+    {"name": "screw_safe", "shape": "pivot screw head with a six-point star recess, on the outer face", "size_cm": [0.66, 0.14, 0.66], "position_cm": [0, -0.59, 12.07], "color": "#26292d", "material": "polished_metal", "material_name": "Hardware", "attaches_to": "handle_safe"},
+    {"name": "screw_bite", "shape": "pivot screw head, mirror of screw_safe", "size_cm": [0.66, 0.14, 0.66], "position_cm": [0, 0.59, 12.07], "color": "#26292d", "material": "polished_metal", "material_name": "Hardware", "attaches_to": "handle_bite"},
+    {"name": "spacer", "shape": "round spacer between the handle ends", "size_cm": [0.44, 0.32, 0.44], "position_cm": [0, 0, 0.48], "color": "#26292d", "material": "polished_metal", "material_name": "Hardware", "attaches_to": "handle_safe"},
+    {"name": "latch", "shape": "rounded latch bar on the outer face of handle_bite near its end", "size_cm": [1.2, 0.12, 0.34], "position_cm": [0, 0.58, 0.35], "color": "#26292d", "material": "polished_metal", "material_name": "Hardware", "attaches_to": "handle_bite"}
+  ]
+}

@@ -1,0 +1,159 @@
+// Headless screenshots of the built game at iPhone size (390x844), for checking the look without a
+// phone. Builds nothing: run `npx vite build` first. Fails if the page logs an error.
+//   node scripts/shots.mjs            all shots into shots/
+//   node scripts/shots.mjs home run   only the named ones
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const only = process.argv.slice(2);
+const want = (n) => only.length === 0 || only.includes(n);
+const OUT = new URL('../shots/', import.meta.url).pathname;
+mkdirSync(OUT, { recursive: true });
+const PORT = 4179;
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { stdio: 'pipe', detached: true });
+const stopServer = () => {
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    /* gone */
+  }
+};
+await new Promise((res, rej) => {
+  const t = setTimeout(() => rej(new Error('preview did not start')), 20000);
+  server.stdout.on('data', (d) => {
+    if (String(d).includes(String(PORT))) {
+      clearTimeout(t);
+      res();
+    }
+  });
+});
+
+process.on('exit', () => stopServer());
+process.on('uncaughtException', (e) => {
+  console.error(e);
+  stopServer();
+  process.exit(1);
+});
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(process.env.DPR ?? 1), isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text());
+  if (process.env.VERBOSE) console.log('[page]', m.type(), m.text());
+});
+page.on('pageerror', (e) => errors.push(String(e)));
+
+const wait = (ms) => page.waitForTimeout(ms);
+const shot = async (name) => {
+  await page.screenshot({ path: `${OUT}${name}.png` });
+  console.log('shot', name);
+};
+const app = (fn, arg) => page.evaluate(fn, arg);
+const tab = async (label) => {
+  await page.locator('.nav button', { hasText: label }).click();
+  await wait(1500);
+};
+
+await page.goto(`http://127.0.0.1:${PORT}/`);
+await page.waitForFunction(() => window.rampline && !document.getElementById('boot'), null, { timeout: 30000 });
+// wait for the attract run to load and settle
+await page.waitForFunction(() => window.rampline.loaded && window.rampline.view.mode === 'game', null, { timeout: 60000 });
+await wait(2500);
+if (want('home')) await shot('01-home');
+
+if (want('prerun') || want('run') || want('results') || want('fp')) {
+  await page.locator('.mapcard', { hasText: 'Glasswater' }).click();
+  await wait(1200);
+  if (want('prerun')) await shot('02-prerun');
+  await page.locator('.modal-card .btn.primary', { hasText: 'Ride' }).click();
+  await page.waitForFunction(() => window.rampline.state === 'play', null, { timeout: 60000 });
+  await wait(800);
+  if (want('run')) await shot('03-run-start');
+  // let the bot ride so the run moves, then fast-forward the sim
+  await app(() => window.rampline.autopilot(true));
+  for (let i = 0; i < 40; i++) await app(() => window.rampline.session.frame(0.1));
+  await wait(600);
+  if (want('run')) await shot('04-run');
+  if (want('fp')) {
+    await app(() => {
+      window.rampline.save.settings.cam = 'first';
+    });
+    for (let i = 0; i < 8; i++) await app(() => window.rampline.session.frame(0.1));
+    await app(() => window.rampline.inspect());
+    for (let i = 0; i < 4; i++) await app(() => window.rampline.session.frame(0.05));
+    await wait(500);
+    await shot('05-run-first-person');
+    await app(() => {
+      window.rampline.save.settings.cam = 'chase';
+    });
+  }
+  for (let i = 0; i < 1200; i++) {
+    const st = await app(() => {
+      const a = window.rampline;
+      for (let k = 0; k < 5; k++) a.session.frame(0.1);
+      return a.state;
+    });
+    if (st === 'results') break;
+  }
+  await wait(1500);
+  if (want('results')) await shot('06-results');
+  await page.locator('.results .btn', { hasText: /Open case|Next map/ }).first().click().catch(() => {});
+  await wait(1500);
+}
+
+// give the save something to show
+await app(() => {
+  const a = window.rampline;
+  a.save.keys += 5;
+  a.save.cases.shore = (a.save.cases.shore ?? 0) + 3;
+  a.save.coins += 600;
+  a.commit();
+  if (a.state !== 'menu') a.toMenuFromResults('ride');
+});
+if (want('cases')) {
+  await tab('Cases');
+  await wait(1500);
+  await shot('07-cases');
+  await page.locator('.btn.pink', { hasText: 'Open' }).click();
+  await wait(1400);
+  await shot('08-case-unlock');
+  await page.waitForSelector('.opening', { timeout: 10000 });
+  await wait(2500);
+  await shot('09-roulette');
+  await page.waitForSelector('.reveal', { timeout: 15000 });
+  await wait(900);
+  await shot('10-reveal');
+  await page.locator('.reveal .btn', { hasText: 'Done' }).click();
+  await wait(500);
+}
+if (want('locker')) {
+  await tab('Locker');
+  await wait(1500);
+  await shot('11-locker');
+  await page.locator('.item', { hasText: 'Flip Comb' }).first().click();
+  await wait(2000);
+  await shot('12-holdable');
+  await page.locator('.btn', { hasText: 'Inspect' }).first().click();
+  await wait(1100);
+  await shot('13-inspect');
+}
+if (want('season')) {
+  await tab('Season');
+  await shot('14-season');
+}
+if (want('me')) {
+  await tab('Me');
+  await shot('15-me');
+}
+
+await browser.close();
+stopServer();
+if (errors.length) {
+  console.error('page errors:\n' + [...new Set(errors)].join('\n'));
+  process.exit(1);
+}
+console.log('done, no page errors');

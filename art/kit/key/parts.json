@@ -1,0 +1,16 @@
+{
+  "name": "key",
+  "units": "cm",
+  "axes": "blade along +Y with the TIP AT THE ORIGIN (contract), bow toward -Y; flat in the YZ plane, thickness along x; teeth point down (-z). Blade centre line is the y axis, so turn = 90 degrees about +Y (clockwise seen from behind the bow).",
+  "scale_anchor": "chunky stylised game key sized for the case lock: blade 2.25 cm tall with teeth fits the 0.55 x 2.5 cm keyhole slot; about 13 cm long",
+  "overall_cm": [1.1, 13.1, 5.7],
+  "max_tris": 2000,
+  "tol_cm": 0.08,
+  "parts": [
+    {"name": "blade", "shape": "0.45 thick bar 1.6 tall, chamfered tip, three chunky teeth on the bottom edge", "size_cm": [0.45, 6.9, 2.25], "position_cm": [0, -3.45, -1.45], "color": "#e6b84d", "material": "polished_metal", "material_name": "Key", "attaches_to": "collar"},
+    {"name": "groove", "shape": "enamel strip along both faces of the blade", "size_cm": [0.53, 5.0, 0.4], "position_cm": [0, -3.7, 0.05], "color": "#1fb5c9", "material": "matte_plastic", "material_name": "Accent", "attaches_to": "blade"},
+    {"name": "collar", "shape": "chunky guard between blade and bow, rounded rect 0.9 x 3.8", "size_cm": [1.1, 0.9, 3.8], "position_cm": [0, -7.05, -2.1], "color": "#1fb5c9", "material": "matte_plastic", "material_name": "Accent", "attaches_to": null},
+    {"name": "bow", "shape": "wave crest 6.2 x 5.6, 0.8 thick; the lip curls forward onto the collar so the barrel is the keyring hole", "size_cm": [0.8, 6.2, 5.6], "position_cm": [0, -10.0, -2.0], "color": "#e6b84d", "material": "polished_metal", "material_name": "Key", "attaches_to": "collar"},
+    {"name": "gem", "shape": "round enamel boss through the bow body, r 0.55", "size_cm": [1.0, 1.1, 1.1], "position_cm": [0, -11.6, -1.25], "color": "#1fb5c9", "material": "matte_plastic", "material_name": "Accent", "attaches_to": "bow"}
+  ]
+}

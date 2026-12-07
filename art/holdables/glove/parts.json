@@ -1,0 +1,175 @@
+{
+ "name": "glove",
+ "units": "cm",
+ "axes": "Blender: x right, y forward (away from the camera), z up. Right hand in a handshake-orientation relaxed grip: forearm along +y with the wrist and cuff toward the camera (-y), knuckles forward, palm facing -x, back of the hand +x. Fingers stack along z (index on top) and wrap a vertical grip channel (axis = z through the origin, clear radius 1.2). Origin = palm centre, taken as the centre of the grip channel against the palm (where a holdable's grip origin goes). Positions are bounding-box base centres from that origin (ground check off).",
+ "scale_anchor": "assumed: adult hand in a glove, palm 8.8 long x 8.3 wide at the knuckles, middle finger 8.5 (4.0 + 2.5 + 2.0 between joints)",
+ "overall_cm_measured": [
+  8.17,
+  12.85,
+  9.6
+ ],
+ "overall_note": "whole glove as built and as read back from glove.glb. Not 'overall_cm': the finger and thumb capsules are generated from the 'fingers' skeleton (tangent walk round the channel) rather than listed as parts, and check_assembly measures overall size from listed parts only. export.py asserts the real budget (<= 6000 tris over the file).",
+ "max_tris": 6000,
+ "tol_cm": 0.15,
+ "socket": "empty `socket` at (0, 0, 0), rotated -90 deg about z: its local +z (a holdable's handle direction, glTF +y) runs up the channel out of the thumb side of the fist, its local -y (a holdable's front face) faces the palm side (-x, toward a camera on the left of a right hand), its local +x faces the wrist (-y)",
+ "channel": {
+  "axis": "z",
+  "radius": 1.2,
+  "slack": 0.1
+ },
+ "fingers": {
+  "note": "joints in the top view (x, y) by walking each segment along the tangent from the previous joint to the circle r = 1.2 + finger radius + 0.1 around the channel, counter-clockwise (proximal across the far side, middle down the -x side, distal curling under toward the palm); segments are capsules ending on the joints",
+  "index": {
+   "z": 3.15,
+   "radius": 0.92,
+   "mcp": [
+    2.3,
+    2.22
+   ],
+   "lengths": [
+    3.7,
+    2.3,
+    1.9
+   ]
+  },
+  "middle": {
+   "z": 1.05,
+   "radius": 0.95,
+   "mcp": [
+    2.4,
+    2.25
+   ],
+   "lengths": [
+    4.0,
+    2.5,
+    2.0
+   ]
+  },
+  "ring": {
+   "z": -1.0,
+   "radius": 0.9,
+   "mcp": [
+    2.3,
+    2.2
+   ],
+   "lengths": [
+    3.7,
+    2.4,
+    1.9
+   ]
+  },
+  "pinky": {
+   "z": -2.95,
+   "radius": 0.8,
+   "mcp": [
+    2.1,
+    2.1
+   ],
+   "lengths": [
+    3.0,
+    1.9,
+    1.7
+   ]
+  },
+  "thumb": {
+   "radius": [
+    1.25,
+    1.0,
+    0.9
+   ],
+   "cmc": [
+    2.0,
+    -3.0,
+    2.2
+   ],
+   "mcp": [
+    1.3,
+    -2.45,
+    4.3
+   ],
+   "lengths": [
+    3.0,
+    2.4
+   ],
+   "z": [
+    4.8,
+    4.9
+   ],
+   "note": "wraps clockwise around the channel above the index finger, resting on it"
+  }
+ },
+ "parts": [
+  {
+   "name": "palm",
+   "shape": "rounded block 2.8 thick (x 1.2 to 4.0) x 8.8 long (y -6.0 to 2.8), 8.3 tall at the knuckles tapering to 6.4 at the wrist, 0.9 rounded edges; its -x face is the palm surface the channel rests on",
+   "size_cm": [
+    2.8,
+    8.8,
+    8.3
+   ],
+   "position_cm": [
+    2.6,
+    -1.6,
+    -4.0
+   ],
+   "color": "#2b2f36",
+   "material": "rubber",
+   "material_name": "Glove",
+   "attaches_to": null
+  },
+  {
+   "name": "cuff",
+   "shape": "elliptical gauntlet cuff around the wrist, y -5.4 to -9.6, 4.0 x 6.6 at the wrist flaring to 4.6 x 7.2, recessed dark opening toward the camera",
+   "size_cm": [
+    4.46,
+    4.2,
+    7.2
+   ],
+   "position_cm": [
+    2.6,
+    -7.5,
+    -3.45
+   ],
+   "color": "#2b2f36",
+   "material": "rubber",
+   "material_name": "Glove",
+   "attaches_to": "palm"
+  },
+  {
+   "name": "cuff_band",
+   "shape": "accent band round the cuff mouth, y -8.85 to -9.65",
+   "size_cm": [
+    4.66,
+    0.8,
+    7.52
+   ],
+   "position_cm": [
+    2.6,
+    -9.25,
+    -3.61
+   ],
+   "color": "#e8742a",
+   "material": "matte_plastic",
+   "material_name": "Accent",
+   "attaches_to": "cuff"
+  },
+  {
+   "name": "back_plate",
+   "shape": "accent armour plate on the back of the hand, 5.6 (y) x 5.6 (z) x 0.25, 1.2 corners",
+   "size_cm": [
+    0.25,
+    5.6,
+    5.6
+   ],
+   "position_cm": [
+    4.125,
+    -1.4,
+    -2.5
+   ],
+   "color": "#e8742a",
+   "material": "matte_plastic",
+   "material_name": "Accent",
+   "attaches_to": "palm"
+  }
+ ]
+}

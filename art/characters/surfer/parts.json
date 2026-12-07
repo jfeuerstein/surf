@@ -1,0 +1,62 @@
+{
+  "name": "surfer",
+  "units": "cm",
+  "axes": "Blender axes. x = front/back (the rider faces +x), y = left/right (the rider's left is +y, toward the board nose), z = up. Sizes are world-axis bounding boxes [x, y, z]; position_cm is the centre of the bottom of that box.",
+  "build_pose": "Every size and position below is measured in the NEUTRAL build pose: standing straight, legs straight under the hips, arms hanging with fists, origin between the feet on the ground. build.py checks the parts there, then poses the stance (see 'stance') and makes it the rest pose of the armature.",
+  "scale_anchor": "1.75 m standing height to the top of the helmet crest (given in docs/ASSETS.md). Proportions are my estimates for a stylised athletic rider: legs 92 cm to the hip joint, shoulders 38 cm apart, helmet 25 cm tall.",
+  "overall_cm": [34.8, 57.3, 174.9],
+  "max_tris": 14000,
+  "max_meshes": 6,
+  "tol_cm": 0.8,
+  "rel_tol": 0.05,
+  "joints_cm": {
+    "root": [0, 0, 0], "pelvis": [0, 0, 96], "spine": [0, 0, 106], "chest": [0, 0, 124], "neck": [0, 0, 146],
+    "head": [0, 0, 153], "head_top": [0, 0, 172],
+    "shoulder_L": [0, 19, 141], "elbow_L": [0, 22, 112], "wrist_L": [0, 24, 87], "hand_end_L": [0, 25, 78],
+    "hip_L": [0, 10, 92], "knee_L": [0, 11, 51], "ankle_L": [0, 11.5, 9], "toe_L": [15, 11.5, 3],
+    "socket_R": "palm centre of the right fist: wrist + 6.6 cm down the hand + 1.6 cm toward the palm; points along the thumb (+x in the build pose)",
+    "_R": "right side joints are the left ones with y negated"
+  },
+  "bones": {
+    "root": [null, "root", "0 0 15 (points up)"], "hips": ["root", "pelvis", "spine"], "spine": ["hips", "spine", "chest"],
+    "chest": ["spine", "chest", "neck"], "neck": ["chest", "neck", "head"], "head": ["neck", "head", "head_top"],
+    "upperarm_L": ["chest", "shoulder_L", "elbow_L"], "forearm_L": ["upperarm_L", "elbow_L", "wrist_L"], "hand_L": ["forearm_L", "wrist_L", "hand_end_L"],
+    "thigh_L": ["hips", "hip_L", "knee_L"], "shin_L": ["thigh_L", "knee_L", "ankle_L"], "foot_L": ["shin_L", "ankle_L", "toe_L"],
+    "socket_R": ["hand_R", "socket_R", "+4 cm along the thumb"],
+    "_R": "upperarm_R, forearm_R, hand_R, thigh_R, shin_R, foot_R mirror the _L bones"
+  },
+  "stance": {
+    "feet": "boot centres at (0, +25) left and (0, -25) right: 50 cm apart along the board (nose +y), toes toward +x; left foot yawed 14 deg toward the nose, right 2 deg",
+    "hips": "pelvis moved 4 cm back and 14 cm down; legs solved by two-bone IK, knees pointing forward (+x) and slightly in",
+    "torso": "hips pitched 10 deg forward, spine 6, chest 4; hips twisted 8 deg and chest 10 deg toward the nose",
+    "head": "neck and head turn a further 17 deg toward the nose and pitch 14 deg back up (net visor yaw 35 deg toward +y)",
+    "arms": "left arm raised 66 deg out toward +y, right 60 deg toward -y, both a little forward; elbows bent 34 and 30 deg; fists, thumbs forward"
+  },
+  "materials": {
+    "Suit": ["#23527c", "satin plates of the speed suit"],
+    "Accent": ["#ff6b35", "stripes, pads, belt, collar, crest"],
+    "Helmet": ["#eef0f2", "glossy helmet shell"],
+    "Visor": ["#0d1117", "glossy dark visor and chin vent"],
+    "Glove": ["#2b2e34", "gloves and the dark flex layer at neck, waist, shoulders, elbows, knees, wrists"],
+    "Boot": ["#d8dce1", "boots, soles and ankle cuffs"]
+  },
+  "parts": [
+    {"name": "helmet", "bone": "head", "shape": "full-face shell (superellipse loft), wrap visor with a V lower edge, raised crest front to back, ear pods with accent caps, chin vent", "size_cm": [28.65, 26.6, 25.9], "position_cm": [0.33, 0, 149.0], "color": "#eef0f2", "material": "matte_plastic", "material_name": "Helmet", "attaches_to": "neck"},
+    {"name": "neck", "bone": "neck", "shape": "flex collar cylinder", "size_cm": [10.8, 11.6, 10.0], "position_cm": [0, 0, 143.0], "color": "#2b2e34", "material": "rubber", "material_name": "Glove", "attaches_to": "chest"},
+    {"name": "chest", "bone": "chest", "shape": "chest shell, chevron accent stripes, accent collar ring, back unit with accent stripe", "size_cm": [25.9, 36.0, 28.3], "position_cm": [-0.65, 0, 120.5], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "abdomen"},
+    {"name": "abdomen", "bone": "spine", "shape": "dark flex core with two stacked suit bands (dark seams between)", "size_cm": [20.4, 29.2, 23.0], "position_cm": [0.3, 0, 101.0], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "pelvis"},
+    {"name": "pelvis", "bone": "hips", "shape": "rounded pelvis shell with accent belt", "size_cm": [20.3, 32.4, 19.5], "position_cm": [0.3, 0, 84.5], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": null},
+    {"name": "upperarm_L", "bone": "upperarm_L", "shape": "dark shoulder ball, domed pauldron with accent rim, upper-arm pod with outer accent stripe", "size_cm": [12.0, 13.3, 31.4], "position_cm": [0, 20.15, 114.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "chest"},
+    {"name": "upperarm_R", "bone": "upperarm_R", "shape": "mirror of upperarm_L", "size_cm": [12.0, 13.3, 31.4], "position_cm": [0, -20.15, 114.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "chest"},
+    {"name": "forearm_L", "bone": "forearm_L", "shape": "dark elbow ball, accent elbow cap, tapered bracer with accent wrist band, dark wrist flex", "size_cm": [9.0, 9.17, 30.6], "position_cm": [-0.29, 22.59, 85.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "upperarm_L"},
+    {"name": "forearm_R", "bone": "forearm_R", "shape": "mirror of forearm_L", "size_cm": [9.0, 9.17, 30.6], "position_cm": [-0.29, -22.59, 85.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "upperarm_R"},
+    {"name": "glove_L", "bone": "hand_L", "shape": "closed fist: cuff, back of hand, curled finger roll, thumb across the fingers, accent knuckle guard", "size_cm": [9.1, 9.47, 12.45], "position_cm": [0.35, 23.94, 76.95], "color": "#2b2e34", "material": "rubber", "material_name": "Glove", "attaches_to": "forearm_L"},
+    {"name": "glove_R", "bone": "hand_R", "shape": "mirror of glove_L; socket_R at its palm centre", "size_cm": [9.1, 9.47, 12.45], "position_cm": [0.35, -23.94, 76.95], "color": "#2b2e34", "material": "rubber", "material_name": "Glove", "attaches_to": "forearm_R"},
+    {"name": "thigh_L", "bone": "thigh_L", "shape": "tapered thigh pod, raised front plate, outer accent stripe", "size_cm": [15.7, 15.4, 34.8], "position_cm": [0.16, 10.3, 54.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "pelvis"},
+    {"name": "thigh_R", "bone": "thigh_R", "shape": "mirror of thigh_L", "size_cm": [15.7, 15.4, 34.8], "position_cm": [0.16, -10.3, 54.4], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "pelvis"},
+    {"name": "shin_L", "bone": "shin_L", "shape": "dark knee ball, accent knee pad, shin pod with calf, raised shin guard with accent centre stripe", "size_cm": [12.3, 10.6, 41.55], "position_cm": [0.34, 11.0, 15.45], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "thigh_L"},
+    {"name": "shin_R", "bone": "shin_R", "shape": "mirror of shin_L", "size_cm": [12.3, 10.6, 41.55], "position_cm": [0.34, -11.0, 15.45], "color": "#23527c", "material": "matte_plastic", "material_name": "Suit", "attaches_to": "thigh_R"},
+    {"name": "boot_L", "bone": "foot_L", "shape": "boot shell lofted heel to toe, wider sole, ankle cuff with accent band, accent instep strap", "size_cm": [28.8, 11.5, 16.5], "position_cm": [6.4, 11.5, 0], "color": "#d8dce1", "material": "matte_plastic", "material_name": "Boot", "attaches_to": "shin_L"},
+    {"name": "boot_R", "bone": "foot_R", "shape": "mirror of boot_L", "size_cm": [28.8, 11.5, 16.5], "position_cm": [6.4, -11.5, 0], "color": "#d8dce1", "material": "matte_plastic", "material_name": "Boot", "attaches_to": "shin_R"}
+  ]
+}
