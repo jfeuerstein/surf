@@ -3,7 +3,7 @@
 import { ITEM, ItemDef, RARITIES, wearName } from '../meta/items';
 import { OwnedItem, SaveData } from '../meta/state';
 import { Loadout } from '../render/rider';
-import { SUIT_DEFAULT } from '../render/skins';
+import { SUIT_DEFAULT, STICKER_GLYPHS } from '../render/skins';
 import { h } from './dom';
 
 export const hex = (n: number) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
@@ -39,7 +39,6 @@ export function rarityBadge(r: number, label = true): HTMLElement {
   return h('span', { class: `rname r${r}` }, h('i', { class: `rshape ${R.shape}` }), label ? R.name : null);
 }
 
-const STICKER_GLYPHS = ['🌊', '☀️', '⚡', '👁️', '☁️', '🔱'];
 
 const HOLD_SVG: Record<string, (a: string, b: string) => string> = {
   flip_comb: (a, b) => `<svg viewBox="0 0 64 64" class="a-hold"><g transform="rotate(-35 32 32)"><rect x="27" y="30" width="10" height="28" rx="4" fill="${a}"/><circle cx="32" cy="34" r="2" fill="#0006"/><path d="M28 30 L28 8 Q32 2 36 8 L36 30z" fill="${b}"/><path d="M29 12h6M29 16h6M29 20h6M29 24h6" stroke="#0004" stroke-width="1.4"/></g></svg>`,
@@ -132,12 +131,14 @@ export function loadoutOf(s: SaveData): Loadout {
   const tr = get('trail');
   const su = get('suit');
   const ho = get('holdable');
+  const st = get('sticker');
   return {
     boardShape: b?.d.board?.shape ?? 'classic',
     pattern: b?.d.board ? { ...b.d.board.pattern, seed: b.it.seed, wear: b.it.wear } : { kind: 0, c1: 0xe9dcc3, c2: 0xe9dcc3, c3: 0xe9dcc3, scale: 1, seed: 0, wear: 0 },
     suit: su?.d.suit ?? SUIT_DEFAULT,
     trail: tr?.d.trail ?? { c1: 0xffffff, c2: 0x9fe8ff, style: 0, width: 0.3 },
     holdable: ho?.d.holdable ? { model: ho.d.holdable.model, finish: seedShift(ho.d.holdable.finish, ho.it.seed) } : null,
+    sticker: st?.d.sticker ?? null,
   };
 }
 

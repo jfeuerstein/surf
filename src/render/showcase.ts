@@ -3,7 +3,7 @@
 // plays its unlock and open clips before the roulette.
 import * as THREE from 'three';
 import { instance, materialsByName, ModelInstance } from './models';
-import { applyFinish, FinishSpec, PatternSpec } from './skins';
+import { applyFinish, FinishSpec, PatternSpec, StickerSpec } from './skins';
 import { Loadout, Rider, RiderPose, makeBoard } from './rider';
 
 export type ShowKind = 'rider' | 'board' | 'holdable' | 'case' | 'none';
@@ -118,10 +118,10 @@ export class Showcase {
     this.floor.visible = true;
   }
 
-  async showBoard(shape: Loadout['boardShape'], pattern: PatternSpec) {
+  async showBoard(shape: Loadout['boardShape'], pattern: PatternSpec, sticker: StickerSpec | null = null) {
     this.clear();
     const g = this.gen;
-    const b = await makeBoard(shape, pattern);
+    const b = await makeBoard(shape, pattern, sticker);
     if (!b || g !== this.gen) return;
     // stand it up on its tail, deck to camera
     const holder = new THREE.Group();

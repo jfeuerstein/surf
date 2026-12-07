@@ -27,8 +27,9 @@ export function lockerScreen(app: App, body: HTMLElement) {
   // stage
   let canInspect = false;
   const key = (d ? `item:${sel!.uid}` : 'rider') + JSON.stringify(lo);
-  if (!d || (!d.board && !d.holdable && !d.suit)) sc.want(key, () => sc.showRider(lo));
-  else if (d.board) sc.want(key, () => sc.showBoard(d.board!.shape, { ...d.board!.pattern, seed: sel!.seed, wear: sel!.wear }));
+  if (!d || (!d.board && !d.holdable && !d.suit && !d.sticker)) sc.want(key, () => sc.showRider(lo));
+  else if (d.board) sc.want(key, () => sc.showBoard(d.board!.shape, { ...d.board!.pattern, seed: sel!.seed, wear: sel!.wear }, lo.sticker));
+  else if (d.sticker) sc.want(key, () => sc.showBoard(lo.boardShape, lo.pattern, d.sticker!));
   else if (d.holdable) {
     sc.want(key, () => sc.showHoldable(d.holdable!.model, seedShift(d.holdable!.finish, sel!.seed)));
     canInspect = true;

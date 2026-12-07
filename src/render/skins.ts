@@ -47,6 +47,45 @@ vec3 rp_pattern(vec2 uv, float kind, vec3 c1, vec3 c2, vec3 c3, float seed, floa
   return col;
 }`;
 
+export const STICKER_GLYPHS = ['🌊', '☀️', '⚡', '👁️', '☁️', '🔱'];
+export interface StickerSpec {
+  glyph: number;
+  color: number;
+}
+
+const stickerTex = new Map<string, THREE.CanvasTexture>();
+/** A die-cut round sticker: coloured disc, white border, the glyph on top. Cached per look. */
+export function stickerTexture(st: StickerSpec): THREE.CanvasTexture {
+  const k = `${st.glyph}:${st.color}`;
+  let t = stickerTex.get(k);
+  if (t) return t;
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.beginPath();
+  g.arc(128, 128, 122, 0, Math.PI * 2);
+  g.fillStyle = '#fbfbf7';
+  g.fill();
+  g.beginPath();
+  g.arc(128, 128, 106, 0, Math.PI * 2);
+  g.fillStyle = '#' + st.color.toString(16).padStart(6, '0');
+  g.fill();
+  g.fillStyle = 'rgba(0,0,0,0.22)';
+  g.beginPath();
+  g.arc(128, 128, 82, 0, Math.PI * 2);
+  g.fill();
+  g.font = '120px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#fff';
+  g.fillText(STICKER_GLYPHS[st.glyph] ?? '★', 128, 136);
+  t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  stickerTex.set(k, t);
+  return t;
+}
+
 export function applyDeckPattern(mat: THREE.MeshStandardMaterial, spec: PatternSpec): void {
   const u = {
     uKind: { value: spec.kind },

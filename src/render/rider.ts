@@ -2,7 +2,8 @@
 // a cosmetic trail and the equipped holdable in the right hand.
 import * as THREE from 'three';
 import { instance, materialsByName, ModelInstance, loadGLB } from './models';
-import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish } from './skins';
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
+import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish, StickerSpec, stickerTexture } from './skins';
 import { S } from './units';
 
 export interface TrailSpec {
@@ -17,6 +18,7 @@ export interface Loadout {
   suit: SuitSpec;
   trail: TrailSpec;
   holdable: { model: string; finish: FinishSpec } | null;
+  sticker: StickerSpec | null;
 }
 
 export interface RiderPose {
@@ -31,24 +33,47 @@ export interface RiderPose {
 
 const TRAIL_N = 48;
 
-/** A board mesh from boards.glb with its deck pattern applied (own material copies). */
-export async function makeBoard(shape: Loadout['boardShape'], pattern: PatternSpec): Promise<THREE.Object3D | null> {
+/** A board mesh from boards.glb with its deck pattern applied (own material copies) and the
+ *  equipped sticker projected onto the deck near the tail, so it follows the rocker and concave. */
+export async function makeBoard(shape: Loadout['boardShape'], pattern: PatternSpec, sticker: StickerSpec | null = null): Promise<THREE.Object3D | null> {
   const g = await loadGLB('boards.glb');
   if (!g) return null;
   const src = g.scene.getObjectByName('board_' + shape) ?? g.scene.getObjectByName('board_classic');
   if (!src) return null;
   const b = src.clone(true);
   b.position.set(0, 0, 0);
+  let deck: THREE.Mesh | null = null;
   b.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.isMesh) {
       m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
       const mats = Array.isArray(m.material) ? m.material : [m.material];
-      for (const mat of mats) if (mat.name.startsWith('Deck')) applyDeckPattern(mat as THREE.MeshStandardMaterial, pattern);
+      for (const mat of mats)
+        if (mat.name.startsWith('Deck')) {
+          applyDeckPattern(mat as THREE.MeshStandardMaterial, pattern);
+          deck = m;
+        }
       m.frustumCulled = false;
     }
   });
+  if (sticker && deck) addSticker(b, deck, sticker);
   return b;
+}
+
+function addSticker(board: THREE.Object3D, deck: THREE.Mesh, st: StickerSpec) {
+  board.updateMatrixWorld(true);
+  // board space: nose toward -Z, deck top at y = 0; project straight down onto the tail end
+  const pos = board.localToWorld(new THREE.Vector3(0, 0.03, 0.44));
+  const q = board.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)));
+  const geo = new DecalGeometry(deck, pos, new THREE.Euler().setFromQuaternion(q), new THREE.Vector3(0.17, 0.17, 0.12));
+  if (!geo.getAttribute('position') || geo.getAttribute('position').count === 0) return;
+  geo.applyMatrix4(board.matrixWorld.clone().invert());
+  const mat = new THREE.MeshStandardMaterial({ map: stickerTexture(st), transparent: true, alphaTest: 0.02, roughness: 0.38, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, depthWrite: false });
+  mat.name = 'Sticker';
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'sticker';
+  m.frustumCulled = false;
+  board.add(m);
 }
 
 export class Rider {
@@ -121,7 +146,7 @@ export class Rider {
 
   private async load() {
     const [surf, boards] = await Promise.all([instance('surfer.glb'), loadGLB('boards.glb')]);
-    if (boards) this.setBoard(this.loadout.boardShape, this.loadout.pattern);
+    if (boards) this.setBoard(this.loadout.boardShape, this.loadout.pattern, this.loadout.sticker);
     if (surf) {
       this.surfer = surf;
       this.body.remove(this.placeholder);
@@ -159,14 +184,15 @@ export class Rider {
     });
   }
 
-  async setBoard(shape: Loadout['boardShape'], pattern: PatternSpec) {
-    const b = await makeBoard(shape, pattern);
+  async setBoard(shape: Loadout['boardShape'], pattern: PatternSpec, sticker: StickerSpec | null = null) {
+    const b = await makeBoard(shape, pattern, sticker);
     if (!b) return;
     if (this.board) this.body.remove(this.board);
     this.board = b;
     this.body.add(b);
     this.loadout.boardShape = shape;
     this.loadout.pattern = pattern;
+    this.loadout.sticker = sticker;
     if (this.ghost) this.makeGhostly(b);
   }
 

@@ -141,6 +141,30 @@ if (want('locker')) {
   await wait(1100);
   await shot('13-inspect');
 }
+if (want('sticker')) {
+  // a sticker on the equipped board, in the locker and on the rider
+  await app(() => {
+    const a = window.rampline;
+    const s = a.save;
+    const it = { uid: s.nextUid++, def: 'st_sh_wave', wear: 0, seed: 1, got: Date.now(), fresh: false };
+    s.items.push(it);
+    s.equipped.sticker = it.uid;
+    a.commit();
+  });
+  await tab('Ride');
+  await tab('Locker');
+  await page.locator('.item', { hasText: 'Wave' }).first().click();
+  await wait(2500);
+  // face the deck to the camera (stop the turntable)
+  await app(() => {
+    const sc = window.rampline.view.showcase;
+    sc.yaw = 0.25;
+    sc.yawV = 0;
+    sc.idleT = -1e9;
+  });
+  await wait(400);
+  await shot('16-sticker');
+}
 if (want('season')) {
   await tab('Season');
   await shot('14-season');
