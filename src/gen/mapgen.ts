@@ -30,9 +30,9 @@ export interface GenParams {
 }
 
 export const TIER_PARAMS: Record<number, GenParams> = {
-  1: { stages: 4, rampsPerStage: [3, 4], rampLen: [3200, 4600], height: [700, 900], faceDeg: [50, 54], slopeDeg: [7, 10], turnDeg: [0, 25], gap: [260, 520], insideBias: 0.9, hiddenChance: 0.3, vStart: 560 },
-  2: { stages: 5, rampsPerStage: [3, 4], rampLen: [2800, 4400], height: [640, 860], faceDeg: [51, 56], slopeDeg: [6, 10], turnDeg: [10, 45], gap: [420, 800], insideBias: 0.7, hiddenChance: 0.4, vStart: 560 },
-  3: { stages: 6, rampsPerStage: [3, 4], rampLen: [2400, 4200], height: [600, 840], faceDeg: [52, 58], slopeDeg: [5, 9], turnDeg: [15, 55], gap: [560, 1000], insideBias: 0.55, hiddenChance: 0.5, vStart: 560 },
+  1: { stages: 4, rampsPerStage: [3, 4], rampLen: [3200, 4600], height: [700, 900], faceDeg: [50, 54], slopeDeg: [7, 10], turnDeg: [0, 25], gap: [260, 520], insideBias: 0.9, hiddenChance: 0.12, vStart: 560 },
+  2: { stages: 5, rampsPerStage: [3, 4], rampLen: [2800, 4400], height: [640, 860], faceDeg: [51, 56], slopeDeg: [6, 10], turnDeg: [10, 45], gap: [420, 800], insideBias: 0.7, hiddenChance: 0.15, vStart: 560 },
+  3: { stages: 6, rampsPerStage: [3, 4], rampLen: [2400, 4200], height: [600, 840], faceDeg: [52, 58], slopeDeg: [5, 9], turnDeg: [15, 55], gap: [560, 1000], insideBias: 0.55, hiddenChance: 0.2, vStart: 560 },
 };
 
 export const GEN_DEBUG: string[] = [];
@@ -218,10 +218,12 @@ function buildMap(seed: number, tier: number, opts: GenOptions, attempt: number,
   }
 
   // hidden lines: a steeper bonus ramp beside a main ramp, reached by a hard launch
-  for (let i = 1; i < ramps.length - 1; i++) {
+  const mainCount = ramps.length;
+  for (let i = 1; i < mainCount - 1; i++) {
     if (!rng.chance(P.hiddenChance)) continue;
     const hr = hiddenRamp(ramps[i], rng);
-    if (hr && !overlaps(hr.bounds, placed)) {
+    // it sits beside its own ramp by design, so test against every other placed ramp
+    if (hr && !overlaps(hr.bounds, placed.filter((_, k) => k !== i))) {
       ramps.push(hr.ramp);
       placed.push(hr.bounds);
     }
