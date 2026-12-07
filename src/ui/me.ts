@@ -120,6 +120,7 @@ export function meScreen(app: App, body: HTMLElement) {
       set('Haptics', 'Gates, landings, reveals (iOS 18+)', tog(t.haptics, (v) => { t.haptics = v; changed(); })),
       set('Reduce motion', 'No camera shake, FOV kick or speed lines', tog(t.reducedMotion, (v) => { t.reducedMotion = v; changed(); })),
       set('Invert steering', null, tog(t.invert, (v) => { t.invert = v; changed(); })),
+      set('Left-hand layout', 'Mirrors the run buttons so the camera and inspect buttons sit under your left thumb', tog(t.leftHand, (v) => { t.leftHand = v; changed(); })),
       set('Show frame rate', null, tog(t.showFps, (v) => { t.showFps = v; changed(); })),
       h('button', { class: 'btn wide', style: { marginTop: '8px' }, onclick: () => tuningSheet(app) }, 'Tune feel and physics…'),
     ),

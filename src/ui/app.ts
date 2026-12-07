@@ -363,6 +363,7 @@ export class App {
       bestSplits: rec?.splits,
       firstRun: this.save.stats.finishes === 0,
     });
+    this.hud.el.classList.toggle('lefty', this.save.settings.leftHand);
     this.root.prepend(this.hud.el);
   }
 
