@@ -38,18 +38,24 @@ skill directory (see CLAUDE.md). Blender exits non-zero when a script raises onl
 ## Assets
 
 ### Surfer: `public/models/surfer.glb` (art/characters/surfer)
-Stylised rider in a segmented speed suit and full-face helmet with a visor (no face, no skin).
-Rigid armour-like segments bound to bones (no soft weights needed). 1.75 m tall standing.
+Stylised athletic surfer in a full wetsuit: one smooth continuous body (hood, booties and fist gloves
+included) with automatic weights on the rig, a rounded surf helmet with a short peak and wraparound
+goggles as rigid shells on `head` (no face, no skin). 1.75 m tall standing. One skinned mesh `surfer`
+with six materials. Built by `body.py` (rig and stance from `build.py`, body solids in `body.py`,
+helmet in `helmet.py`), then `anim.py`, `export.py`, `sheet.py` (proof renders from the GLB).
 - Origin: midpoint between the feet on the board deck plane (feet at z = 0).
 - Rest pose: riding stance, sideways on a board whose nose points +Y (Blender): rider faces +X,
   left foot toward +Y (regular stance), feet ~0.5 m apart, knees bent, arms out for balance.
 - Bones: `root, hips, spine, chest, neck, head, upperarm_L/R, forearm_L/R, hand_L/R, thigh_L/R,
   shin_L/R, foot_L/R`. `hand_R` has a child bone `socket_R` at the palm centre, pointing along
   the closed fist's thumb direction: holdables attach there.
-- Materials: `Suit` (main), `Accent` (panels/stripes), `Helmet`, `Visor` (glossy dark), `Glove`, `Boot`.
-- Clips: `ride` (2 s loop, subtle bob), `carve_toe` and `carve_heel` (1 s holds: lean into the face on
-  each edge), `tuck` (low speed crouch, hold), `air` (airborne, arms wider, hold), `land` (0.4 s
-  squash), `inspect_hold` (right forearm brings the hand up in front of the chest, ~0.6 s in, hold).
+- Materials: `Suit` (main, hood), `Accent` (chest/shoulder yoke and a side panel from the ribs down
+  the outer leg), `Helmet` (shell, peak, goggle frame), `Visor` (glossy dark lens), `Glove`, `Boot`.
+- Clips: `ride` (2 s loop: weight shift, knee bob, breath, arms counter-balancing), `carve_toe` and
+  `carve_heel` (1 s), `tuck` and `air` (0.667 s): held poses as seamless loops (first frame = last),
+  because the game loops them and blends by weight; `land` (0.4 s squash and rebound, played once),
+  `inspect_hold` (right hand up in front of the chest by ~0.6 s, head looks at it, then holds; it
+  restarts from the stance if looped: `rider.ts` plays it once per inspect and fades its weight out after).
 - Budget: 14k tris, 6 meshes at most.
 
 ### Boards: `public/models/boards.glb` (art/boards)

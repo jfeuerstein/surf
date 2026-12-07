@@ -89,6 +89,7 @@ export class Rider {
   private qS = new THREE.Quaternion();
   private lean = 0;
   private landT = 1;
+  private inspW = 0;
   inspecting = 0; // seconds left
   private trail: THREE.Mesh;
   private trailPts: THREE.Vector3[] = [];
@@ -175,7 +176,8 @@ export class Rider {
           const a = surf.mixer.clipAction(c);
           a.play();
           a.setEffectiveWeight(c.name === 'ride' ? 1 : 0);
-          if (c.name === 'land') {
+          // land and the inspect hand-raise play once per event and hold their last frame
+          if (c.name === 'land' || c.name === 'inspect_hold') {
             a.setLoop(THREE.LoopOnce, 1);
             a.clampWhenFinished = true;
           }
@@ -263,6 +265,7 @@ export class Rider {
     if (!a) return 0;
     this.holdActions.get('idle')?.stop();
     a.reset().play();
+    this.actions.get('inspect_hold')?.reset().play();
     this.inspecting = a.getClip().duration;
     return this.inspecting;
   }
@@ -302,7 +305,9 @@ export class Rider {
       const carve = p.surfing ? Math.max(-1, Math.min(1, p.turn / 90)) : 0;
       const tuck = Math.max(0, Math.min(1, (p.speed - 1500) / 1200)) * (p.surfing ? 1 : 0.5);
       const air = p.surfing ? 0 : Math.min(1, Math.max(0, (p.air - 0.15) * 3));
-      const insp = this.inspecting > 0 ? 1 : 0;
+      // the hand comes up with the clip itself; ease the weight out over a quarter second after
+      this.inspW = this.inspecting > 0 ? 1 : Math.max(0, this.inspW - dt * 4);
+      const insp = this.inspW;
       this.landT = Math.min(1, this.landT + dt / 0.4);
       const w = (n: string, v: number) => this.actions.get(n)?.setEffectiveWeight(v);
       const toe = Math.max(0, -carve), heel = Math.max(0, carve);

@@ -1,8 +1,10 @@
-"""Surfer: every armour segment, the rig, the riding stance as rest pose, one skinned mesh per material.
+"""Surfer v1 (armour segments, superseded by body.py) and the source of the rig for both versions:
+joints, bones, rolls, socket_R and the stance solve. body.py imports this module for make_rig() and
+apply_stance(); running this file still builds the old armour rider, into build/armour.blend.
     bash $SKILL/scripts/bl.sh build.py [-- neutral]
 Builds the parts in a neutral standing pose (where parts.json measures them), checks them, poses the
 stance with posing.solve, bakes it into meshes and bones, binds every segment 100 % to its bone, joins
-per material and saves build/model.blend. 'neutral' also renders the neutral-pose sheet."""
+per material and saves build/armour.blend. 'neutral' also renders the neutral-pose sheet."""
 import json, math, os
 import bpy
 from mathutils import Matrix, Vector
@@ -403,6 +405,6 @@ if __name__ == "__main__":
     bk.log("stance: overall %s cm, lowest z %.2f cm" % ([round((hi[i] - lo[i]) * 100, 1) for i in range(3)], lo.z * 100))
     bk.report(limit=12)
     bk.report_rig(arm)
-    bk.save_blend(os.path.join(ROOT, "build", "model.blend"))
+    bk.save_blend(os.path.join(ROOT, "build", "armour.blend"))
     if "sheet" in bk.args():
-        bk.render_views(os.path.join(ROOT, "build", "surfer"), size=640, samples=16, label="surfer")
+        bk.render_views(os.path.join(ROOT, "build", "surfer_v1"), size=640, samples=16, label="surfer v1")

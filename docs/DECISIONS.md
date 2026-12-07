@@ -137,3 +137,12 @@ The result is still decided and saved before the reel starts.
 ## Lightning is visual only
 Stormfront flashes the cloud deck every 6 to 15 s using `Math.random` in the renderer. It never
 touches the sim, and it is off with Reduce motion.
+
+## The rider is one skinned wetsuit body
+The first rider was rigid armour segments in a full-face helmet: it read as a robot, and its export set
+the rig to the rest pose first, so every clip held two identical keys and the rider never moved. The
+rider is now one continuous wetsuit body (hood, booties, fist gloves) on the same 19 bones with
+automatic weights, a cream surf helmet and goggles, and an accent yoke and side panel cut into the mesh
+so the suit colours read as print shapes. The export now refuses a clip that has fewer keys than frames
+or barely moves. Held poses (carves, tuck, air) are seamless loops because the game loops and blends
+them; `land` and `inspect_hold` play once.
