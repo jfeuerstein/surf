@@ -91,9 +91,11 @@ b, strong { font-weight: 700; }
 .pill { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 9px; font: 800 italic 17px var(--fd); }
 .pill::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink3); transform: skewX(var(--skew)); border-radius: 2px; }
 .pill .ic { width: 17px; height: 17px; }
-.body { pointer-events: none !important; flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 10px calc(var(--sar) + 12px) 16px calc(var(--sal) + 12px); touch-action: pan-y; overscroll-behavior: contain; }
-.body > * { pointer-events: auto; }
-.body > .showcase-pad, .body > .spacer { pointer-events: none; }
+.body { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 10px calc(var(--sar) + 12px) 16px calc(var(--sal) + 12px); touch-action: pan-y; overscroll-behavior: contain; }
+/* the stage window over the 3D showcase: vertical swipes scroll the page, sideways drags turn the
+   model (app.ts forwards them), so the scroll container itself always takes touches (iOS will not
+   scroll a container with pointer-events: none) */
+.body > .showcase-pad, .body > .spacer { touch-action: pan-y; }
 .nav { display: flex; justify-content: space-around; padding: 4px calc(var(--sar) + 4px) calc(var(--sab) + 4px) calc(var(--sal) + 4px); background: var(--ink); border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .nav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 0 3px; font: 700 12px var(--fd); letter-spacing: 0.08em; text-transform: uppercase; color: #6f7c89; transition: color 0.15s; }
 .nav button svg { width: 25px; height: 25px; fill: currentColor; }
@@ -419,7 +421,7 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 .wear .lbl span:last-child { color: var(--dimc); font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ locker */
-.showcase-pad { height: 42vh; min-height: 240px; position: relative; pointer-events: none; }
+.showcase-pad { height: 42vh; min-height: 240px; position: relative; }
 .showcase-pad .acts { position: absolute; right: 2px; bottom: 10px; display: flex; gap: 10px; pointer-events: auto; }
 .detail { background: var(--sand); border-radius: 6px 6px 0 0; padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px); margin: 0 calc(-12px - var(--sar)) -16px calc(-12px - var(--sal)); box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.3); }
 .detail .h1 { font-size: 34px; }

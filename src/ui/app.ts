@@ -75,20 +75,28 @@ export class App {
     setVolume(save.settings.sfx);
     rollover(save, Date.now());
 
-    // showcase drag (menus only)
-    canvas.addEventListener('pointerdown', (e) => {
+    // showcase drag (menus only): from the canvas, or from the stage window in a scrolling page,
+    // which lets vertical swipes scroll (the browser then cancels the pointer) and sideways ones turn
+    const dragStart = (e: PointerEvent) => {
       unlockAudio();
       if (this.state !== 'menu' || this.view.mode !== 'showcase') return;
       this.dragging = true;
       this.view.showcase.pointerDown(e.clientX);
+    };
+    canvas.addEventListener('pointerdown', dragStart);
+    root.addEventListener('pointerdown', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('.showcase-pad') && !t.closest('button, a, input')) dragStart(e);
     });
     window.addEventListener('pointermove', (e) => {
       if (this.dragging) this.view.showcase.pointerMove(e.clientX);
     });
-    window.addEventListener('pointerup', () => {
+    const dragEnd = () => {
       if (this.dragging) this.view.showcase.pointerUp();
       this.dragging = false;
-    });
+    };
+    window.addEventListener('pointerup', dragEnd);
+    window.addEventListener('pointercancel', dragEnd);
     window.addEventListener('resize', () => this.view.resize());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
