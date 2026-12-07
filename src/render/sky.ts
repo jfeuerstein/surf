@@ -23,6 +23,8 @@ export function makeSky(theme: Theme): THREE.Mesh {
       uCover: { value: theme.cloudCover },
       uStars: { value: theme.stars },
       uTime: { value: 0 },
+      uFlash: { value: 0 },
+      uFlashDir: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -33,7 +35,8 @@ export function makeSky(theme: Theme): THREE.Mesh {
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uZen, uMid, uHor, uHaze, uBelow, uSun, uSunCol, uCloud, uCloudShade;
-      uniform float uSunSize, uCover, uStars, uTime, uBands;
+      uniform float uSunSize, uCover, uStars, uTime, uBands, uFlash;
+      uniform vec3 uFlashDir;
       varying vec3 vDir;
       float h21(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
       float vnoise(vec2 p) {
@@ -76,6 +79,11 @@ export function makeSky(theme: Theme): THREE.Mesh {
           cc += uSunCol * pow(s, 5.0) * 0.35;
           a *= smoothstep(0.0, 0.22, y) * (1.0 - disc);
           col = mix(col, cc, a);
+        }
+        // lightning: the cloud deck lights from inside around one direction, then the whole sky a little
+        if (uFlash > 0.0) {
+          float near = pow(max(dot(d, uFlashDir), 0.0), 6.0);
+          col = mix(col, vec3(0.93, 0.96, 1.0), uFlash * (0.18 + 0.6 * near) * smoothstep(-0.05, 0.25, y));
         }
         if (uStars > 0.0 && y > 0.05) {
           vec3 q = floor(d * 260.0);

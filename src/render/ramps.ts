@@ -153,8 +153,8 @@ export function rampMaterial(theme: Theme): THREE.ShaderMaterial {
           float s = vUv.x / 4.0;
           float f = fwidth(s);
           float ds = 0.5 - abs(fract(s) - 0.5); // distance to the nearest stripe, in stripes
-          float line = (1.0 - smoothstep(0.015, 0.015 + f * 1.5, ds)) * (1.0 - smoothstep(0.25, 0.5, f));
-          col = mix(col, uStripe, line * 0.35 * smoothstep(0.12, 0.3, v));
+          float line = (1.0 - smoothstep(0.01, 0.01 + f * 1.5, ds)) * (1.0 - smoothstep(0.25, 0.5, f));
+          col = mix(col, uStripe, line * 0.2 * smoothstep(0.12, 0.3, v));
           if (hidden > 0.5) {
             float sh = 0.5 + 0.5 * sin(vUv.x * 0.8 - uTime * 6.0);
             col = mix(col, uHidden, 0.3 + 0.25 * sh);

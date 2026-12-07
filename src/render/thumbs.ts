@@ -88,6 +88,7 @@ class ThumbRenderer {
       const job = this.queue.shift();
       if (!job) {
         this.running = false;
+        this.scheduleRelease();
         return;
       }
       let url: string | null = null;
@@ -100,6 +101,20 @@ class ThumbRenderer {
       requestAnimationFrame(() => void step());
     };
     requestAnimationFrame(() => void step());
+  }
+
+  private releaseT = 0;
+  /** iOS allows only a few live WebGL contexts: give this one back once the queue has been idle. */
+  private scheduleRelease() {
+    clearTimeout(this.releaseT);
+    this.releaseT = window.setTimeout(() => {
+      if (this.running || !this.renderer) return;
+      this.scene.environment?.dispose();
+      this.scene.environment = null;
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+      this.renderer = null;
+    }, 4000);
   }
 
   private async render(job: Job): Promise<string | null> {

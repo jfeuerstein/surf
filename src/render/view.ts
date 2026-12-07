@@ -372,6 +372,30 @@ export class GameView {
     return this.vmInspect > 0;
   }
 
+  private flashT = 6;
+  private flashK = 0;
+  /** Stormfront: a distant double flash in the clouds every 6-15 s. Off with reduced motion. */
+  private lightning(dt: number, t: Tuning, dir: THREE.Vector3): number {
+    if (!this.theme.lightning || t.reducedMotion) return 0;
+    this.flashT -= dt;
+    if (this.flashT <= 0) {
+      this.flashT = 6 + Math.random() * 9;
+      this.flashK = 0.001;
+      const a = Math.random() * Math.PI * 2;
+      dir.set(Math.cos(a), 0.15 + Math.random() * 0.3, Math.sin(a)).normalize();
+    }
+    if (this.flashK <= 0) return 0;
+    this.flashK += dt;
+    const k = this.flashK;
+    if (k > 0.6) {
+      this.flashK = 0;
+      return 0;
+    }
+    // two quick pulses, the second brighter
+    const pulse = (c: number, w: number) => Math.max(0, 1 - Math.abs(k - c) / w);
+    return Math.max(pulse(0.05, 0.05) * 0.6, pulse(0.22, 0.12));
+  }
+
   private sprayDir = new THREE.Vector3();
   private sprayAt = new THREE.Vector3();
   /** Foam off the rail while carving, a burst on landing. Cosmetic only: reads the pose, never the sim. */
@@ -391,20 +415,22 @@ export class GameView {
     const k = Math.min(1, pose.speed / 1600);
     const carve = Math.min(1, Math.abs(pose.turn) / 120);
     let rate = (20 + 110 * carve) * k * (fp ? 0.3 : 1);
-    if (landed) rate += 40 / Math.max(dt, 0.004); // ~40 droplets at once
+    if (landed) rate += 24 / Math.max(dt, 0.004); // a burst of ~24 droplets
     const carry = this.tmpV.copy(pose.vel).multiplyScalar(S * 0.35);
     this.sprayDir.multiplyScalar(2.5 + 3.5 * carve).add(carry);
     const sp = this.sprayDir.length();
     this.sprayDir.divideScalar(sp || 1);
-    this.spray.emit(time, dt, rate * 1.6, this.sprayAt, this.sprayDir, sp, 2.4 + 1.5 * carve, 0.035 + 0.03 * k);
+    this.spray.emit(time, dt, rate * 1.6, this.sprayAt, this.sprayDir, sp, 2.4 + 1.5 * carve, 0.028 + 0.022 * k);
   }
   private tmpV = new THREE.Vector3();
 
   update(dt: number, time: number, pose: RiderPose | null, ghostPose: RiderPose | null, yaw: number, t: Tuning) {
     if (this.rampMat) this.rampMat.uniforms.uTime.value = time;
     if (this.sky) {
-      (this.sky.material as THREE.ShaderMaterial).uniforms.uTime.value = time;
+      const su = (this.sky.material as THREE.ShaderMaterial).uniforms;
+      su.uTime.value = time;
       this.sky.position.copy(this.rig.cam.position);
+      su.uFlash.value = this.lightning(dt, t, su.uFlashDir.value);
     }
     this.ocean?.update(this.rig.cam.position, this.seaY, time);
     this.spray.update(time);

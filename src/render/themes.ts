@@ -16,6 +16,7 @@ export interface Theme {
   cloudShade: number;
   cloudCover: number; // 0..1
   stars: number; // 0..1
+  lightning?: boolean; // distant flashes in the cloud deck
   // atmosphere and light
   fog: number;
   fogNear: number; // metres
@@ -68,7 +69,7 @@ export const THEMES: Theme[] = [
     cloud: 0x3b3470, cloudShade: 0x1b1740, cloudCover: 0.3, stars: 0.7,
     fog: 0x34295f, fogNear: 200, fogFar: 1300, ambient: 0.62, sunIntensity: 1.6, rim: 0.35, bands: 3,
     seaDeep: 0x05071a, seaShallow: 0x101a3a, seaSky: 0x34295f,
-    rampTop: 0x7276b8, rampBottom: 0x2c2d66, rampSide: 0x0a0b22, ridge: 0x8afff2, lipGlow: 0.55, stripe: 0x3df5e0, hidden: 0x3df5e0,
+    rampTop: 0x7276b8, rampBottom: 0x2c2d66, rampSide: 0x0a0b22, ridge: 0x8afff2, lipGlow: 0.55, stripe: 0x5b5fb0, hidden: 0x3df5e0,
     accent: 0x3df5e0, rock: 0x2e2e5a, rockDark: 0x1a1a3a, cap: 0x5a5fa0, foam: 0x8afff2, paint: 0x8a8fc8, wood: 0x3a3050, metal: 0x40466a,
     scenery: ['coral_spire', 'sea_stack_a', 'coral_spire', 'sea_stack_c', 'rock_arch'],
   },
@@ -76,7 +77,7 @@ export const THEMES: Theme[] = [
     name: 'Stormfront',
     skyTop: 0x39434d, skyMid: 0x5f6b70, skyHorizon: 0x8c9890, skyBottom: 0x5a6660, skyBands: 0,
     sunColor: 0xe6ecef, sunDir: [0.15, 0.85, -0.35], sunSize: 0.025,
-    cloud: 0x9ba5a3, cloudShade: 0x4f5a58, cloudCover: 0.72, stars: 0,
+    cloud: 0x9ba5a3, cloudShade: 0x4f5a58, cloudCover: 0.72, stars: 0, lightning: true,
     fog: 0x8c9890, fogNear: 170, fogFar: 1150, ambient: 0.6, sunIntensity: 1.9, rim: 0.18, bands: 3,
     seaDeep: 0x1e2a2a, seaShallow: 0x34443f, seaSky: 0x8c9890,
     rampTop: 0xe9e5d8, rampBottom: 0x6f7c7a, rampSide: 0x2a2f33, ridge: 0xffffff, lipGlow: 0, stripe: 0x4b5654, hidden: 0xffe11a,

@@ -105,7 +105,7 @@ export class Spray {
           vAge = t / uLife;
           vec3 w = aStart.xyz + aVel.xyz * t + vec3(0.0, -9.0, 0.0) * t * t * 0.5;
           vW = w;
-          float size = aVel.w * (0.5 + vAge * 1.2) * step(0.0, t) * step(vAge, 1.0);
+          float size = aVel.w * (0.6 + vAge * 0.8) * step(0.0, t) * step(vAge, 1.0);
           vec4 mv = viewMatrix * vec4(w, 1.0);
           mv.xy += position.xy * size;
           vQ = position.xy;
