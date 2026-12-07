@@ -147,11 +147,11 @@ sticker('storm', 'st_st_skull', 'Storm Crest', 1, 5, 0xfff36b);
 
 // Golden: holdables, shared by every case. Finishes vary; pattern seed shifts hue a little.
 const FINISHES: [string, string, FinishSpec][] = [
-  ['tide', 'Tidepool', { handle: 0x1fb6b0, blade: 0xd8e6ea, metal: 0.8, rough: 0.3 }],
-  ['ember', 'Ember', { handle: 0xff5a2a, blade: 0x2a2a2a, metal: 0.7, rough: 0.35 }],
-  ['pearl', 'Pearl', { handle: 0xf3efe6, blade: 0xe2e6ee, metal: 0.4, rough: 0.2 }],
-  ['abyss', 'Abyss', { handle: 0x11122a, blade: 0x5a6cff, metal: 0.9, rough: 0.25, glow: 0.15 }],
-  ['gilt', 'Gilt', { handle: 0xd9a52b, blade: 0xf1e3b0, metal: 1, rough: 0.18 }],
+  ['tide', 'Tidepool', { handle: 0x1fb6b0, blade: 0xd8e6ea, metal: 0.8, rough: 0.3, kind: 1 }],
+  ['ember', 'Ember', { handle: 0xff5a2a, blade: 0xc8c8c8, metal: 0.7, rough: 0.35, kind: 2 }],
+  ['pearl', 'Pearl', { handle: 0xf3efe6, blade: 0xe2e6ee, metal: 0.4, rough: 0.2, kind: 3 }],
+  ['abyss', 'Abyss', { handle: 0x11122a, blade: 0x5a6cff, metal: 0.9, rough: 0.25, glow: 0.15, kind: 4 }],
+  ['gilt', 'Gilt', { handle: 0xd9a52b, blade: 0xf1e3b0, metal: 1, rough: 0.18, kind: 5 }],
 ];
 const HOLDABLES: [string, string][] = [
   ['flip_comb', 'Flip Comb'],

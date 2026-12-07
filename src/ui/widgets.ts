@@ -69,7 +69,7 @@ export function itemArt(d: ItemDef, it?: OwnedItem): HTMLElement {
     return wrap;
   }
   if (d.holdable) {
-    shot(wrap, holdableThumb(d.holdable.model, it ? seedShift(d.holdable.finish, it.seed) : d.holdable.finish), 'hold');
+    shot(wrap, holdableThumb(d.holdable.model, it ? seedShift(d.holdable.finish, it.seed, it.wear) : d.holdable.finish), 'hold');
     return wrap;
   }
   if (d.suit) {
@@ -222,13 +222,13 @@ export function loadoutOf(s: SaveData): Loadout {
     pattern: b?.d.board ? { ...b.d.board.pattern, seed: b.it.seed, wear: b.it.wear } : { kind: 0, c1: 0xe9dcc3, c2: 0xe9dcc3, c3: 0xe9dcc3, scale: 1, seed: 0, wear: 0 },
     suit: su?.d.suit ?? SUIT_DEFAULT,
     trail: tr?.d.trail ?? { c1: 0xffffff, c2: 0x9fe8ff, style: 0, width: 0.3 },
-    holdable: ho?.d.holdable ? { model: ho.d.holdable.model, finish: seedShift(ho.d.holdable.finish, ho.it.seed) } : null,
+    holdable: ho?.d.holdable ? { model: ho.d.holdable.model, finish: seedShift(ho.d.holdable.finish, ho.it.seed, ho.it.wear) } : null,
     sticker: st?.d.sticker ?? null,
   };
 }
 
 /** Pattern seed nudges a holdable finish's hue a little, so two of the same are rarely identical. */
-export function seedShift<T extends { handle: number; blade: number }>(f: T, seed: number): T {
+export function seedShift<T extends { handle: number; blade: number }>(f: T, seed: number, wear?: number): T {
   const shift = (c: number, k: number) => {
     const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
     const t = ((seed * 9301 + 49297 * k) % 233280) / 233280 - 0.5;
@@ -236,7 +236,7 @@ export function seedShift<T extends { handle: number; blade: number }>(f: T, see
     const cl = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
     return (cl(r * m) << 16) | (cl(g * (2 - m)) << 8) | cl(b * m);
   };
-  return { ...f, handle: shift(f.handle, 1), blade: shift(f.blade, 2) };
+  return { ...f, handle: shift(f.handle, 1), blade: shift(f.blade, 2), seed, ...(wear !== undefined ? { wear } : {}) };
 }
 
 export function speedoOf(s: SaveData): { style: string; color: string } {

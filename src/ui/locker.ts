@@ -33,7 +33,7 @@ export function lockerScreen(app: App, body: HTMLElement) {
   else if (d.board) sc.want(key, () => sc.showBoard(d.board!.shape, { ...d.board!.pattern, seed: sel!.seed, wear: sel!.wear }, lo.sticker));
   else if (d.sticker) sc.want(key, () => sc.showBoard(lo.boardShape, lo.pattern, d.sticker!));
   else if (d.holdable) {
-    sc.want(key, () => sc.showHoldable(d.holdable!.model, seedShift(d.holdable!.finish, sel!.seed)));
+    sc.want(key, () => sc.showHoldable(d.holdable!.model, seedShift(d.holdable!.finish, sel!.seed, sel!.wear)));
     canInspect = true;
   } else if (d.suit) sc.want(key, () => sc.showRider({ ...lo, suit: d.suit! }));
   if (!d && lo.holdable) canInspect = true;
