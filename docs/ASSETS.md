@@ -73,12 +73,26 @@ Real scale (a hand-sized object, 10 to 23 cm). Each one has its own mechanism:
 - `flip_comb`: two handles that swing around a comb blade (done; re-export with joined meshes).
 - `hook_key`: a ring-and-hook keychain tool that spins around the index finger.
 - `fin_folder`: a folding surf-fin-shaped blade that flicks open from a grip on a pivot.
+- `trident_fan`: a handle with three tines on one pivot (`tine_L`, `tine_M`, `tine_R`, rz only). Rest
+  is the open trident; inspect fans them into a peacock and a pinwheel, the rare spins the whole tool
+  twice about the pivot.
+- `doubloon`: a coin (`coin` bone, head at the coin centre) rolled across the knuckles on inspect and
+  thumb-flipped five turns 24 cm up on the rare. Sun disc and beads are `Hardware`, the enamel band and
+  stone `Accent`.
+- `tide_yo`: a yo-yo on a string. `string` stretches by local Y scale (1 = 8.8 cm, 5.09 = 44.8 cm) and
+  swings about local Z; `yoyo` spins about its axle and is keyed every frame to stay on the string's
+  tip. Inspect is a throw-down and sleep, the rare an around-the-world.
+- Tricks that leave the rest-pose frame get a stage entry in `src/render/showcase.ts` (`HOLD_STAGE`:
+  turntable tilt and a camera frame per inspect clip) and a thumbnail pose in `src/render/thumbs.ts`
+  (`HOLD_THUMB_ROT`); the yo-yo and the coin hang straight instead of the usual tilt.
 - Origin: where the hand grips (the grip bone head). Rest pose: open/deployed.
 - Bones: a `grip` root bone plus one bone per moving part.
 - Materials: `Handle`, `Blade`, `Hardware`, `Accent`. The game tints `Handle`/`Blade` per finish.
 - Clips: `draw` (0.6 s, from closed to open in the hand), `idle` (2 s loop), `inspect` (2.5 to 3.5 s,
   a showy sequence of the mechanism), `inspect_rare` (2 to 3 s, a bigger trick, e.g. a toss).
-- Budget: 15k tris, 4 meshes at most.
+- Budget: 15k tris, 4 meshes at most, under 600 kB (`test/catalog.test.ts` checks the file size).
+- The finish shader projects onto model-space X/Y (Blender X/Z): the faces that should carry the
+  finish must face front and back.
 
 ### Glove (first-person viewmodel): `public/models/glove.glb` (art/holdables/glove)
 Right-hand glove in a relaxed grip, segmented rigid parts, cuff visible, wrist toward the camera.

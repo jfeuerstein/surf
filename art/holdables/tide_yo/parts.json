@@ -1,0 +1,26 @@
+{
+ "name": "tide_yo",
+ "units": "cm",
+ "axes": "front view (camera at -y): x right, z up, the yo-yo seen face-on; its axle runs along y, the discs lie in the x-z plane. Origin = the string's finger end (slipknot) = grip bone head (contract origin). Positions are each part's bounding-box base centre from that origin (ground check off). Rest pose = held: the string hangs straight down the glove's grip channel (clear r 1.2) from the knot at the origin; the yo-yo centre (axle) is 8.8 below it, so its top (z -6.0) hangs 2.1 under the lowest point of the fist (z -3.9): about 2 cm of string shows below the hand. Half 'back' is +y, 'front' is -y (mirror images).",
+ "scale_anchor": "real competition yo-yos: 56 mm diameter, 44 mm wide, C-size bearing 12.7 x 6.35 x 4 mm, 4-5 mm gap at the bearing, string about 2 mm thick",
+ "overall_cm": [5.6, 4.4, 13.15],
+ "max_tris": 15000,
+ "tol_cm": 0.06,
+ "rig": {
+  "grip": "head (0, 0, 0) = the slipknot, root, points +z; carries the knot and finger loop",
+  "string": "head (0, 0, 0), tail (0, 0, -8.8) = the axle, child of grip, points down; the string mesh, 100 % weighted; lengthens by local y scale (full length 45 cm = scale 5.1), swings about its local z (world y, the axle direction)",
+  "yoyo": "head (0, 0, -8.8) = the yo-yo centre, child of grip (not of string), points down (same rest frame as string); halves, caps and hardware; translates along the string line (local +y = down the string) and spins about its local z (the axle); rotation mode ZYX so the spin is about its own axle before any tilt"
+ },
+ "parts": [
+  {"name": "half_back", "shape": "lathed aluminium body half, organic profile: gap wall at y 0.22 from the bore (r 0.17) out past the response pad recess (r 0.72-1.12, 0.155 deep) to r 1.25, then flaring in a smooth curve to y 1.05 at r 2.7 (the catch zone), rounding over a thick weight rim (r 2.8 from y 1.2 to 1.75, rounded to the face lip at r 2.32, y 2.2), then a cup socket r 2.30 down to a floor at y 1.45 where the face cap sits", "size_cm": [5.6, 1.98, 5.6], "position_cm": [0, 1.21, -11.6], "color": "#1c2633", "material": "brushed_metal", "material_name": "Handle", "bone": "yoyo", "attaches_to": null},
+  {"name": "half_front", "shape": "mirror of half_back on -y", "size_cm": [5.6, 1.98, 5.6], "position_cm": [0, -1.21, -11.6], "color": "#1c2633", "material": "brushed_metal", "material_name": "Handle", "bone": "yoyo", "attaches_to": "axle"},
+  {"name": "cap_back", "shape": "face cap disc r 2.28 seated on the cup floor (y 1.45): top surface = raised domed hub r 0.62 (y 2.0) on a rounded shoulder, a dish floor (y 1.60-1.66) carrying a ring of 5 swirling wave crests (r 0.95-1.95, up to 0.24 proud, gentle back and steep breaking face), rising at r 1.95-2.28 to y 2.06 under the rim lip", "size_cm": [4.56, 0.61, 4.56], "position_cm": [0, 1.755, -11.08], "color": "#d9b45a", "material": "polished_metal", "material_name": "Blade", "bone": "yoyo", "attaches_to": "half_back"},
+  {"name": "cap_front", "shape": "mirror of cap_back on -y", "size_cm": [4.56, 0.61, 4.56], "position_cm": [0, -1.755, -11.08], "color": "#d9b45a", "material": "polished_metal", "material_name": "Blade", "bone": "yoyo", "attaches_to": "half_front"},
+  {"name": "bearing", "shape": "C-size ball bearing in the gap: outer race r 0.5-0.635, inner race r 0.17-0.32, shields recessed 0.04 between them, 0.4 wide", "size_cm": [1.27, 0.4, 1.27], "position_cm": [0, 0, -9.435], "color": "#a7aeb6", "material": "polished_metal", "material_name": "Hardware", "bone": "yoyo", "attaches_to": ["half_back", "half_front", "axle"]},
+  {"name": "axle", "shape": "steel axle r 0.15 through the bearing and both hubs, y -1.44 to 1.44 (under the face caps)", "size_cm": [0.3, 2.88, 0.3], "position_cm": [0, 0, -8.95], "color": "#a7aeb6", "material": "polished_metal", "material_name": "Hardware", "bone": "yoyo", "attaches_to": ["half_back", "half_front"]},
+  {"name": "pads", "shape": "two silicone response pad rings r 0.74-1.10, 0.15 thick, set flush into the gap walls (y 0.225-0.375 each side)", "size_cm": [2.2, 0.75, 2.2], "position_cm": [0, 0, -9.9], "color": "#a7aeb6", "material": "polished_metal", "material_name": "Hardware", "bone": "yoyo", "attaches_to": ["half_back", "half_front"]},
+  {"name": "screws", "shape": "two socket cap screw heads r 0.28 x 0.12 with a hex recess, on the hub domes of both face caps (y 1.985-2.105)", "size_cm": [0.56, 4.21, 0.56], "position_cm": [0, 0, -9.08], "color": "#a7aeb6", "material": "polished_metal", "material_name": "Hardware", "bone": "yoyo", "attaches_to": ["cap_back", "cap_front"]},
+  {"name": "string", "shape": "string r 0.1 (2 mm), straight from the knot (z 0) down to the axle centre (z -8.8), through the middle of the gap into the bearing (intended nesting)", "size_cm": [0.2, 0.2, 8.8], "position_cm": [0, 0, -8.8], "color": "#f07a2a", "material": "matte_plastic", "material_name": "Accent", "bone": "string", "attaches_to": ["bearing", "axle", "knot"]},
+  {"name": "knot", "shape": "slipknot: two wraps (R 0.18, wire r 0.075) round the string top at z 0 and 0.13, and a teardrop finger loop (wire r 0.08) rising from the knot to z 1.55, 1.4 wide, in the x-z plane", "size_cm": [1.4, 0.51, 1.625], "position_cm": [0, 0, -0.075], "color": "#f07a2a", "material": "matte_plastic", "material_name": "Accent", "bone": "grip", "attaches_to": null}
+ ]
+}

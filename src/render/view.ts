@@ -9,7 +9,7 @@ import { CameraRig } from './camera';
 import { loadGLB, instance, materialsByName, ModelInstance } from './models';
 import { buildBoxes, buildRampGeometry, rampMaterial } from './ramps';
 import { Rider, RiderPose, Loadout } from './rider';
-import { applyFinish } from './skins';
+import { applyFinish, FX_TIME } from './skins';
 import { makeSky } from './sky';
 import { Ocean } from './ocean';
 import { Spray, Streaks } from './fx';
@@ -414,6 +414,7 @@ export class GameView {
   private tmpV = new THREE.Vector3();
 
   update(dt: number, time: number, pose: RiderPose | null, ghostPose: RiderPose | null, yaw: number, t: Tuning) {
+    FX_TIME.value = time;
     if (this.rampMat) this.rampMat.uniforms.uTime.value = time;
     if (this.sky) {
       const su = (this.sky.material as THREE.ShaderMaterial).uniforms;

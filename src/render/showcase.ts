@@ -3,11 +3,21 @@
 // plays its unlock and open clips before the roulette.
 import * as THREE from 'three';
 import { instance, materialsByName, ModelInstance } from './models';
-import { applyFinish, FinishSpec, PatternSpec, StickerSpec } from './skins';
+import { applyFinish, FinishSpec, FX_TIME, PatternSpec, StickerSpec } from './skins';
 import { Loadout, Rider, RiderPose, makeBoard } from './rider';
 import { HoldAnim } from './holdanim';
 
 export type ShowKind = 'rider' | 'board' | 'holdable' | 'case' | 'none';
+
+/** Stage tweaks per holdable: its tilt on the turntable (a yo-yo hangs straight, a tossed coin goes
+ *  straight up), and the frame each inspect clip needs when its trick leaves the rest-pose frame (the
+ *  yo-yo drops 45 cm and goes round the world, the coin is tossed 24 cm): the camera eases back to
+ *  `dist` and over to height `y` while that clip plays. */
+type StageFrame = { dist: number; y: number };
+const HOLD_STAGE: Record<string, { tilt?: number; inspect?: StageFrame; inspect_rare?: StageFrame }> = {
+  tide_yo: { tilt: 0, inspect: { dist: 2.0, y: -0.18 }, inspect_rare: { dist: 3.3, y: 0.05 } },
+  doubloon: { tilt: 0, inspect_rare: { dist: 1.25, y: 0.11 } },
+};
 
 export class Showcase {
   scene = new THREE.Scene();
@@ -35,6 +45,9 @@ export class Showcase {
   /** Vertical framing: where the item sits on screen (0 = centre, + = higher). */
   lift = 0.18;
   private hold: HoldAnim | null = null;
+  private inspFrame: { inspect?: StageFrame; inspect_rare?: StageFrame; restDist: number } | null = null;
+  private inspCur: StageFrame = { dist: 0, y: 0 };
+  private inspK = 0; // 0 rest frame .. 1 inspect frame
 
   constructor() {
     this.scene.add(this.turn);
@@ -118,6 +131,9 @@ export class Showcase {
     this.rider = null;
     this.keyObj = null;
     this.kind = 'none';
+    this.inspFrame = null;
+    this.inspCur = { dist: 0, y: 0 };
+    this.inspK = 0;
   }
 
   hide() {
@@ -176,11 +192,14 @@ export class Showcase {
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     inst.root.position.sub(c);
-    holder.rotation.set(0, 0, -0.5);
+    const stage = HOLD_STAGE[model];
+    holder.rotation.set(0, 0, stage?.tilt ?? -0.5);
     this.turn.add(holder);
     if (inst.mixer) this.hold = new HoldAnim(inst.mixer, inst.clips);
     this.kind = 'holdable';
-    this.frame(new THREE.Vector3(0, 0, 0), Math.max(0.6, size * 3.8), 0);
+    const dist = Math.max(0.6, size * 3.8);
+    this.frame(new THREE.Vector3(0, 0, 0), dist, 0);
+    if (stage?.inspect || stage?.inspect_rare) this.inspFrame = { inspect: stage.inspect, inspect_rare: stage.inspect_rare, restDist: dist };
     this.floor.visible = false;
   }
 
@@ -307,8 +326,22 @@ export class Showcase {
   }
 
   update(dt: number, time: number) {
+    FX_TIME.value = time;
     for (const m of this.mixers) m.update(dt);
     this.hold?.update(dt);
+    if (this.inspFrame && this.hold) {
+      const f = this.inspFrame;
+      const name = this.hold.inspectName as 'inspect' | 'inspect_rare' | '';
+      const target = name ? f[name] : undefined;
+      if (target) this.inspCur = target; // keep the last frame while easing back
+      const want = target && this.hold.inspectLeft > 0.4 ? 1 : 0;
+      this.inspK += (want - this.inspK) * (1 - Math.exp(-dt * 5));
+      const k = this.inspK * this.inspK * (3 - 2 * this.inspK);
+      if (this.inspCur.dist > 0) {
+        this.dist = f.restDist + (this.inspCur.dist - f.restDist) * k;
+        this.center.y = this.inspCur.y * k;
+      }
+    }
     if (this.rider) {
       // a slow rock from toe edge to heel edge, as if trimming down a wave; still while inspecting
       this.pose.turn = this.rider.inspecting > 0 ? 0 : Math.sin(time * 0.55) * 38;

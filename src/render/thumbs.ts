@@ -187,9 +187,11 @@ export function holdableThumb(model: string, finish: FinishSpec): Promise<string
       }
       return inst.root;
     },
-    { rot: [0.15, 0.45, -0.75], margin: 1.02 },
+    { rot: HOLD_THUMB_ROT[model] ?? [0.15, 0.45, -0.75], margin: 1.02 },
   );
 }
+/** Holdables that read better posed another way: the yo-yo hangs straight from its string. */
+const HOLD_THUMB_ROT: Record<string, [number, number, number]> = { tide_yo: [0.12, 0.62, 0], doubloon: [0.1, 0.55, -0.12] };
 
 export function suitThumb(suit: SuitSpec): Promise<string | null> {
   const key = `suit:${JSON.stringify(suit)}`;

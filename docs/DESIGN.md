@@ -74,11 +74,23 @@ Everything is cosmetic. Rarity, wear and pattern seeds are the chase, and every 
   The counter and the effective long-run rate are shown in the Odds sheet. Run drops count toward it.
 - **Wear** (Mint, Clean, Ridden, Salted, Weathered) and a **pattern seed** (0–999) on boards and
   holdables. Boards carry an **odometer**: every best you set on them is stamped on the board.
-- **Item types:** boards (3 shapes × procedural patterns), trails, suits & helmets, titles, banners,
-  speedometer skins, stickers (projected onto your board's deck), and holdables. 3 cases (one per
-  world), ~95 items.
+- **Item types:** boards (3 shapes × 21 procedural patterns), trails (10 styles), suits & helmets
+  (with printed patterns from Reef up), titles, banners (13 styles, some animated), speedometer skins
+  (9 styles), stickers (vinyl, holo or gold foil, disc or die-cut, projected onto your board's deck),
+  and holdables. 3 cases (one per world) of 42 items each (13 Foam, 15 Reef, 8 Barrel, 6 Tsunami),
+  plus 54 Golden holdables shared by every case: 190 items in all.
+- **Rarer means it moves.** Tsunami boards and suits carry an animated finish: holo foil that shifts
+  with the view, glowing ink that pulses (Bioluminescence, Living Lightning, Stormrider), or metal leaf.
+  Barrel and Tsunami stickers are holo or gold foil, Barrel banners animate, Barrel title plates are
+  pinstriped and Tsunami ones are holo foil.
 - **Holdables (Golden tier).** Pocket fidget tools with the appeal of CS knives: **Flip Comb**,
-  **Hook Key** and **Fin Folder**, each in five finishes (Tidepool, Ember, Pearl, Abyss, Gilt).
+  **Hook Key**, **Fin Folder**, **Trident Fan** (three tines that fan into a peacock and a pinwheel),
+  **Doubloon** (a knuckle-rolled coin, tossed on the rare inspect) and **Tide Yo** (a yo-yo that
+  sleeps and goes round the world), each in nine finishes: Tidepool, Ember, Pearl, Abyss, Gilt, and
+  four with a **seed trait** shown on the tile, in the locker and on the reveal. **Tidal Glass**
+  comes in Phase 1–4 with three gems (Red Tide 1%, Bluewater 1.2%, Black Pearl 0.8% of patterns);
+  **Sunset Fade** runs Fade 80–100% (99%+ is a full fade, under 2%); **Salt Fired** fires 12–80% of
+  the blade blue (70%+ is a Blue Gem, about 4%); **Stormglass** has a glowing crackle.
   Every player starts with a stock Flip Comb so inspect works from minute one. Each model has
   `draw`, `idle`, `inspect` and `inspect_rare` clips. Inspect plays from the run (hand button, or
   first person), from the locker (button or double-tap the stage), and on reveal.
@@ -113,6 +125,6 @@ Everything is cosmetic. Rarity, wear and pattern seeds are the chase, and every 
 ## Art
 
 Every model is built in Blender from Python (see `docs/ASSETS.md`): the surfer (rigged, 7 clips),
-three board shapes, the three holdables plus a glove for the viewmodel, the case and key with their
+three board shapes, the six holdables plus a glove for the viewmodel, the case and key with their
 open animations, and a scenery kit. Ramp faces are the one exception: they are generated from the map
 seed at runtime because they are the physics.

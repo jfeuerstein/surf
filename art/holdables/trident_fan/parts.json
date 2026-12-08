@@ -1,0 +1,259 @@
+{
+ "name": "trident_fan",
+ "units": "cm",
+ "axes": "front view (camera at -y): x right, z up, thickness on y. Built directly in the exported frame: the grip bone head (centre of the fist zone of the handle) is the origin. Positions are each part's bounding-box base centre (ground check off). Pivot at (0, 0, 4.75), axis along y. Rest pose = open trident: tine_M straight up, tine_L splayed 24 deg counter-clockwise (tip to -x), tine_R 24 deg clockwise (tip to +x), each side tine curving a further 16 deg outward toward its tip. Stack along y (front = -y): scale_front | outer washer | tine_L | spacer | tine_M | spacer | tine_R | outer washer | scale_back. Stowed = every tine turned to point straight down (-z) into the slot between the scales: tine_M rz 180, tine_L rz 156, tine_R rz -156 (bone-local rz, positive = counter-clockwise seen from the front).",
+ "scale_anchor": "brief: 9.5-10 cm grip, 2.6 cm wide, 1.3 cm thick; middle tine 8.3 cm as a part (7.6 cm pivot to tip); about 16-17 cm tall open",
+ "overall_cm": [
+  6.67,
+  1.7,
+  16.2
+ ],
+ "max_tris": 15000,
+ "tol_cm": 0.08,
+ "pivot_cm": [
+  0,
+  0,
+  4.75
+ ],
+ "rig": {
+  "grip": "head (0, 0, 0) = exported origin, root, points +z; scales, inlays, washers, collars, caps, screws, lanyard tube",
+  "tine_L": "head on the pivot (0, 0, 4.75), points +z, child of grip; rz 0 open (24 deg left), -24 shut into one blade, +51 = 75 deg (peacock), +156 stowed",
+  "tine_M": "head on the pivot, points +z, child of grip; rz 0 open (up), 180 stowed",
+  "tine_R": "head on the pivot, points +z, child of grip; rz 0 open (24 deg right), +24 shut into one blade, -51 = 75 deg (peacock), -156 stowed"
+ },
+ "parts": [
+  {
+   "name": "tine_M",
+   "shape": "0.28 thick leaf tine, pivot to tip 7.6: root disc r 0.72 on the pivot (always inside the hub), neck 0.76 wide, thumb ramp swelling to 0.98 wide at 1.7 from the pivot with 4 jimping notches per side, waist 0.76 at 2.2, leaf to 1.28 wide at 4.1, tip raked 8 deg toward +x; central ridge (0.28 at the ridge, 0.15 at the edges, sharp-shaded) from the waist to the tip; teardrop eye cut-out 0.42 x 1.25 at 4.75 from the pivot",
+   "size_cm": [
+    1.44,
+    0.28,
+    8.32
+   ],
+   "position_cm": [
+    0.0,
+    0,
+    4.03
+   ],
+   "color": "#d5dbe1",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "tine_M",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "tine_L",
+   "shape": "same tine family, pivot to tip 6.8 along a spine that leaves the pivot 24 deg left of vertical and curves a further 22 deg outward over its last 3.8; leaf 1.12 wide at 3.85, outer edge convex and inner edge concave toward the swept tip; thumb ramp on the outer edge only (0.15 swell, 4 jimping notches); ridge; eye cut-out 0.36 x 1.05 at 4.1",
+   "size_cm": [
+    4.06,
+    0.28,
+    6.6
+   ],
+   "position_cm": [
+    -1.31,
+    -0.32,
+    4.03
+   ],
+   "color": "#d5dbe1",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "tine_L",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "tine_R",
+   "shape": "mirror of tine_L in x, in the back layer",
+   "size_cm": [
+    4.06,
+    0.28,
+    6.6
+   ],
+   "position_cm": [
+    1.31,
+    0.32,
+    4.03
+   ],
+   "color": "#d5dbe1",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "tine_R",
+   "attaches_to": "washers"
+  },
+  {
+   "name": "scale_front",
+   "shape": "0.17 thick handle scale: round head r 1.12 on the pivot, grip zone 2.0-2.1 wide with four 0.13 deep finger scallops on the -x edge (index, middle, ring, pinky), gentle swell on +x, flaring to 2.6 wide at the butt (z -3.4) with a rounded butt to z -3.85; 0.7 mm rounded edges; pocket 0.05 deep for the inlay; lanyard hole r 0.27 at (0, -3.3)",
+   "size_cm": [
+    2.58,
+    0.17,
+    9.72
+   ],
+   "position_cm": [
+    0,
+    -0.585,
+    -3.85
+   ],
+   "color": "#1f2b3b",
+   "material": "matte_plastic",
+   "material_name": "Handle",
+   "bone": "grip",
+   "attaches_to": [
+    "washers",
+    "lanyard_tube"
+   ]
+  },
+  {
+   "name": "scale_back",
+   "shape": "mirror of scale_front in y",
+   "size_cm": [
+    2.58,
+    0.17,
+    9.72
+   ],
+   "position_cm": [
+    0,
+    0.585,
+    -3.85
+   ],
+   "color": "#1f2b3b",
+   "material": "matte_plastic",
+   "material_name": "Handle",
+   "bone": "grip",
+   "attaches_to": [
+    "washers",
+    "lanyard_tube"
+   ]
+  },
+  {
+   "name": "inlays",
+   "shape": "two slim lozenge inlay strips 5.0 long with round ends, 0.5 wide at the middle, 0.07 thick, sitting in the 0.05 pockets of both scales (0.02 proud), z -2.26 to 2.76",
+   "size_cm": [
+    0.5,
+    1.38,
+    5.02
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.26
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "washers",
+   "shape": "bronze washers on the pivot: two spacers r 0.55 x 0.04 between the tines (y +-0.14..0.18), two outer washers r 0.6 x 0.04 between the outer tines and the scales (y +-0.46..0.50)",
+   "size_cm": [
+    1.2,
+    1.0,
+    1.2
+   ],
+   "position_cm": [
+    0,
+    0,
+    4.15
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": [
+    "tine_L",
+    "tine_M",
+    "tine_R",
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "collars",
+   "shape": "two bronze collar discs r 0.86 x 0.05 on the outer scale faces at the pivot, under the caps",
+   "size_cm": [
+    1.72,
+    1.44,
+    1.72
+   ],
+   "position_cm": [
+    0,
+    0,
+    3.89
+   ],
+   "color": "#c9893f",
+   "material": "polished_metal",
+   "material_name": "Accent",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "caps",
+   "shape": "two stepped pivot caps on the collars: disc r 0.62 x 0.08 plus boss r 0.44 x 0.05 with a six-point star screw recess",
+   "size_cm": [
+    1.24,
+    1.7,
+    1.24
+   ],
+   "position_cm": [
+    0,
+    0,
+    4.13
+   ],
+   "color": "#2a2d31",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "grip",
+   "attaches_to": "collars"
+  },
+  {
+   "name": "screws",
+   "shape": "four grip screw heads r 0.15 x 0.06 with star recesses on both scale faces at (0, 3.05) and (0, -2.55)",
+   "size_cm": [
+    0.3,
+    1.46,
+    5.9
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.7
+   ],
+   "color": "#2a2d31",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  },
+  {
+   "name": "lanyard_tube",
+   "shape": "lanyard tube through both scales at (0, -3.3): r 0.27 through the scales, r 0.36 spacer collar between them (the stop for the stowed tines), r 0.15 bore, 1.4 long (0.03 proud of each scale face)",
+   "size_cm": [
+    0.72,
+    1.4,
+    0.72
+   ],
+   "position_cm": [
+    0,
+    0,
+    -3.66
+   ],
+   "color": "#2a2d31",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "grip",
+   "attaches_to": [
+    "scale_front",
+    "scale_back"
+   ]
+  }
+ ]
+}

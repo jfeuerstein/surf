@@ -7,7 +7,7 @@ import { Tuning } from '../game/tuning';
 import { BAND_HI, BAND_LO, describe, skillShares, thumbOffset, tipText } from '../game/coach';
 import type { Lesson } from '../meta/school';
 import { fmtDelta, fmtTime, h } from './dom';
-import { ICONS, dialSvg, svgIcon } from './widgets';
+import { ICONS, dialSvg, flapCells, svgIcon } from './widgets';
 
 export interface HudOpts {
   onPause: () => void;
@@ -39,6 +39,8 @@ export class Hud {
   private progI: HTMLElement;
   private gd: HTMLElement;
   private speedB: HTMLElement;
+  private speedEl: HTMLElement;
+  private flaps: HTMLElement[] | null = null;
   private dialNeedle: SVGElement | null = null;
   private splitEl: HTMLElement;
   private callEl: HTMLElement;
@@ -84,6 +86,11 @@ export class Hud {
       speed.insertAdjacentHTML('beforeend', dialSvg(o.speedo.color, 0));
       this.dialNeedle = speed.querySelector('.ndl');
     }
+    if (st === 'flap') {
+      this.speedB.innerHTML = flapCells(0);
+      this.flaps = [...this.speedB.querySelectorAll('i')];
+    }
+    this.speedEl = speed;
     speed.append(this.speedB, h('small', null, 'u/s'));
     this.splitEl = h('div', { class: 'split num' });
     this.callEl = h('div', { class: 'call' });
@@ -240,8 +247,22 @@ export class Hud {
     this.progI.style.width = `${Math.min(100, (r.started ? r.progress() : 0) * 100).toFixed(1)}%`;
     const sp = Math.round(s.speed);
     if (sp !== this.lastSpeedShown) {
-      this.speedB.textContent = String(sp);
+      if (this.flaps) {
+        // split-flap: only changed tiles update; the slow digits flip
+        const ds = String(Math.max(0, Math.min(9999, sp))).padStart(4, ' ');
+        this.flaps.forEach((el, i) => {
+          const c = ds[i] === ' ' ? '\u00a0' : ds[i];
+          if (el.textContent === c) return;
+          el.textContent = c;
+          if (i < 2) {
+            el.classList.remove('flip');
+            void el.offsetWidth;
+            el.classList.add('flip');
+          }
+        });
+      } else this.speedB.textContent = String(sp);
       this.lastSpeedShown = sp;
+      this.speedEl.style.setProperty('--k', Math.min(1, sp / 3500).toFixed(3));
       if (this.dialNeedle) {
         const k = Math.min(1, sp / 3500);
         this.dialNeedle.style.transform = `rotate(${-90 + k * 180}deg)`;

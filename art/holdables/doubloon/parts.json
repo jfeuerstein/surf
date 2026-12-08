@@ -1,0 +1,283 @@
+{
+ "name": "doubloon",
+ "units": "cm",
+ "axes": "front view (camera at -y): x right, z up, thickness on y. Build frame: coin centre at the origin, the disc in the x-z plane, faces toward -y (front: wave over a low sun) and +y (back: compass rose). Positions are each part's bounding-box base centre in this frame (ground check off). The grip bone head sits at (0.89, 0, -6.65) in the build frame: the centre of the glove's grip channel when the coin's lower rim is cradled between the thumb tip (+x side) and the top of the index finger (-x side), lowest point 3.85 above the channel centre (measured on the glove: index cross-section about (-2.1, 3.2) r 0.85, thumb about (2.1, 4.55) r 0.85, in the holdable frame). build.py shifts everything so that head is the exported origin (contract).",
+ "scale_anchor": "given: 5.6 cm diameter, 0.55 cm thick (a big chunky challenge coin; a US silver dollar is 3.81 x 0.24)",
+ "overall_cm": [
+  5.6,
+  0.575,
+  5.6
+ ],
+ "max_tris": 15000,
+ "tol_cm": 0.06,
+ "rig": {
+  "grip": "head (0.89, 0, -6.65) in the build frame = exported origin (glove socket, grip-channel centre), root; nothing bound to it, wrist motion only",
+  "coin": "head (0, 0, 0) in the build frame = coin centre (exported (-0.89, 0, 6.65)), tail +z, child of grip; every coin part. rx = end-over-end flip (about x), ry = turn about the coin's vertical axis (shows the back), rz = roll in its own plane; ly up, lx sideways, lz toward the camera"
+ },
+ "levels_cm": "field (coin faces) at |y| 0.20; enamel 0.225; border ring 0.245; relief tops 0.25-0.27 (0.5-0.7 mm proud); lip top and beads 0.275",
+ "parts": [
+  {
+   "name": "core",
+   "shape": "coin body: disc r 2.40 (96 facets), 0.40 thick along y; its two flat faces are the fields that carry the finish pattern",
+   "size_cm": [
+    4.8,
+    0.4,
+    4.8
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.4
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": null
+  },
+  {
+   "name": "rim",
+   "shape": "lathe band r 2.36 to 2.80 with both lips: inner slope from the enamel (r 2.36, |y| 0.225) up to a flat lip top (r 2.46-2.70, |y| 0.275), chamfer to the edge; the edge carries 120 reeds (1.47 mm pitch: a sharp ridge at r 2.80 and a V groove 0.25 mm deep, two flat facets per reed)",
+   "size_cm": [
+    5.6,
+    0.55,
+    5.6
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.8
+   ],
+   "color": "#3b2e22",
+   "material": "polished_metal",
+   "material_name": "Handle",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "border",
+   "shape": "two raised rings r 1.92 to 2.02, top at |y| 0.24 with chamfered walls, one per face: the inner frame of the enamel band",
+   "size_cm": [
+    4.04,
+    0.48,
+    4.04
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.02
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "enamel",
+   "shape": "two enamel annuli r 2.005 to 2.37 (surface |y| 0.225, 0.25 mm proud of the field), inset between the border ring and the lip, one per face (open surfaces: only the top shows)",
+   "size_cm": [
+    4.74,
+    0.45,
+    4.74
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.37
+   ],
+   "color": "#9e1b2b",
+   "material": "matte_plastic",
+   "material_name": "Accent",
+   "bone": "coin",
+   "attaches_to": [
+    "core",
+    "rim",
+    "border"
+   ]
+  },
+  {
+   "name": "beads",
+   "shape": "24 polished low domes per face (r 0.085, 0.5 mm tall, 8 facets) set on the enamel band at r 2.19, tops at |y| 0.275",
+   "size_cm": [
+    4.55,
+    0.55,
+    4.55
+   ],
+   "position_cm": [
+    0,
+    0,
+    -2.275
+   ],
+   "color": "#f0cf7e",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "coin",
+   "attaches_to": "enamel"
+  },
+  {
+   "name": "wave",
+   "shape": "front relief (0.7 mm proud, drafted and rounded walls): a curling crest of three woodblock-style strips that rises on the left, arches over the top and curls down into a spiral on the right, claws of foam on the crest, three spray dots; drawn in emblem.py inside r 1.80 and scaled 1.06 onto the r 1.92 field",
+   "size_cm": [
+    3.17,
+    0.09,
+    2.43
+   ],
+   "position_cm": [
+    -0.02,
+    -0.23,
+    -0.72
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "sun",
+   "shape": "front relief (0.5 mm proud, visually behind the wave): eight tapered rays (the ninth, under the curl, has no room and is left out) (alternating long and short) fanned over the sun disc in the barrel of the wave, each shortened to keep 0.7 mm from the wave strips",
+   "size_cm": [
+    1.66,
+    0.06,
+    0.84
+   ],
+   "position_cm": [
+    -0.13,
+    -0.22,
+    -0.49
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "sun_disc",
+   "shape": "front relief: the polished gold half disc of the low sun (r 0.49 on the horizon, centre x -0.04, z -0.63), 0.5 mm proud, between the rays",
+   "size_cm": [
+    0.98,
+    0.065,
+    0.49
+   ],
+   "position_cm": [
+    -0.04,
+    -0.2175,
+    -0.63
+   ],
+   "color": "#f0cf7e",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "sea",
+   "shape": "front relief (0.6 mm proud): three wavy swell bands below the horizon, clipped inside the border ring",
+   "size_cm": [
+    3.13,
+    0.08,
+    0.75
+   ],
+   "position_cm": [
+    0,
+    -0.22,
+    -1.51
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "rose",
+   "shape": "back relief, light half: the left facet of each of eight compass points (cardinal 1.59 long, intercardinal 1.04; two facets per point meet on a ridge rising to 0.95 mm at the centre) and a thin ring r 1.145-1.23",
+   "size_cm": [
+    3.18,
+    0.11,
+    3.18
+   ],
+   "position_cm": [
+    0,
+    0.24,
+    -1.59
+   ],
+   "color": "#d8b25c",
+   "material": "polished_metal",
+   "material_name": "Blade",
+   "bone": "coin",
+   "attaches_to": "core"
+  },
+  {
+   "name": "rose_dark",
+   "shape": "back relief, dark half: the right facet of each compass point, in the rim colour, so the rose reads two-tone like a drawn compass",
+   "size_cm": [
+    3.18,
+    0.11,
+    3.18
+   ],
+   "position_cm": [
+    0,
+    0.24,
+    -1.59
+   ],
+   "color": "#3b2e22",
+   "material": "polished_metal",
+   "material_name": "Handle",
+   "bone": "coin",
+   "attaches_to": [
+    "core",
+    "rose"
+   ]
+  },
+  {
+   "name": "bezel",
+   "shape": "polished collet ring r 0.20 to 0.31 at the centre of the compass rose, top at y 0.275",
+   "size_cm": [
+    0.62,
+    0.095,
+    0.62
+   ],
+   "position_cm": [
+    0,
+    0.2275,
+    -0.31
+   ],
+   "color": "#f0cf7e",
+   "material": "polished_metal",
+   "material_name": "Hardware",
+   "bone": "coin",
+   "attaches_to": [
+    "rose",
+    "rose_dark",
+    "core"
+   ]
+  },
+  {
+   "name": "stone",
+   "shape": "faceted red cabochon r 0.205 (16 facets round, 4 rows) set in the bezel, dome top at y 0.30",
+   "size_cm": [
+    0.41,
+    0.07,
+    0.41
+   ],
+   "position_cm": [
+    0,
+    0.265,
+    -0.205
+   ],
+   "color": "#9e1b2b",
+   "material": "matte_plastic",
+   "material_name": "Accent",
+   "bone": "coin",
+   "attaches_to": [
+    "bezel",
+    "rose",
+    "rose_dark"
+   ]
+  }
+ ],
+ "note_numbers": "wave, sun, sea and rose sizes were estimates in the first parts.json; the artwork is drawn in emblem.py (outlines in cm) and these are the measured boxes of that drawing. Overall y: 0.55 lip to lip, the stone dome stands 0.25 mm proud of the back lip (0.575)."
+}

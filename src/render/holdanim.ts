@@ -56,6 +56,11 @@ export class HoldAnim {
     return this.start(name, FADE_IN);
   }
 
+  /** The running inspect clip's name ('inspect' or 'inspect_rare'), or '' when idle or drawing. */
+  get inspectName(): string {
+    return this.oneShot.startsWith('inspect') ? this.oneShot : '';
+  }
+
   /** Seconds left of a running inspect (0 when idle or drawing). */
   get inspectLeft(): number {
     return this.oneShot.startsWith('inspect') ? Math.max(0, this.left) : 0;

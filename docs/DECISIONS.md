@@ -216,3 +216,21 @@ tests; the stars live in `save.school`.
 A new player's Ride tab leads with Surf School and keeps Ride Glasswater one tap below it; the first
 case still comes from the first finish on a map, so the M8 first-session timing is unchanged for anyone
 who skips the lessons.
+
+## More loot: rarer means it moves, and the seed sets the gem
+Each case went from about 24 items to 42, and the Golden pool from 15 to 54 (six holdables in nine
+finishes). Two rules decide what a new item looks like. First, desirability comes from motion and
+light, not just colour: every Tsunami board and suit has an animated finish (holo, glow or metal leaf),
+Barrel stickers are holo, Barrel banners animate, and the speedometers at Barrel are the ones that do
+something (split-flap, tide gauge, chrome). Foam items stay flat so the step up is visible on the tile.
+Second, the chase inside the Golden tier is the pattern seed, as in CS: three new finishes turn the
+seed into a named trait (Tidal Glass phases with three gems, Sunset Fade %, Salt Fired blue %), and
+`traitRoll` scrambles the seed (`(seed × 7919 + 104729) mod 1000`, a bijection) so neighbouring
+pattern numbers do not share a trait and the rates are exact per thousand (`test/catalog.test.ts`).
+Trait colours are exact rather than hue-shifted by the seed, so every Red Tide is the same red.
+
+All of it is cosmetic: no item touches physics, and the gacha odds, pity and economy constants are
+unchanged (`test/meta.test.ts` passes as before). The new holdables were built headless in Blender by
+three parallel agents from one brief (the asset contract plus a quality checklist: parts table,
+sheet, clip filmstrips, glove fit check with 0 overlapping triangles, a hero render).
+

@@ -107,6 +107,22 @@ skinned body with flat screenprint-style colour panels.
   holds longer. A tap always skips.
 - **Wear** as a five-segment bar (Mint, Clean, Ridden, Salted, Weathered) with a marker at the
   exact value; pattern as plain "Pattern #412".
+- **Effects step up with rarity, never down to Foam.** Deck patterns (`src/render/skins.ts`) carry an
+  ink mask, and Tsunami decks put an effect on it: holo foil (thin-film colour that moves with the view
+  angle), glow (the accent ink emissive, pulsing on the shared `FX_TIME` clock) or metal leaf. Suit
+  prints are a triplanar projection in bind-pose space so they sit still on the moving body; Tsunami
+  suits add foil, a glowing accent or chrome. Stickers come in vinyl, holo (iridescent physical
+  material in 3D, a drifting tinted rainbow on the tile) and gold foil, as a disc or die-cut round the
+  glyph; pale stickers take a dark glyph. Trails add helix, lightning, bubbles, comet, crest and ink
+  brush. Banners add seigaiha, a halftone sunset, isobars, night palms, plankton and a static front,
+  drawn as SVG layers in the banner's own colours; animated ones get a slow light sweep. Speedometers
+  add chrome lettering, a split-flap board whose slow digits flip, and a tide gauge that fills with
+  speed.
+- **Holdable finishes with traits.** Tidal Glass (two-tone glass with a phase set by the seed), Sunset
+  Fade (a gradient whose reach is the fade %), Salt Fired (case-hardened steel whose blue share is the
+  seed's; the threshold is mapped through measured quantiles of the shader's noise so "74% blue" is
+  74% of the blade), Stormglass (a glowing crackle). Gem traits get a gold tag, a twinkle on the tile
+  and a second sting on the reveal.
 
 ## Interface
 

@@ -501,6 +501,11 @@ export class App {
     this.playStart = performance.now();
   }
 
+  /** Debug: the item catalogue as [id, def] pairs (for scripts/shots.mjs). */
+  debugItems() {
+    return [...ITEM.entries()];
+  }
+
   /** Let the bot drive the current run (screenshots, demos). */
   autopilot(on: boolean) {
     if (on) {

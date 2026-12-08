@@ -1,6 +1,6 @@
 // Cases tab: the case on the showcase stage, open (key in, latches, lid, roulette, reveal), buy,
 // make keys from Wax, and the odds (shown, with the pity rules).
-import { CASES, ITEM, ItemDef, RARITIES, TYPE_NAMES, casePool } from '../meta/items';
+import { CASES, FINISHES, HOLDABLES, ITEM, ItemDef, RARITIES, TYPE_NAMES, casePool, itemTrait } from '../meta/items';
 import { PITY_HARD, PITY_START, PullResult, effectiveTopRate, rouletteStrip, tsunamiChance } from '../meta/gacha';
 import { CASE_COIN_PRICE, buyCase, openCase, waxKey } from '../meta/progress';
 import { KEY_WAX_COST } from '../meta/gacha';
@@ -9,7 +9,7 @@ import { Rng } from '../sim/rng';
 import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { h, haptic, modal, toast } from './dom';
-import { defCard, fullName, icon, itemArt, mysteryCard, rarityBadge, wearBar } from './widgets';
+import { defCard, fullName, icon, itemArt, mysteryCard, rarityBadge, traitTag, wearBar } from './widgets';
 import { caseThumb } from '../render/thumbs';
 
 let selected = CASES[0].id;
@@ -99,8 +99,13 @@ export function casesScreen(app: App, body: HTMLElement) {
       { class: 'card' },
       h('h3', null, 'Contents'),
       [3, 2, 1, 0].map((r) => (pool[r].length ? [h('div', { style: { margin: '10px 0 6px' } }, rarityBadge(r)), h('div', { class: 'grid' }, pool[r].map((d) => defCard(d)))] : null)),
-      h('div', { style: { margin: '12px 0 6px' } }, rarityBadge(4), h('span', { class: 'dim', style: { fontSize: '12px', marginLeft: '6px' } }, 'Any holdable, any finish')),
-      h('div', { class: 'grid' }, pool[4].filter((_, i) => i % 5 === 0).map((d) => defCard(d))),
+      h('div', { style: { margin: '12px 0 6px' } }, rarityBadge(4), h('span', { class: 'dim', style: { fontSize: '12px', marginLeft: '6px' } }, `Any of ${HOLDABLES.length} holdables in ${FINISHES.length} finishes`)),
+      h('div', { class: 'grid' }, HOLDABLES.map(([model], i) => {
+        const [fin, seed] = GOLDEN_SHOWCASE[i % GOLDEN_SHOWCASE.length];
+        const d = ITEM.get(`h_${model}_${fin}`);
+        return d ? defCard(d, seed) : null;
+      })),
+      h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '8px' } }, 'The pattern number sets the rare looks: a Red Tide, Bluewater or Black Pearl on Tidal Glass, a 99% Sunset Fade, a Blue Gem on Salt Fired.'),
     ),
   );
 }
@@ -224,11 +229,16 @@ export function roulette(app: App, caseId: string, result: PullResult, item: Own
   requestAnimationFrame(step);
 }
 
+/** Golden tiles in the contents list: one per model, each in a showcase finish and pattern
+ *  (seeds picked for their traits: Red Tide, Fade 99%, Blue Gem, Bluewater). */
+const GOLDEN_SHOWCASE: [string, number][] = [['glass', 9], ['fade', 145], ['salt', 330], ['storm', 41], ['gilt', 7], ['glass', 157], ['abyss', 12], ['pearl', 3], ['ember', 5]];
+
 export function reveal(app: App, item: OwnedItem, result: PullResult, notes: string[] = [], caseId?: string) {
   const s = app.save;
   const d = ITEM.get(item.def)!;
   sfx.reveal(d.rarity);
   if (s.settings.haptics) haptic();
+  if (itemTrait(d, item.seed)?.gem) setTimeout(() => sfx.reveal(4), 520); // a second sting for a rare pattern
   const canAgain = caseId && (s.cases[caseId] ?? 0) > 0 && s.keys > 0;
   let close = () => {};
   const equip = h('button', {
@@ -245,13 +255,15 @@ export function reveal(app: App, item: OwnedItem, result: PullResult, notes: str
   }, 'Equip');
   const content = h(
     'div',
-    { class: `reveal r${d.rarity}` },
+    { class: `reveal r${d.rarity} ${itemTrait(d, item.seed)?.gem ? 'gem' : ''}` },
     d.rarity >= 3 ? h('div', { class: 'rays' }) : null,
     h('div', { class: 'glow' }, h('div', { class: `item r${d.rarity}` }, h('i', { class: `rshape rs ${RARITIES[d.rarity].shape}` }), itemArt(d, item), h('div', { class: 'nm' }, d.name))),
     h('div', { class: 'rn' }, h('i', { class: `rshape ${RARITIES[d.rarity].shape}` }), RARITIES[d.rarity].name, result.pity ? ' · pity' : ''),
     h('div', { class: 'nm' }, fullName(d)),
     h('div', { class: 'fin' }, TYPE_NAMES[d.type].replace(/s$/, '').replace(/ & helmets$/, '')),
     d.wears ? wearBar(item.wear, item.seed) : null,
+    traitTag(d, item.seed) ? h('div', { style: { marginTop: '8px' } }, traitTag(d, item.seed)) : null,
+    itemTrait(d, item.seed)?.gem ? h('div', { class: 'gemnote' }, 'Rare pattern') : null,
     notes.map((n) => h('div', { style: { fontWeight: '700', fontSize: '14px', marginTop: '6px' } }, n)),
     h('div', { class: 'col', style: { marginTop: '18px', gap: '12px' } }, equip, h('div', { class: 'row' }, canAgain ? h('button', { class: 'btn alt grow', onclick: () => { close(); app.refresh(); setTimeout(() => void doOpen(app, caseId!), 50); } }, 'Open another') : null, h('button', { class: 'btn grow', onclick: () => { close(); app.refresh(); } }, 'Done'))),
   );

@@ -1,6 +1,6 @@
 // Locker: everything you own on the showcase stage. Drag to turn it; holdables play their inspect
 // clips here (tap Inspect, or double-tap the stage). Equip, melt to Wax, trade up.
-import { ITEM, ItemType, RARITIES, Rarity, TYPE_NAMES } from '../meta/items';
+import { ITEM, ItemDef, ItemType, RARITIES, Rarity, TYPE_NAMES } from '../meta/items';
 import { tradeUpCount, WAX_VALUE } from '../meta/gacha';
 import { doTradeUp, melt } from '../meta/progress';
 import { OwnedItem } from '../meta/state';
@@ -8,7 +8,7 @@ import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { fmtTime, h, toast } from './dom';
 import { reveal } from './cases';
-import { fullName, icon, itemArt, itemCard, loadoutOf, rarityBadge, seedShift, wearBar } from './widgets';
+import { fullName, icon, itemArt, itemCard, loadoutOf, rarityBadge, seedShift, traitTag, wearBar } from './widgets';
 
 const FILTERS: (ItemType | 'all')[] = ['all', 'holdable', 'board', 'suit', 'trail', 'speedo', 'title', 'banner', 'sticker'];
 let filter: ItemType | 'all' = 'all';
@@ -60,6 +60,7 @@ export function lockerScreen(app: App, body: HTMLElement) {
         h('div', { class: 'row sp', style: { alignItems: 'flex-start' } }, h('div', { class: 'grow' }, rarityBadge(d.rarity), h('div', { class: 'h1', style: { margin: '4px 0 2px' } }, fullName(d, sel)), h('div', { class: 'dim' }, TYPE_NAMES[d.type].replace(/s$/, '').replace(/ & helmets$/, ''), starter ? ' · starter kit' : '')), h('button', { class: 'btn small ghost', 'aria-label': 'Close', onclick: () => { selUid = null; app.refresh(); } }, icon('close'))),
         !d.board && !d.holdable && !d.suit && !d.sticker ? h('div', { class: `item r${d.rarity}`, style: { width: '150px', margin: '12px auto 4px', aspectRatio: '1' } }, itemArt(d, sel)) : null,
         d.wears ? wearBar(sel.wear, sel.seed) : null,
+        traitTag(d, sel.seed) ? h('div', { class: 'row', style: { marginTop: '8px', gap: '8px', alignItems: 'center' } }, traitTag(d, sel.seed), h('span', { class: 'dim', style: { fontSize: '12px' } }, traitNote(d))) : null,
         sel.odo ? h('div', { class: 'kv', style: { marginTop: '6px' } }, h('span', null, 'Runs on this board'), h('span', null, String(sel.odo.runs)), h('span', null, 'Distance'), h('span', null, `${(sel.odo.dist * 0.0000254).toFixed(1)} km`), h('span', null, 'Top speed'), h('span', null, `${Math.round(sel.odo.topSpeed)} u/s`), sel.odo.best ? [h('span', null, 'Fastest finish'), h('span', null, fmtTime(sel.odo.best))] : null) : null,
         d.type === 'trail' ? h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '6px' } }, 'Trails show behind your board while you ride.') : null,
         h(
@@ -212,4 +213,13 @@ export function lockerScreen(app: App, body: HTMLElement) {
       }),
     ),
   );
+}
+
+/** One line on what the trait means, by finish. */
+function traitNote(d: ItemDef): string {
+  const k = d.holdable?.finish.kind;
+  if (k === 6) return 'Set by the pattern number. Red Tide, Bluewater and Black Pearl are the rare ones.';
+  if (k === 7) return 'How far the fade runs. 99% and up is a full fade.';
+  if (k === 8) return 'Share of the blade that fired blue. 70% and up is a Blue Gem.';
+  return '';
 }

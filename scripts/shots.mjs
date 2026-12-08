@@ -203,6 +203,44 @@ if (want('sticker')) {
   await wait(400);
   await shot('16-sticker');
 }
+if (only.includes('loot')) {
+  // the catalogue: every case item, a few holdables with seed traits, one tall shot per filter
+  await app(() => {
+    const a = window.rampline;
+    const s = a.save;
+    const add = (def, seed = 1, wear = 0.03) => s.items.push({ uid: s.nextUid++, def, wear, seed, got: Date.now(), fresh: false });
+    for (const [id, d] of window.rampline.debugItems()) if (d.series && d.series !== '*' && d.series !== 'season') add(id, 7);
+    const H = [['h_flip_comb_glass', 9], ['h_hook_key_fade', 145], ['h_fin_folder_salt', 330], ['h_flip_comb_storm', 41], ['h_hook_key_glass', 21], ['h_fin_folder_glass', 157], ['h_hook_key_salt', 2], ['h_flip_comb_fade', 3], ['h_fin_folder_glass', 0]];
+    for (const [id, seed] of H) add(id, seed, 0.02);
+    a.commit();
+  });
+  await page.setViewportSize({ width: 390, height: 2200 });
+  await tab('Locker');
+  for (const [chip, name] of [['Boards', 'L1-boards'], ['Trails', 'L2-trails'], ['Stickers', 'L3-stickers'], ['Banners', 'L4-banners'], ['Speedometers', 'L5-speedos'], ['Titles', 'L6-titles'], ['Holdables', 'L7-holdables'], ['Suits', 'L8-suits']]) {
+    await page.locator('.chip', { hasText: chip }).first().click();
+    await page.waitForFunction(() => document.querySelectorAll('.art.loading').length === 0, null, { timeout: 120000 }).catch(() => console.log('thumbs still loading', chip));
+    await wait(600);
+    await page.evaluate(() => document.querySelector('.chips')?.scrollIntoView({ block: 'start' }));
+    await wait(300);
+    await shot(name);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [label, name, wait2] of [['Bioluminescence', 'L9-board-glow', 3000], ['Hibiscus Holo', 'L10-board-holo', 3000], ['Red Tide', 'L11-redtide', 3500], ['Fade', 'L12-fade', 3500], ['Blue Gem', 'L13-bluegem', 3500], ['Stormrider', 'L14-suit', 4000]]) {
+    await page.locator('.chip', { hasText: 'All' }).first().click();
+    await wait(500);
+    await page.locator('.item', { hasText: label }).first().click();
+    await wait(wait2);
+    await shot(name);
+    await page.locator('.btn[aria-label="Close"]').first().click().catch(() => {});
+    await wait(400);
+  }
+  await tab('Cases');
+  await page.setViewportSize({ width: 390, height: 3600 });
+  await page.waitForFunction(() => document.querySelectorAll('.art.loading').length === 0, null, { timeout: 120000 }).catch(() => console.log('thumbs still loading'));
+  await wait(600);
+  await shot('L15-contents');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 if (want('home')) {
   // a returning rider's Ride tab: the Daily Wave hero and the Surf School card
   await tab('Ride');

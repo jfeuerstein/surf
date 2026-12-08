@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { instance, materialsByName, ModelInstance, loadGLB } from './models';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
-import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish, StickerSpec, stickerTexture } from './skins';
+import { PatternSpec, SuitSpec, applyDeckPattern, applySuit, FinishSpec, applyFinish, StickerSpec, stickerMaterial } from './skins';
 import { S } from './units';
 import { stylizeTree } from './look';
 import { HoldAnim } from './holdanim';
@@ -11,7 +11,7 @@ import { HoldAnim } from './holdanim';
 export interface TrailSpec {
   c1: number;
   c2: number;
-  style: number; // 0 ribbon, 1 dashes, 2 spectrum, 3 sparks
+  style: number; // 0 ribbon, 1 dashes, 2 spectrum, 3 sparks, 4 helix, 5 lightning, 6 bubbles, 7 comet, 8 scallop crest, 9 ink brush
   width: number;
 }
 export interface Loadout {
@@ -70,9 +70,7 @@ function addSticker(board: THREE.Object3D, deck: THREE.Mesh, st: StickerSpec) {
   const geo = new DecalGeometry(deck, pos, new THREE.Euler().setFromQuaternion(q), new THREE.Vector3(0.17, 0.17, 0.12));
   if (!geo.getAttribute('position') || geo.getAttribute('position').count === 0) return;
   geo.applyMatrix4(board.matrixWorld.clone().invert());
-  const mat = new THREE.MeshStandardMaterial({ map: stickerTexture(st), transparent: true, alphaTest: 0.02, roughness: 0.38, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, depthWrite: false });
-  mat.name = 'Sticker';
-  const m = new THREE.Mesh(geo, mat);
+  const m = new THREE.Mesh(geo, stickerMaterial(st));
   m.name = 'sticker';
   m.frustumCulled = false;
   board.add(m);
@@ -146,10 +144,67 @@ export class Rider {
           c = mix(c, vec3(1.0), smoothstep(0.6, 0.95, across) * 0.35 * (1.0 - vT));
           float brk = h1(floor(vT * 36.0) + floor(vS * 4.0) * 13.0 + floor(uTime * 10.0));
           a *= mix(1.0, step(0.25, brk), smoothstep(0.35, 0.9, vT));
+          float fade = pow(1.0 - vT, 1.3);
           if (uStyle > 0.5 && uStyle < 1.5) a *= step(0.45, fract(vT * 14.0 - uTime * 3.0));
           else if (uStyle > 1.5 && uStyle < 2.5) c = hsv(fract(vT * 1.5 - uTime * 0.4));
-          else if (uStyle > 2.5) a *= step(0.7, brk);
-          gl_FragColor = vec4(c, a * 0.85 * uAlpha);
+          else if (uStyle > 2.5 && uStyle < 3.5) a *= step(0.7, brk);
+          else if (uStyle > 3.5 && uStyle < 4.5) {
+            // helix: two strands twisting round each other, the near one brighter
+            float ph = vT * 26.0 - uTime * 7.0;
+            float s1 = 0.5 + 0.36 * sin(ph), s2 = 0.5 - 0.36 * sin(ph);
+            float k1 = 1.0 - smoothstep(0.035, 0.075, abs(vS - s1));
+            float k2 = 1.0 - smoothstep(0.035, 0.075, abs(vS - s2));
+            float front = step(0.0, cos(ph));
+            c = k1 * front >= k2 * (1.0 - front) ? uC1 : uC2;
+            c = mix(c, vec3(1.0), 0.25 * max(k1 * front, k2 * (1.0 - front)));
+            a = max(k1 * mix(0.55, 1.0, front), k2 * mix(1.0, 0.55, front)) * fade * 1.15;
+          } else if (uStyle > 4.5 && uStyle < 5.5) {
+            // lightning: a jagged white core that re-strikes, a glow in the trail colour round it
+            float x = vT * 16.0, tt = floor(uTime * 11.0);
+            float j0 = h1(floor(x) + tt * 7.3) - 0.5, j1 = h1(floor(x) + 1.0 + tt * 7.3) - 0.5;
+            float y = 0.5 + mix(j0, j1, fract(x)) * (0.25 + 0.5 * vT);
+            float d = abs(vS - y);
+            float core = 1.0 - smoothstep(0.02, 0.06, d);
+            float glow = 1.0 - smoothstep(0.0, 0.32, d);
+            c = mix(mix(uC2, uC1, glow), vec3(1.0), core);
+            a = (core + glow * 0.5) * fade * (0.75 + 0.25 * h1(tt));
+          } else if (uStyle > 5.5 && uStyle < 6.5) {
+            // bubbles: rings with a pale fill drifting in the wake
+            vec2 cell = vec2(vT * 110.0 - uTime * 2.0, vS * 2.0);
+            vec2 id = floor(cell), f = fract(cell) - 0.5;
+            float r = 0.18 + 0.2 * h1(id.x * 3.1 + id.y * 17.0);
+            float d = length(f + (vec2(h1(id.x + 4.0), h1(id.y + id.x * 2.0)) - 0.5) * 0.25);
+            float ring = smoothstep(r - 0.1, r - 0.03, d) * (1.0 - smoothstep(r - 0.03, r, d));
+            float fill = 1.0 - smoothstep(r - 0.05, r, d);
+            float on = step(0.3, h1(id.x * 1.7 + id.y * 9.0));
+            c = mix(uC1, vec3(1.0), ring * 0.6 + 0.2);
+            a = (ring + fill * 0.22) * on * fade * 1.3 + across * 0.12 * fade;
+          } else if (uStyle > 6.5 && uStyle < 7.5) {
+            // comet: a white-hot head off the tail of the board, a long tail with glitter in it
+            float head = exp(-vT * 8.0);
+            float star = step(0.94, h1(floor(vT * 150.0) * 3.0 + floor(vS * 6.0) * 31.0 + floor(uTime * 9.0)));
+            c = mix(uC2, uC1, head);
+            c = mix(c, vec3(1.0), head * 0.65 + star * 0.85);
+            a = across * (head * 1.3 + 0.4 * pow(1.0 - vT, 2.2)) + star * (1.0 - vT) * 0.9;
+          } else if (uStyle > 7.5 && uStyle < 8.5) {
+            // scallop crest: a foam band whose outer edge breaks into rolling scallops
+            float x = vT * 70.0 - uTime * 5.0;
+            float f = fract(x) - 0.5;
+            float edge = 0.62 + 0.3 * sqrt(max(0.0, 0.25 - f * f));
+            float body = 1.0 - smoothstep(edge - 0.035, edge, vS);
+            float lip = smoothstep(edge - 0.16, edge - 0.04, vS) * body;
+            c = mix(uC1, uC2, smoothstep(0.0, 0.7, vS));
+            c = mix(c, vec3(1.0), lip * 0.85);
+            a = body * fade * mix(1.0, step(0.25, brk), smoothstep(0.5, 0.95, vT)) * 1.1;
+          } else if (uStyle > 8.5) {
+            // ink brush: dry-brush streaks, each bristle running out at its own length
+            float br = h1(floor(vS * 22.0) * 7.0 + 3.0);
+            float dry = smoothstep(0.0, 0.08, (0.35 + br * 0.75) - vT);
+            float edge = 1.0 - pow(abs(vS * 2.0 - 1.0), 6.0);
+            c = mix(uC1, uC2, vT * 1.4);
+            a = dry * edge * (0.75 + 0.25 * br) * 1.1;
+          }
+          gl_FragColor = vec4(c, clamp(a, 0.0, 1.0) * 0.85 * uAlpha);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,

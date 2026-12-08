@@ -82,7 +82,7 @@ export function meScreen(app: App, body: HTMLElement) {
   body.append(
     h(
       'div',
-      { class: 'profile', style: { background: bannerBg(bn) } },
+      { class: `profile ${bn.anim ? 'banim' : ''}`, style: { background: bannerBg(bn) } },
       nameIn,
       h(
         'div',

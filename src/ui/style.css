@@ -212,6 +212,9 @@ b, strong { font-weight: 700; }
 /* item art */
 .a-3d { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 1; transition: opacity 0.25s; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.28)); }
 .art.loading .a-3d { opacity: 0; }
+/* studio shots fill the art box and never spill over the name below (tall suit shots did) */
+.item .art:has(> .a-3d) { position: relative; }
+.item .art > .a-3d { position: absolute; inset: 0; }
 .a-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .a-title { display: grid; justify-items: center; gap: 3px; width: 100%; }
 .a-title .who { font: 700 9px var(--fd); letter-spacing: 0.24em; text-transform: uppercase; color: var(--dimc); }
@@ -336,6 +339,33 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 .speed.needle, .speed.radar { flex-direction: column; align-items: center; }
 .hud .speed.needle b, .hud .speed.radar b { font-size: 44px; }
 .speed .dial { width: 130px; height: 68px; margin: 0 auto -8px; display: block; }
+.speed.chrome b { color: transparent; -webkit-text-stroke: 0; background: linear-gradient(180deg, #ffffff 0%, #dfe6ee 36%, #56616c 50%, #f1f5f9 64%, #8e98a3 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 0 6px var(--sc)); padding: 0 6px; }
+.speed.flap b { display: inline-flex; gap: 3px; color: var(--sc); -webkit-text-stroke: 0; font-style: normal; font-weight: 800; }
+.speed.flap b i { display: inline-block; min-width: 0.64em; padding: 3px 2px 1px; text-align: center; font-style: normal; border-radius: 4px; background: linear-gradient(180deg, #2f363f 0 48%, #05080b 48% 52%, #1d232a 52%); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.speed.flap b i.flip { animation: flapflip 0.16s ease-out; }
+@keyframes flapflip { from { transform: scaleY(0.2); filter: brightness(1.7); } to { transform: none; } }
+.hud .speed.flap b { font-size: 48px; }
+.speed.tide b { position: relative; isolation: isolate; overflow: hidden; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 2px 0 var(--ink), 0 0 8px rgba(14, 20, 27, 0.7); padding: 6px 14px 2px; border-radius: 12px; background: rgba(14, 20, 27, 0.72); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sc) 60%, #fff), 0 3px 0 rgba(0, 0, 0, 0.4); }
+.speed.tide b::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(var(--k, 0.5) * 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 85%, #fff), color-mix(in srgb, var(--sc) 50%, #000)); transition: height 0.25s; }
+.speed.tide b::after { content: ''; position: absolute; z-index: -1; left: 0; width: calc(100% + 24px); height: 7px; bottom: calc(var(--k, 0.5) * 100% - 1px); background: color-mix(in srgb, var(--sc) 85%, #fff); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7'%3E%3Cpath d='M0 4Q6 0 12 4T24 4V7H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 7px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7'%3E%3Cpath d='M0 4Q6 0 12 4T24 4V7H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 7px; animation: tideroll 1.4s linear infinite; transition: bottom 0.25s; }
+@keyframes tideroll { to { transform: translateX(-24px); } }
+.speed.mini.chrome b, .speed.mini.tide b { -webkit-text-stroke: 0; }
+.speed.mini.flap b { font-size: 24px; gap: 2px; }
+.speed.mini.tide b { font-size: 26px; padding: 4px 9px 1px; border-radius: 9px; }
+/* animated banners: a slow light sweep over the pattern */
+.banim::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.34) 47%, rgba(255, 236, 190, 0.2) 53%, transparent 64%); background-size: 300% 100%; animation: bsweep 4.6s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes bsweep { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+/* title plates by rarity: Barrel pinstripe, Tsunami holo foil */
+.r2 .a-title .plate::before { background: repeating-linear-gradient(135deg, var(--rc) 0 5px, color-mix(in srgb, var(--rc) 72%, #fff) 5px 6px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 55%, #fff), 0 3px 0 rgba(0, 0, 0, 0.4); }
+.r3 .a-title .plate::before { background: linear-gradient(100deg, #ff9ad5, #ffd38f, #c6ff9a, #8fe6ff, #c49aff, #ff9ad5); background-size: 300% 100%; animation: foil 4s linear infinite; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 3px 0 rgba(0, 0, 0, 0.4); }
+.r3 .a-title .plate { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+/* holdables whose seed rolled a gem trait */
+.item.gem .sub { color: #ffe39a; font-weight: 800; }
+.item.gem .art::after { content: ''; position: absolute; right: 8%; top: 8%; width: 14px; height: 14px; background: #fff3c4; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 4px #ffd35a); animation: gemtw 1.8s ease-in-out infinite; }
+@keyframes gemtw { 0%, 100% { transform: scale(0.7) rotate(0); opacity: 0.7; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+.item.gem .art { position: relative; }
+.trait-tag { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 2px; border-radius: 3px; font: 800 italic 14px/1.1 var(--fd); text-transform: uppercase; letter-spacing: 0.03em; background: rgba(14, 20, 27, 0.09); color: var(--ink); }
+.trait-tag.gem { background: linear-gradient(100deg, #ffe39a, #ffc933 50%, #fff3c4); background-size: 200% 100%; color: #3a2a06; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); animation: foil 3s linear infinite; }
 .hud .split { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 168px); text-align: center; font: 800 italic 26px var(--fd); font-variant-numeric: tabular-nums; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; opacity: 0; transition: opacity 0.3s, transform 0.3s; transform: translateY(6px); }
 .hud .split.show { opacity: 1; transform: none; }
 .hud .split.ahead { color: var(--ahead); } .hud .split.behind { color: var(--behind); }
@@ -484,6 +514,11 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 .reveal .rn { font: 800 italic 17px var(--fd); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); margin-top: 10px; display: inline-flex; gap: 6px; align-items: center; }
 .reveal .nm { font: 900 italic 34px/0.95 var(--fd); text-transform: uppercase; margin: 4px 0 2px; }
 .reveal .fin { font: 600 italic 18px var(--fd); color: var(--dimc); text-transform: uppercase; }
+.reveal .trait-tag { font-size: 17px; padding: 4px 12px 3px; }
+.reveal .trait-tag svg, .trait-tag svg { width: 1em; height: 1em; }
+.reveal .gemnote { font: 900 italic 15px var(--fd); letter-spacing: 0.22em; text-transform: uppercase; color: #ffe39a; margin-top: 6px; text-shadow: 0 0 12px #ffc933; animation: gempulse 1.4s ease-in-out infinite; }
+@keyframes gempulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+.reveal.gem .glow::before { background: repeating-conic-gradient(from 0deg, #ffe39a55 0 8deg, transparent 8deg 20deg); opacity: 0.9; animation: spin 9s linear infinite; }
 .rays { position: absolute; inset: -40% -20%; pointer-events: none; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 22%, transparent) 0 6deg, transparent 6deg 18deg); mask-image: radial-gradient(circle, #000 0, transparent 55%); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); animation: spin 18s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .odds { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; font-size: 14px; }
