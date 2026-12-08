@@ -57,6 +57,7 @@ export interface SaveData {
   settings: Tuning;
   physOver: Partial<Phys>;
   tutorial: number; // 0 new .. 3 done
+  school: Record<string, number>; // Surf School: best stars per lesson
   rng: number;
   lastMap: string;
   ghostPref: 'best' | 'author' | 'rival' | 'none';
@@ -89,7 +90,7 @@ export function newSave(now: number): SaveData {
     streak: { count: 0, last: '', freezes: 1, best: 0, claimed: [] },
     feats: {}, pass: { season: 1, xp: 0, claimed: [] }, collection: {},
     stats: { runs: 0, finishes: 0, distance: 0, topSpeed: 0, respawns: 0, inspects: 0, opened: 0, playSeconds: 0, lands: 0, golds: 0, medals: 0 },
-    settings: { ...TUNING_DEFAULT }, physOver: {}, tutorial: 0, rng: (now % 2147483647) >>> 0 || 12345, lastMap: '', ghostPref: 'best',
+    settings: { ...TUNING_DEFAULT }, physOver: {}, tutorial: 0, school: {}, rng: (now % 2147483647) >>> 0 || 12345, lastMap: '', ghostPref: 'best',
   };
   for (const id of STARTER_IDS) {
     const it = grant(s, id, 0.05, 1, now);

@@ -4,6 +4,8 @@
 import { PlaySession } from '../game/session';
 import { TouchInput } from '../game/input';
 import { Tuning } from '../game/tuning';
+import { BAND_HI, BAND_LO, describe, skillShares, thumbOffset, tipText } from '../game/coach';
+import type { Lesson } from '../meta/school';
 import { fmtDelta, fmtTime, h } from './dom';
 import { ICONS, dialSvg, svgIcon } from './widgets';
 
@@ -16,7 +18,15 @@ export interface HudOpts {
   hasHoldable: boolean;
   bestSplits?: number[];
   firstRun: boolean;
+  /** Live tips (and the height meter) from the coach. */
+  coach: boolean;
+  /** A Surf School lesson: its objective and live score at the top. */
+  lesson?: Lesson;
+  /** Watch mode: the bot rides, its thumb and what it is doing are drawn, Try it switches to you. */
+  demo?: { onTry: () => void };
 }
+
+const METER = 350; // u above and below the ride line the height meter shows
 
 const MILESTONES = [1000, 1500, 2000, 2500, 3000];
 
@@ -44,6 +54,18 @@ export class Hud {
   private hit = new Set<number>();
   private lastSpeedShown = -1;
   private fpsAcc: number[] = [];
+  private tipEl: HTMLElement;
+  private tipHead: HTMLElement;
+  private tipSub: HTMLElement;
+  private tipKey = '';
+  private meter: HTMLElement;
+  private meterMk: HTMLElement;
+  private lessonVal: HTMLElement | null = null;
+  private capEl: HTMLElement | null = null;
+  private cap = '';
+  private capCand = '';
+  private capT = 0;
+  private demoX = 0;
 
   constructor(private o: HudOpts) {
     const btn = (icon: string, on: () => void, label: string) =>
@@ -78,6 +100,21 @@ export class Hud {
     this.guide = h('div', { class: 'guide' }, this.anc, this.dz, this.th);
     this.zone = h('div', { class: 'zone' });
     this.fps = h('div', { class: 'fps hidden' });
+    this.tipHead = h('b');
+    this.tipSub = h('small');
+    this.tipEl = h('div', { class: 'coachtip' }, this.tipHead, this.tipSub);
+    // height on the face: green band is the fast line, grip below it, let go above it
+    const band = h('i', { class: 'band', style: { bottom: `${((BAND_LO + METER) / (2 * METER)) * 100}%`, height: `${((BAND_HI - BAND_LO) / (2 * METER)) * 100}%` } });
+    this.meterMk = h('b');
+    this.meter = h('div', { class: 'hmeter hidden' }, h('span', null, 'high'), band, this.meterMk, h('span', { class: 'lo' }, 'low'));
+    let top: HTMLElement | null = null;
+    if (o.demo) {
+      this.capEl = h('div', { class: 'democap' });
+      top = h('div', { class: 'lesson demo' }, h('span', { class: 'tag' }, 'Watching'), h('button', { class: 'btn small primary', onpointerdown: (e: Event) => e.stopPropagation(), onclick: o.demo.onTry }, 'Try it'));
+    } else if (o.lesson) {
+      this.lessonVal = h('b', { class: 'num' });
+      top = h('div', { class: 'lesson' }, h('span', null, `${o.lesson.n} · ${o.lesson.objective}`), o.lesson.metric !== 'time' ? this.lessonVal : null);
+    }
     this.flashEl = h('div', { class: 'flash' });
     this.el = h(
       'div',
@@ -88,8 +125,12 @@ export class Hud {
       h('div', { class: 'tr' }, btn(ICONS.cam, o.onCam, 'Camera'), o.hasHoldable ? btn(ICONS.hand, o.onInspect, 'Inspect') : null),
       h('div', { class: 'top' }, this.timer, prog, this.gd),
       speed,
-      this.splitEl,
+      o.lesson ? null : this.splitEl,
       this.callEl,
+      this.meter,
+      this.tipEl,
+      top,
+      this.capEl,
       this.hint,
       this.guide,
       this.fps,
@@ -102,6 +143,56 @@ export class Hud {
     this.hint.classList.remove('hidden');
     this.callEl.className = 'call';
     this.lastSpeedShown = -1;
+    this.tipKey = '';
+    this.tipEl.classList.remove('show');
+  }
+
+  private coachUpdate(s: PlaySession, t: Tuning, dt: number) {
+    const c = s.coach;
+    const r = s.run;
+    const on = !this.o.demo && (this.o.lesson ? true : this.o.coach);
+    // tip
+    const tip = on && r.started ? c.tip : null;
+    const key = tip ? `${tip.kind}${tip.dir}` : '';
+    if (key !== this.tipKey) {
+      this.tipKey = key;
+      if (tip) {
+        const w = tipText(tip, t.scheme, t.invert);
+        this.tipHead.textContent = w.head;
+        this.tipSub.textContent = w.sub;
+        this.tipEl.className = `coachtip show ${tip.kind}`;
+      } else this.tipEl.classList.remove('show');
+    }
+    // height meter
+    const meterOn = r.started && !r.finished && (this.o.lesson ? this.o.lesson.meter : on);
+    this.meter.classList.toggle('hidden', !meterOn);
+    if (meterOn) {
+      const f = Math.max(0, Math.min(1, (c.dz + METER) / (2 * METER)));
+      this.meterMk.style.bottom = `${(f * 100).toFixed(1)}%`;
+      this.meterMk.className = c.dz < BAND_LO ? 'low' : c.dz > BAND_HI ? 'high' : 'ok';
+      this.meter.classList.toggle('air', !c.surfing);
+    }
+    // the lesson's live score
+    if (this.lessonVal && this.o.lesson && this.o.lesson.metric !== 'time') {
+      const v = skillShares(c.stats)[this.o.lesson.metric];
+      this.lessonVal.textContent = r.started ? `${Math.round(v * 100)}%` : '';
+      this.lessonVal.className = `num ${v >= this.o.lesson.min - 1e-9 ? 'ok' : ''}`;
+    }
+    // Watch mode: say what the bot's thumb is doing, held long enough to read
+    if (this.capEl) {
+      const want = describe(r, s.lastInput, t.invert);
+      if (want === this.cap) this.capCand = want;
+      else if (want === this.capCand) {
+        this.capT += dt;
+        if (this.capT > 0.22 || !this.cap) {
+          this.cap = want;
+          this.capEl.textContent = want;
+        }
+      } else {
+        this.capCand = want;
+        this.capT = 0;
+      }
+    }
   }
 
   /** Gate crossed: show the split against the best run's split at the same gate. */
@@ -173,8 +264,17 @@ export class Hud {
       this.splitT -= dt;
       if (this.splitT <= 0) this.splitEl.classList.remove('show');
     }
-    // thumb guide
-    const g = input.guide;
+    this.coachUpdate(s, t, dt);
+    // thumb guide (in Watch mode, the bot's thumb)
+    let g = input.guide;
+    if (this.o.demo) {
+      const li = s.lastInput;
+      if (li.hold || !r.started) {
+        const ax = window.innerWidth / 2, gy = window.innerHeight * 0.74;
+        this.demoX += (thumbOffset(li, t) - this.demoX) * (1 - Math.exp(-dt * 14));
+        g = { ax, x: ax + this.demoX, y: gy };
+      } else g = null;
+    }
     this.zone.style.top = `${t.touchTop * 100}%`;
     this.zone.style.opacity = r.started ? '0' : '1';
     if (g && t.scheme === 'thumb' && t.thumbMode === 'rate') {

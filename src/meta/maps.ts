@@ -38,12 +38,42 @@ export const MAPS: MapEntry[] = [
 ];
 export const MAP = new Map(MAPS.map((m) => [m.id, m]));
 
+/**
+ * Surf School courses (src/meta/school.ts): short generated courses, each built to practise one skill.
+ * Same generator and physics as every map, only the parameters differ, so what you learn transfers.
+ * Seeds picked with test/school.test.ts.
+ */
+export interface SchoolMap {
+  id: string;
+  seed: number;
+  tier: number;
+  params: Partial<GenParams>;
+}
+export const SCHOOL_MAPS: SchoolMap[] = [
+  // one long, straight ramp: hold to drop in and keep the grip to the end
+  { id: 'school-1', seed: 1, tier: 1, params: { stages: 1, rampsPerStage: [1, 1], rampLen: [6400, 6400], turnDeg: [0, 3], hiddenChance: 0 } },
+  // two long ramps: grip when low, let go when high
+  { id: 'school-2', seed: 1, tier: 1, params: { stages: 1, rampsPerStage: [2, 2], rampLen: [5600, 6000], turnDeg: [0, 6], gap: [260, 320], hiddenChance: 0 } },
+  // two ramps that bend: turn with the face
+  { id: 'school-3', seed: 3, tier: 1, params: { stages: 1, rampsPerStage: [2, 2], rampLen: [4800, 5200], turnDeg: [45, 60], gap: [260, 340], insideBias: 1, hiddenChance: 0 } },
+  // three ramps with real gaps: fly off the end, grip as you land
+  { id: 'school-4', seed: 1, tier: 1, params: { stages: 1, rampsPerStage: [3, 3], rampLen: [3200, 3800], turnDeg: [0, 12], gap: [480, 640], hiddenChance: 0 } },
+  // turning gaps: steer in the air toward the next ramp
+  { id: 'school-5', seed: 6, tier: 2, params: { stages: 1, rampsPerStage: [3, 3], rampLen: [3000, 3400], turnDeg: [28, 40], gap: [640, 820], insideBias: 0.6, hiddenChance: 0 } },
+  // everything together
+  { id: 'school-6', seed: 1, tier: 2, params: { stages: 2, rampsPerStage: [3, 3], hiddenChance: 0 } },
+];
+export const SCHOOL_MAP = new Map(SCHOOL_MAPS.map((m) => [m.id, m]));
+
 const cache = new Map<string, MapData>();
 
 export function getMap(id: string): MapData {
   let m = cache.get(id);
   if (m) return m;
-  if (id.startsWith('wave-')) {
+  const sm = SCHOOL_MAP.get(id);
+  if (sm) {
+    m = generateMap(sm.seed, sm.tier, { id, name: 'Surf School', world: 0, params: sm.params });
+  } else if (id.startsWith('wave-')) {
     const day = id.slice(5);
     m = generateMap(hashStr('wave' + day), 2, { id, name: `Daily Wave ${day.slice(5)}`, world: 3 });
   } else {

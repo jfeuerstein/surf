@@ -1,6 +1,7 @@
 // Ride tab: Daily Wave, continue, today's quests and the map list, over the attract run.
 import { MAPS, MapEntry, WORLD_NAMES, MAP } from '../meta/maps';
 import { claimQuest } from '../meta/progress';
+import { LESSONS, nextLesson } from '../meta/school';
 import { Quest } from '../meta/state';
 import { THEMES } from '../render/themes';
 import { sfx } from '../audio/sfx';
@@ -8,6 +9,7 @@ import { loadMap } from '../gen/client';
 import type { App } from './app';
 import { fmtTime, h, modal, toast } from './dom';
 import { bar, hex, icon, starsEl } from './widgets';
+import { lessonSheet, openSchool } from './school';
 
 function untilReset(): string {
   const now = new Date();
@@ -158,9 +160,10 @@ export function rideScreen(app: App, body: HTMLElement) {
         'div',
         { class: 'hero card' },
         h('div', { class: 'k' }, 'Welcome to Rampline'),
-        h('div', { class: 't' }, 'Drop in'),
-        h('div', { class: 'dim', style: { marginBottom: '12px' } }, 'Hold your thumb down to grip the ramp, slide to turn, lift to fly. Your first finish opens a case.'),
-        h('button', { class: 'btn primary big wide', onclick: () => void app.play('glasswater') }, 'Ride Glasswater'),
+        h('div', { class: 't' }, 'Learn to surf'),
+        h('div', { class: 'dim', style: { marginBottom: '12px' } }, 'Thumb down grips the ramp, a small slide turns, lifting lets you fly. Surf School teaches the rest in six short lessons. Your first finish on a map opens a case.'),
+        h('button', { class: 'btn primary big wide', onclick: () => { sfx.tap(); lessonSheet(app, nextLesson(s.school)); } }, (s.school['school-1'] ?? 0) > 0 ? `Surf School: lesson ${nextLesson(s.school).n}` : 'Start Surf School'),
+        h('button', { class: 'btn wide', style: { marginTop: '10px' }, onclick: () => void app.play('glasswater') }, 'Skip it: ride Glasswater'),
       ),
     );
   } else {
@@ -192,6 +195,21 @@ export function rideScreen(app: App, body: HTMLElement) {
         h('h3', null, "Today's quests", h('span', { class: 'grow' }), s.streak.count > 0 ? h('span', { class: 'streak' }, icon('flame'), String(s.streak.count)) : null),
         h('div', { class: 'list' }, qs.map((q) => questRow(app, q))),
         s.daily.allClaimed ? null : h('div', { class: 'dim', style: { fontSize: '12px', marginTop: '6px' } }, 'Claim all three for a bonus key.'),
+      ),
+    );
+  }
+
+  // Surf School, until every lesson has three stars (then it lives on the Me tab)
+  const schoolDone = LESSONS.filter((l) => (s.school[l.id] ?? 0) >= 3).length;
+  if (!newPlayer && schoolDone < LESSONS.length) {
+    const nl = nextLesson(s.school);
+    body.append(
+      h(
+        'button',
+        { class: 'mapcard schoolcard', onclick: () => { sfx.tap(); openSchool(app); } },
+        h('div', { class: 'sw' }, icon('g_surfer')),
+        h('div', { class: 'grow' }, h('div', { class: 'nm' }, 'Surf School'), h('div', { class: 'meta' }, `Next: ${nl.n}. ${nl.title}`)),
+        h('div', { class: 'tm' }, `${schoolDone}/${LESSONS.length}`, h('div', { class: 'dim', style: { fontSize: '12px' } }, 'lessons')),
       ),
     );
   }

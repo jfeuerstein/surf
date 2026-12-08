@@ -9,7 +9,7 @@ TypeScript, three.js r187, no backend. Design: `docs/DESIGN.md`. Gates and what 
 ```bash
 npm run dev          # vite on the LAN (open on the phone at http://<ip>:5173)
 npm run check        # typecheck + tests + build: run before every commit
-npm test             # vitest: sim, maps, odds/economy, bot (25 seeds per tier by default)
+npm test             # vitest: sim, maps, odds/economy, bot (25 seeds per tier by default), lessons
 npm run bot          # the M2 gate: bot on 200 generated seeds per tier (~35 s)
 npx vite build && npm run shots   # headless iPhone screenshots into shots/ (fails on page errors)
 PICK_SEEDS=1 SEEDS=60 npx vitest run test/seeds.test.ts   # rank candidate seeds for named maps
@@ -26,14 +26,16 @@ Pushing to `main` or the dev branch deploys to GitHub Pages (`.github/workflows/
 - `src/gen/`: `mapgen.ts` builds a map by riding it with the bot; `worker.ts`/`client.ts` run it off
   the main thread with a cache.
 - `src/game/`: `session.ts` fixed-step loop (100 Hz) feeding the sim and the ghost, `input.ts`
-  touch schemes, `tuning.ts` every feel constant and its slider range.
+  touch schemes, `tuning.ts` every feel constant and its slider range, `coach.ts` the run analyser
+  (tips, height meter, results notes, Watch captions).
 - `src/render/`: `view.ts` scene, cameras, first-person viewmodel; `showcase.ts` the menu stage
   (turntable, inspect, case opening); `rider.ts` surfer, board, trail, sticker; `models.ts` GLB
   loading; `skins.ts` deck pattern shader, suits, finishes; `themes.ts` per-world looks.
 - `src/meta/`: `items.ts` catalog, `gacha.ts` odds and pity, `progress.ts` rewards, quests, pass,
-  streak, feats (economy constants at the top), `maps.ts` named maps and the Daily Wave, `state.ts`
-  the save shape.
-- `src/ui/`: DOM screens on `#ui` over the canvas. `app.ts` owns state and the loop; one file per tab.
+  streak, feats (economy constants at the top), `maps.ts` named maps, Surf School courses and the
+  Daily Wave, `school.ts` the lessons and their scoring, `state.ts` the save shape.
+- `src/ui/`: DOM screens on `#ui` over the canvas. `app.ts` owns state and the loop; one file per tab;
+  `school.ts` the Surf School sheets and lesson results.
 - `src/save/store.ts`: IndexedDB, ghosts, export codes.
 - `art/`: Blender Python per asset (`build.py`, `anim.py`, `export.py`) writing `public/models/*.glb`.
 

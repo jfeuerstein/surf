@@ -33,6 +33,7 @@ export interface Tuning {
   quality: 'high' | 'medium' | 'low' | 'battery';
   reducedMotion: boolean;
   showFps: boolean;
+  coach: boolean; // live tips and the height meter in runs
   haptics: boolean;
   sfx: number; // 0..1
 }
@@ -68,6 +69,7 @@ export const TUNING_DEFAULT: Tuning = {
   quality: 'high',
   reducedMotion: false,
   showFps: false,
+  coach: true,
   haptics: true,
   sfx: 0.8,
 };

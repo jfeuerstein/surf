@@ -346,6 +346,32 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 .hud .hint small { display: block; font: 600 14px var(--ft); text-transform: none; -webkit-text-stroke: 0; color: #fff; text-shadow: 0 1px 0 var(--ink), 0 0 8px rgba(14, 20, 27, 0.8); margin: 6px 24px 0; }
 .hud .hint .pulse { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px rgba(14, 20, 27, 0.5); animation: pulse 1.4s ease-out infinite; }
 @keyframes pulse { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+/* coach: one tip at a time between the speed and the thumb zone; teal = do this, orange = urgent */
+.hud .coachtip { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 214px); display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(6px); transition: opacity 0.18s, transform 0.18s; }
+.hud .coachtip.show { opacity: 1; transform: none; }
+.hud .coachtip b { position: relative; isolation: isolate; padding: 5px 14px; font: 900 italic 24px/1.05 var(--fd); text-transform: uppercase; color: var(--ink); }
+.hud .coachtip b::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #7ff0e2; transform: skewX(var(--skew)); border-radius: 2px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.hud .coachtip.slip b::before, .hud .coachtip.grip b::before { background: #ffb347; }
+.hud .coachtip small { font: 600 13px var(--ft); color: #fff; text-shadow: 0 1px 0 var(--ink), 0 0 8px rgba(14, 20, 27, 0.9); max-width: 80%; text-align: center; }
+.hud .hmeter { position: absolute; left: calc(var(--sal) + 12px); top: 31%; height: 24%; width: 12px; border-radius: 6px; background: rgba(14, 20, 27, 0.55); box-shadow: 0 0 0 2px rgba(14, 20, 27, 0.35); transition: opacity 0.25s; }
+.hud.lefty .hmeter { left: auto; right: calc(var(--sar) + 12px); }
+.hud .hmeter.hidden { opacity: 0; }
+.hud .hmeter.air { opacity: 0.35; }
+.hud .hmeter .band { position: absolute; left: 0; right: 0; background: rgba(78, 222, 160, 0.55); border-radius: 3px; }
+.hud .hmeter b { position: absolute; left: -5px; width: 22px; height: 6px; margin-bottom: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px var(--ink); transition: background 0.1s; }
+.hud .hmeter b.low, .hud .hmeter b.high { background: #ffb347; }
+.hud .hmeter b.ok { background: #4edea0; }
+.hud .hmeter span { position: absolute; left: 18px; top: -2px; font: 700 10px var(--ft); text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 0 var(--ink); }
+.hud .hmeter span.lo { top: auto; bottom: -2px; }
+.hud.lefty .hmeter span { left: auto; right: 18px; }
+.hud .lesson { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 166px); display: flex; justify-content: center; align-items: center; gap: 8px; }
+.hud .lesson > span:first-child { position: relative; isolation: isolate; padding: 4px 10px; font: 800 italic 15px var(--fd); text-transform: uppercase; color: #fff; }
+.hud .lesson > span:first-child::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(14, 20, 27, 0.72); transform: skewX(var(--skew)); border-radius: 2px; }
+.hud .lesson b { font: 900 italic 22px var(--fd); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; min-width: 52px; }
+.hud .lesson b.ok { color: #4edea0; }
+.hud .lesson.demo { top: calc(var(--sat) + 62px); justify-content: flex-end; padding-right: calc(var(--sar) + 12px); }
+.hud .lesson.demo .btn { pointer-events: auto; }
+.hud .democap { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 7%); text-align: center; font: 900 italic 22px var(--fd); text-transform: uppercase; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; padding: 0 16px; }
 .hud .zone { position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px dashed rgba(255, 255, 255, 0.18); }
 .guide { position: absolute; left: 0; top: 0; pointer-events: none; }
 .guide .anc { position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); }
@@ -378,6 +404,54 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 .splits .d.ahead { color: var(--ahead); } .splits .d.behind { color: var(--behind); }
 .results .actions { display: flex; gap: 10px; padding-top: 12px; }
 .results .actions .btn { flex: 1; }
+
+/* ------------------------------------------------------------------ Surf School */
+.lessons { margin: 4px 0 6px; }
+.lessonrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; text-align: left; color: var(--fg); }
+.lessonrow .n { flex: none; width: 34px; height: 34px; display: grid; place-items: center; font: 900 italic 20px var(--fd); color: var(--sand); isolation: isolate; position: relative; }
+.lessonrow .n::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--skew)); border-radius: 2px; }
+.lessonrow.next .n::before { background: var(--signal); }
+.lessonrow .nm { font: 800 italic 19px/1 var(--fd); text-transform: uppercase; }
+.lessonrow .meta { font-size: 12px; color: var(--dimc); margin-top: 2px; }
+.lessonrow:active { transform: translateY(1px); }
+.how p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
+.goals { display: flex; flex-direction: column; gap: 6px; margin: 2px 0; }
+.goal { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+.goal i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font: 800 13px var(--ft); font-style: normal; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: var(--track); color: transparent; }
+.goal.ok i { background: var(--gold); }
+.goal.no { color: var(--dimc); }
+/* the thumb diagram: a phone screen with the thumb zone, the anchor ring and the thumb */
+.tdia { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.tdia .scr { position: relative; width: 150px; height: 190px; border-radius: 16px; background: linear-gradient(180deg, #6fb6d6 0, #a7d7e3 38%, #2a6f8f 38%, #123a52 100%); box-shadow: inset 0 0 0 5px var(--ink), 0 4px 0 rgba(0, 0, 0, 0.35); overflow: hidden; }
+.tdia .zone { position: absolute; left: 5px; right: 5px; bottom: 5px; top: 42%; border-top: 2px dashed rgba(255, 255, 255, 0.45); background: rgba(14, 20, 27, 0.18); }
+.tdia .anc { position: absolute; left: 50%; top: 72%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); transition: border-color 0.15s; }
+.tdia .anc.on { border-color: rgba(255, 255, 255, 0.7); }
+.tdia .th { position: absolute; left: 50%; top: 72%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); border: 2px dashed rgba(255, 255, 255, 0.6); transform: translateY(-14px) scale(1.15); transition: left 0.45s var(--ease), transform 0.18s, background 0.15s; }
+.tdia .th.down { transform: none; background: rgba(31, 156, 148, 0.85); border: 2px solid #fff; }
+.tdia .th.hard { background: rgba(255, 91, 46, 0.9); }
+.tdia .mm { position: absolute; left: 12px; top: 22px; width: 9px; height: 46%; border-radius: 5px; background: rgba(14, 20, 27, 0.6); }
+.tdia .mm .band { position: absolute; left: 0; right: 0; bottom: 32%; height: 40%; background: rgba(78, 222, 160, 0.6); border-radius: 3px; }
+.tdia .mm b { position: absolute; left: -4px; width: 17px; height: 5px; margin-bottom: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+.tdia .mm b.low, .tdia .mm b.high { background: #ffb347; } .tdia .mm b.ok { background: #4edea0; }
+.tdia .cap { min-height: 20px; font: 800 italic 16px var(--fd); text-transform: uppercase; text-align: center; color: var(--fg); }
+/* lesson results */
+.lessonres .bigstars { display: flex; justify-content: center; gap: 8px; margin: 0 0 8px; }
+.lessonres .bigstars .star { width: 52px; height: 52px; background: rgba(255, 255, 255, 0.14); }
+.lessonres .bigstars .star.on { background: var(--gold); animation: medalin 0.45s backwards var(--ease); }
+.lessonres .head { font: 900 italic 50px/0.95 var(--fd); text-transform: uppercase; text-align: center; color: #fff; margin: 2px 0 10px; }
+.lessonres .skill { background: var(--ink2); border-radius: 4px; padding: 10px 12px; margin: 0 2px 12px; }
+.lessonres .skill .row { font-weight: 700; }
+.lessonres .skill b { font: 900 italic 24px var(--fd); }
+.lessonres .skill b.ok { color: #4edea0; }
+.lessonres .meterbar { position: relative; height: 8px; background: var(--track); margin-top: 6px; }
+.lessonres .meterbar i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffb347; }
+.lessonres .meterbar i.ok { background: #4edea0; }
+.lessonres .meterbar u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #fff; }
+.lessonres .goals { margin: 0 6px 12px; }
+.lessonres .tdia { margin-top: 4px; }
+.coachnotes { background: var(--sand); color: var(--ink); border-radius: 4px; padding: 10px 12px 4px; margin: 0 2px 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+.coachnotes .k { font: 800 italic 14px var(--fd); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sea); margin-bottom: 4px; }
+.coachnotes p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; font-weight: 600; }
 
 /* ------------------------------------------------------------------ cases */
 .case-card { --fg: var(--ink); --dimc: #6e6655; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 4px; background: var(--sand); color: var(--fg); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45); margin-bottom: 10px; width: 100%; text-align: left; }
@@ -474,3 +548,6 @@ input.text { width: 100%; height: 44px; border-radius: 3px; border: 0; backgroun
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+.schoolcard .sw { display: grid; place-items: center; background: var(--ink); color: var(--key); }
+.schoolcard .sw .ic svg { width: 34px; height: 34px; }
+.card .kv.howto > :nth-child(even) { font-size: 15px; }

@@ -8,6 +8,8 @@ import { sfx } from '../audio/sfx';
 import type { App } from './app';
 import { h, modal, toast } from './dom';
 import { bannerBg, bannerOf, loadoutOf, titleOf } from './widgets';
+import { openSchool } from './school';
+import { LESSONS } from '../meta/school';
 
 const LABELS: Record<string, string> = {
   rateMax: 'Turn rate (deg/s)', curve: 'Turn curve', deadzone: 'Grip zone (px)', fullOffset: 'Full turn offset (px)', hardFrac: 'Launch at (fraction)',
@@ -109,6 +111,24 @@ export function meScreen(app: App, body: HTMLElement) {
     ),
   );
 
+  // how to play
+  const lessonsDone = LESSONS.filter((l) => (s.school[l.id] ?? 0) >= 3).length;
+  body.append(
+    h(
+      'div',
+      { class: 'card' },
+      h('h3', null, 'How to play', h('span', { class: 'grow' }), h('span', { class: 'num', style: { fontSize: '13px' } }, `${lessonsDone}/${LESSONS.length} lessons`)),
+      h('div', { class: 'kv howto' },
+        h('span', null, 'Thumb down'), h('span', null, 'Grip the face'),
+        h('span', null, 'Lift'), h('span', null, 'Slide down for speed'),
+        h('span', null, 'Small slide'), h('span', null, 'Turn with the ramp'),
+        h('span', null, 'Slide in the air'), h('span', null, 'Steer to the next ramp'),
+        h('span', null, 'Land'), h('span', null, 'Thumb down as you touch'),
+      ),
+      h('button', { class: 'btn wide', style: { marginTop: '10px' }, onclick: () => { sfx.tap(); openSchool(app); } }, 'Surf School'),
+    ),
+  );
+
   // settings
   body.append(
     h(
@@ -121,6 +141,7 @@ export function meScreen(app: App, body: HTMLElement) {
       slider('Assist (shown with your times)', t.assist, [0, 100, 5], (v) => { t.assist = v; changed(); }, (x) => `${x}%`),
       set('Graphics', 'Lower settings save battery', seg(t.quality, [['high', 'High'], ['medium', 'Med'], ['low', 'Low'], ['battery', 'Saver']], (v) => { t.quality = v; changed(); })),
       slider('Sound', t.sfx, [0, 1, 0.05], (v) => { t.sfx = v; changed(); }, (x) => `${Math.round(x * 100)}%`),
+      set('Coach tips in runs', 'Short tips and a height meter while you ride', tog(t.coach, (v) => { t.coach = v; changed(); })),
       set('Haptics', 'Gates, landings, reveals (iOS 18+)', tog(t.haptics, (v) => { t.haptics = v; changed(); })),
       set('Reduce motion', 'No camera shake, FOV kick or speed lines', tog(t.reducedMotion, (v) => { t.reducedMotion = v; changed(); })),
       set('Invert steering', null, tog(t.invert, (v) => { t.invert = v; changed(); })),

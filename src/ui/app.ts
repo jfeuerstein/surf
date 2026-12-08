@@ -26,6 +26,8 @@ import { lockerScreen } from './locker';
 import { seasonScreen } from './season';
 import { meScreen } from './me';
 import { resultsScreen } from './results';
+import { lessonDemoDone, lessonResults, openSchool } from './school';
+import { LESSON, Lesson, scoreLesson } from '../meta/school';
 
 export type Tab = 'ride' | 'cases' | 'locker' | 'season' | 'me';
 type Screen = (app: App, body: HTMLElement) => void | (() => void);
@@ -48,6 +50,9 @@ export class App {
   hud: Hud | null = null;
   loaded: Loaded | null = null;
   attract = false;
+  /** The Surf School lesson being ridden (or watched, with `demo`), else null. */
+  lesson: Lesson | null = null;
+  demo = false;
   private screen: HTMLElement | null = null;
   private cleanup: (() => void) | null = null;
   private bot = new Bot();
@@ -343,7 +348,69 @@ export class App {
 
   // ------------------------------------------------------------------ runs
 
+  /** The gold ghost: your loadout in a gold suit and trail. */
+  private goldLoadout(): Loadout {
+    return { ...loadoutOf(this.save), suit: { suit: 0xffc933, accent: 0xffffff, helmet: 0xffe28a, visor: 0x2a1a00, glove: 0xffc933, boot: 0xffc933 }, trail: { c1: 0xffc933, c2: 0xfff1b0, style: 0, width: 0.3 } };
+  }
+
+  /**
+   * A Surf School lesson. Practice only: no rewards, records, quests or ghosts saved. The gold ghost
+   * shows the line. `demo` lets the bot ride it at 0% assist while the HUD draws its thumb.
+   */
+  async playLesson(id: string, demo = false) {
+    const l = LESSON.get(id);
+    if (!l) return;
+    unlockAudio();
+    sfx.tap();
+    this.stopAttract();
+    this.state = 'loading';
+    this.cleanup?.();
+    this.cleanup = null;
+    this.screen?.remove();
+    this.screen = null;
+    this.resultsEl?.remove();
+    this.resultsEl = null;
+    this.hud?.el.remove();
+    this.hud = null;
+    this.input.enabled = false;
+    const loading = h('div', { class: 'screen', style: { justifyContent: 'center', alignItems: 'center', background: 'rgba(11,16,32,0.6)' } }, h('div', { class: 'dim', style: { fontWeight: '700', letterSpacing: '0.1em', textTransform: 'uppercase' } }, `Surf School · ${l.n}`), h('div', { class: 'logo', style: { fontSize: '28px' } }, l.title), h('div', { class: 'boot-bar' }, h('i')));
+    this.root.prepend(loading);
+    try {
+      const L = await this.ensureMap(id);
+      await this.ensureRider();
+      const gold = !demo && L.map.author && L.physHash === PHYS_DEFAULT_HASH ? { log: L.map.author.log, assist: 0 } : null;
+      await this.view.setGhost(gold ? this.goldLoadout() : null);
+      this.lesson = l;
+      this.demo = demo;
+      this.playId = id;
+      this.bot = new Bot();
+      this.session.driver = demo ? (run, out) => this.bot.input(run, out) : null;
+      this.session.start(L.map, L.world, L.route, this.phys(), L.physHash, demo ? 0 : this.save.settings.assist, gold);
+      loading.remove();
+      this.startHud();
+      this.view.mode = 'game';
+      this.state = 'play';
+      this.input.enabled = !demo;
+      this.lands = 0;
+      this.playStart = performance.now();
+      void this.lockScreen();
+    } catch (e) {
+      console.error(e);
+      loading.remove();
+      this.lesson = null;
+      this.showMenu('ride');
+    }
+  }
+
+  /** From lesson results back to the Surf School sheet on the Ride tab. */
+  schoolFromResults() {
+    this.toMenuFromResults('ride');
+    openSchool(this);
+  }
+
   async play(id: string) {
+    this.lesson = null;
+    this.demo = false;
     unlockAudio();
     sfx.tap();
     this.stopAttract();
@@ -369,7 +436,7 @@ export class App {
           ghostLo = (g.loadout as Loadout) ?? loadoutOf(this.save);
         } else if (L.map.author && L.physHash === PHYS_DEFAULT_HASH) {
           ghost = { log: L.map.author.log, assist: 0 };
-          ghostLo = { ...loadoutOf(this.save), suit: { suit: 0xffc933, accent: 0xffffff, helmet: 0xffe28a, visor: 0x2a1a00, glove: 0xffc933, boot: 0xffc933 }, trail: { c1: 0xffc933, c2: 0xfff1b0, style: 0, width: 0.3 } };
+          ghostLo = this.goldLoadout();
         }
       }
       await this.view.setGhost(ghostLo);
@@ -408,6 +475,9 @@ export class App {
       hasHoldable: !!loadoutOf(this.save).holdable,
       bestSplits: rec?.splits,
       firstRun: this.save.stats.finishes === 0,
+      coach: this.save.settings.coach,
+      lesson: this.lesson ?? undefined,
+      demo: this.lesson && this.demo ? { onTry: () => void this.playLesson(this.playId, false) } : undefined,
     });
     this.hud.el.classList.toggle('lefty', this.save.settings.leftHand);
     this.root.prepend(this.hud.el);
@@ -423,10 +493,11 @@ export class App {
     this.session.restart();
     this.hud?.reset();
     if (!this.hud) this.startHud();
-    onRunStart(this.save, this.playId, Date.now());
+    if (this.demo) this.bot = new Bot();
+    if (!this.lesson) onRunStart(this.save, this.playId, Date.now());
     this.lands = 0;
     this.state = 'play';
-    this.input.enabled = true;
+    this.input.enabled = !this.demo;
     this.playStart = performance.now();
   }
 
@@ -485,7 +556,7 @@ export class App {
     }
     if (this.state !== 'play') return;
     this.session.paused = false;
-    this.input.enabled = true;
+    this.input.enabled = !this.demo;
     this.last = performance.now();
   }
 
@@ -505,7 +576,12 @@ export class App {
     this.commit();
     stopLoops();
     this.state = 'menu';
+    const wasLesson = !!this.lesson;
+    this.lesson = null;
+    this.demo = false;
+    this.session.driver = null;
     this.showMenu('ride');
+    if (wasLesson) openSchool(this);
   }
 
   private async lockScreen() {
@@ -549,6 +625,10 @@ export class App {
       return;
     }
     if (this.state !== 'play') return;
+    if (this.lesson) {
+      this.lessonFinish(r);
+      return;
+    }
     this.state = 'results';
     this.input.enabled = false;
     this.input.reset();
@@ -582,6 +662,32 @@ export class App {
     this.root.prepend(this.resultsEl);
   }
 
+  private lessonFinish(r: RunResult) {
+    const l = this.lesson!;
+    this.state = 'results';
+    this.input.enabled = false;
+    this.input.reset();
+    this.hud?.el.remove();
+    this.hud = null;
+    let el: HTMLElement;
+    if (this.demo) {
+      sfx.finish(0);
+      el = lessonDemoDone(this, l);
+    } else {
+      const score = scoreLesson(l, r.coach, r.time, r.map.medals?.gold, r.respawns);
+      const prev = this.save.school[l.id] ?? 0;
+      if (!this.custom && score.stars > prev) {
+        this.save.school[l.id] = score.stars;
+        this.commit();
+      }
+      sfx.finish(score.stars - 1);
+      if (this.save.settings.haptics) haptic();
+      el = lessonResults(this, l, score, r, prev);
+    }
+    this.resultsEl = el;
+    this.root.prepend(el);
+  }
+
   /** The map after this one in the list (for the results screen). */
   nextMap(id: string): string | null {
     const i = MAPS.findIndex((m) => m.id === id);
@@ -607,6 +713,9 @@ export class App {
   }
 
   toMenuFromResults(tab: Tab = 'ride') {
+    this.lesson = null;
+    this.demo = false;
+    this.session.driver = null;
     this.resultsEl?.remove();
     this.resultsEl = null;
     void this.wakeLock?.release().catch(() => {});

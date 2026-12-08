@@ -31,6 +31,23 @@ inspect animations. Where the build differs from the brief, `docs/DECISIONS.md` 
 - **Live splits** at stage gates, against your best, with a green/red call.
 - **Speed milestones** at 1000/1500/2000/2500/3000 u/s: call-out, sound, haptic tick.
 
+## Learning
+
+- **Surf School.** Six short lessons, one skill each, on courses generated for that skill (same
+  generator and physics as every map, only the parameters differ, so the skill transfers): drop in and
+  grip; ride the height (grip when low, let go when high); turn with the ramp; fly the gap and grip
+  the landing; steer in the air; then a full course against the gold ghost. Each lesson has a sheet
+  with an animated thumb diagram, **Watch** (the bot rides it at 0% assist with its thumb drawn on
+  screen and a caption of what it is doing) and **Try it**. Stars: finish, no falls, and the skill on
+  target (measured by the coach). Practice only: no rewards, records, quests or ghosts. Offered as the
+  first thing on the Ride tab for a new player, as a card until every lesson has three stars, and on
+  the Me tab.
+- **The coach.** Watches every run tick by tick: height on the face against the fast line, view
+  against the path, air steering toward the next ramp, gripping on landing, and why each fall happened.
+  In runs it shows one short tip at a time (with hysteresis so it never flickers) and a height meter;
+  on results it gives up to two notes, most useful first. Me → Settings → Coach tips in runs turns the
+  in-run part off.
+
 ## Maps
 
 - **Curated generator.** One seeded generator lays ramps *while the bot rides them*, so every map is

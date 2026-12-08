@@ -12,6 +12,7 @@ import { GameView } from '../render/view';
 import { RiderPose } from '../render/rider';
 import { TouchInput } from './input';
 import { Tuning } from './tuning';
+import { Coach, CoachStats } from './coach';
 
 export interface RunResult {
   map: MapData;
@@ -23,6 +24,7 @@ export interface RunResult {
   maxSpeed: number;
   respawns: number;
   physHash: number;
+  coach: CoachStats;
 }
 
 const tmpA = new THREE.Vector3();
@@ -56,6 +58,8 @@ export class PlaySession {
   private time = 0;
   private ticks = 0; // sim ticks stepped in total, for the diagnostics line
   paused = false;
+  /** Watches the run for tips, lesson scores and the results notes. */
+  coach = new Coach();
   onEvent: ((e: RunEvent, s: PlaySession) => void) | null = null;
   onFinish: ((r: RunResult) => void) | null = null;
   /** When set, drives the rider instead of the thumb (attract mode on the home screen). */
@@ -86,6 +90,7 @@ export class PlaySession {
     // a ghost replays with the assist it was recorded with, or it would not follow its own inputs
     this.ghost = this.ghostLog ? new Run(this.map, this.phys, this.ghostAssist, this.world, this.route) : null;
     this.acc = 0;
+    this.coach = new Coach();
     this.input.reset();
     this.view.rig.snap();
     this.view.rider?.resetTrail();
@@ -140,6 +145,11 @@ export class PlaySession {
     this.view.update(dt, this.time, this.pose, gp, yaw, this.tuning());
   }
 
+  /** The input the last sim tick used (the Watch mode draws the bot's thumb from it). */
+  get lastInput(): Readonly<TickInput> {
+    return this.inp;
+  }
+
   private tick() {
     const r = this.run;
     if (r.finished || r.failed) return;
@@ -149,6 +159,7 @@ export class PlaySession {
     } else this.input.sample(DT, this.inp);
     const before = r.ps.yaw;
     r.step(this.inp);
+    this.coach.observe(r, this.inp);
     const d = (angDiff(before, r.ps.yaw) / ANG) * 360 / DT;
     this.turnS += (d - this.turnS) * 0.15;
     if (this.ghost && r.started && this.ghostLog) {
@@ -171,7 +182,7 @@ export class PlaySession {
         if (e.t === 'finish') {
           this.onFinish?.({
             map: this.map, time: r.time, ticks: r.tick, splits: r.splits.slice(), log: r.log.slice(), assist: this.assist,
-            maxSpeed: r.maxSpeed, respawns: r.respawns, physHash: this.physHash,
+            maxSpeed: r.maxSpeed, respawns: r.respawns, physHash: this.physHash, coach: this.coach.stats,
           });
         }
       }

@@ -1,5 +1,6 @@
 // Results: time, medal, PB, rewards, splits. Retry is the biggest button and sits under the thumb.
 import { RunResult } from '../game/session';
+import { coachNotes } from '../game/coach';
 import { MapRecord } from '../meta/state';
 import { RARITIES } from '../meta/items';
 import { Rewards, xpForLevel } from '../meta/progress';
@@ -70,6 +71,7 @@ export function resultsScreen(app: App, r: RunResult, rw: Rewards, prev: MapReco
       h('div', { class: 'row', style: { gap: '10px', margin: '0 4px 8px' } }, h('b', { class: 'disp', style: { fontSize: '18px' } }, `Lv ${s.level}`), h('div', { class: 'grow' }, xpBar), h('span', { class: 'dim num', style: { fontSize: '12px' } }, `${s.xp}/${xpNeed}`)),
       [...rw.notes, ...rw.quests.map((q) => `Quest done: ${q}`), ...rw.feats.map((f) => `Feat: ${f}`)].map((n) => h('div', { class: 'center', style: { fontWeight: '700', fontSize: '14px', margin: '4px 0' } }, n)),
       rw.items.some((x) => x.def.rarity >= 3) ? h('div', { class: 'center disp', style: { color: RARITIES[4].color, fontSize: '20px' } }, 'A rare drop. Check your locker.') : null,
+      s.settings.coach ? h('div', { class: 'coachnotes' }, h('div', { class: 'k' }, 'Coach'), coachNotes(r.coach, r.assist).map((n) => h('p', null, n))) : null,
       r.splits.length > 1 ? h('details', { style: { margin: '8px 4px' } }, h('summary', { class: 'dim', style: { fontWeight: '700' } }, 'Splits'), splits) : null,
     ),
     h(

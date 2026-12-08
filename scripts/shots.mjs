@@ -65,6 +65,44 @@ await page.waitForFunction(() => window.rampline.loaded && window.rampline.view.
 await wait(2500);
 if (want('home')) await shot('01-home');
 
+// Surf School: lesson sheet, list, the coach riding a lesson, a tip, lesson results
+if (want('school')) {
+  const step = (n, dt = 0.1) => app(([n, dt]) => { for (let k = 0; k < n; k++) window.rampline.session.frame(dt); return window.rampline.state; }, [n, dt]);
+  const toEnd = async () => {
+    for (let i = 0; i < 600; i++) if ((await step(5)) === 'results') break;
+    await wait(1200);
+  };
+  await page.locator('.hero .btn.primary', { hasText: 'Surf School' }).click();
+  await wait(1600);
+  await shot('17-lesson-sheet');
+  await page.locator('.modal-card .btn', { hasText: 'All lessons' }).click();
+  await wait(900);
+  await shot('18-school');
+  await page.locator('.lessonrow', { hasText: 'Ride the height' }).click();
+  await wait(600);
+  await page.locator('.modal-card .btn', { hasText: 'Watch' }).click();
+  await page.waitForFunction(() => window.rampline.state === 'play', null, { timeout: 60000 });
+  await step(30);
+  await wait(500);
+  await shot('19-lesson-watch');
+  await toEnd();
+  await shot('20-lesson-watched');
+  await page.locator('.results .btn', { hasText: 'Try it' }).click();
+  await page.waitForFunction(() => window.rampline.state === 'play', null, { timeout: 60000 });
+  // the bot drops in, then lets go: the rider sinks and the coach calls it
+  await app(() => window.rampline.autopilot(true));
+  await step(20);
+  await app(() => window.rampline.autopilot(false));
+  await step(14);
+  await wait(500);
+  await shot('21-lesson-tip');
+  await app(() => window.rampline.autopilot(true));
+  await toEnd();
+  await shot('22-lesson-results');
+  await app(() => window.rampline.toMenuFromResults('ride'));
+  await wait(1500);
+}
+
 if (want('prerun') || want('run') || want('results') || want('fp')) {
   await page.locator('.mapcard', { hasText: 'Glasswater' }).click();
   await wait(1200);
@@ -164,6 +202,13 @@ if (want('sticker')) {
   });
   await wait(400);
   await shot('16-sticker');
+}
+if (want('home')) {
+  // a returning rider's Ride tab: the Daily Wave hero and the Surf School card
+  await tab('Ride');
+  await page.evaluate(() => document.querySelector('.schoolcard')?.scrollIntoView({ block: 'center' }));
+  await wait(400);
+  await shot('01b-home-returning');
 }
 if (want('season')) {
   await tab('Season');

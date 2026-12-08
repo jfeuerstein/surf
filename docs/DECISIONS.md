@@ -189,3 +189,30 @@ shown on screen once (a phone has no console), as is a lost WebGL context. Me �
 shows the run state: `waiting/live · thumb down/up · tick N`, plus `paused` or `bot` when either is on.
 The attract run re-checks that it still owns the session after its awaits; it used to be able to hand a
 run started meanwhile to the autopilot.
+
+## Surf School teaches what the bot does, and the coach measures it
+The tutorial is built from what makes the bot fast, tested by breaking one habit at a time on
+Glasswater and the Tier 1 and 2 maps. Bot: 28.0 s on Glasswater. Assist 50%: 35.7 s. Gripping all the
+time: 34.6 s, and a fall on Kelp Run. Coasting in the air instead of steering: 36.5 s, falls on Neon Reef
+and Riptide. Not turning on ramps: did not finish. View 15° off the path: slower everywhere. Steering
+three times as jerky: a fall on Riptide. So the lessons are, in order: grip (thumb down sticks you to
+the face), height (grip when low, let go when high: sinking down the face is the speed), turning with
+the ramp, flying the gap and gripping the landing, air strafing toward the next ramp, then all of it
+against the gold ghost.
+
+Each lesson runs on a course generated for it (`SCHOOL_MAPS`: one long ramp, long straight ramps, bent
+ramps, real gaps, turning gaps, a full two-stage course). They use only generator parameters, so the
+generator, the physics and every other map are unchanged. The coach (`src/game/coach.ts`) reads the
+same numbers the bot steers by: height against the route line (band −70..+100 u), view against
+`velYaw + 0.35 × (line − velYaw)` within 12°, side held toward the line in the air when the line is more
+than 60 u off, thumb down within 0.25 s of touching a ramp, and the cause of each respawn.
+`test/school.test.ts` holds the calibration: the bot gets three stars on every lesson at 0% and 50%
+assist, and each broken habit (lifting too much, always gripping, not turning, gripping late, coasting
+off the line) gets fewer, with a note that names the fix. Watch mode is the bot at 0% assist with the
+thumb position it implies drawn on screen (turn rate mapped back through the rate curve).
+
+Lessons give no rewards and set no records, so they cannot be farmed and cannot change the economy
+tests; the stars live in `save.school`.
+A new player's Ride tab leads with Surf School and keeps Ride Glasswater one tap below it; the first
+case still comes from the first finish on a map, so the M8 first-session timing is unchanged for anyone
+who skips the lessons.
